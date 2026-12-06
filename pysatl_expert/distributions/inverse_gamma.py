@@ -8,11 +8,13 @@ class InverseGammaDistribution(AbstractDistribution):
     """Fixed-origin Inverse Gamma probability distribution.
 
     Defined by shape (alpha > 0) and scale (beta > 0) with loc fixed at zero.
-    Support is [0, inf).
+    Support is (0, inf).
     """
 
     def __init__(self):
-        super().__init__(name="InverseGamma", support=(0.0, np.inf))
+        super().__init__(
+            name="InverseGamma", support=(0.0, np.inf), support_inclusive=(False, False)
+        )
 
     def fit(self, data: np.ndarray) -> dict:
         values = np.asarray(data, dtype=float)

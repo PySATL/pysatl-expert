@@ -11,17 +11,26 @@ class AbstractDistribution(ABC):
     Attributes:
         name (str): Unique identifier of the distribution.
         support (tuple[float, float]): Theoretical domain (min, max) used for pre-validation.
+        support_inclusive (tuple[bool, bool]): Whether lower and upper bounds are inclusive.
     """
 
-    def __init__(self, name: str, support: tuple):
+    def __init__(
+        self,
+        name: str,
+        support: tuple[float, float],
+        *,
+        support_inclusive: tuple[bool, bool] = (True, True),
+    ):
         """Initialize the distribution with identity and theoretical domain bounds.
 
         Args:
             name (str): Unique identifier name of the distribution.
             support (tuple[float, float]): Theoretical domain tuple (min, max).
+            support_inclusive (tuple[bool, bool]): Inclusivity flags for (min, max) bounds.
         """
         self._name = name
         self._support = support
+        self._support_inclusive = support_inclusive
 
     @property
     def name(self) -> str:
@@ -29,9 +38,14 @@ class AbstractDistribution(ABC):
         return self._name
 
     @property
-    def support(self) -> tuple:
+    def support(self) -> tuple[float, float]:
         """Get the theoretical domain (support) tuple used for pre-validation."""
         return self._support
+
+    @property
+    def support_inclusive(self) -> tuple[bool, bool]:
+        """Get inclusivity flags for lower and upper support bounds."""
+        return self._support_inclusive
 
     @abstractmethod
     def fit(self, data: np.ndarray) -> dict:

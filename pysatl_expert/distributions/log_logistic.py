@@ -8,11 +8,13 @@ class LogLogisticDistribution(AbstractDistribution):
     """Fixed-origin Log-Logistic (Fisk) probability distribution.
 
     Defined by shape (beta > 0) and scale (alpha > 0) with loc fixed at zero.
-    Support is [0, inf).
+    Support is (0, inf).
     """
 
     def __init__(self):
-        super().__init__(name="LogLogistic", support=(0.0, np.inf))
+        super().__init__(
+            name="LogLogistic", support=(0.0, np.inf), support_inclusive=(False, False)
+        )
 
     def fit(self, data: np.ndarray) -> dict:
         values = np.asarray(data, dtype=float)

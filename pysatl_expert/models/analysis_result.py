@@ -15,6 +15,7 @@ class AnalysisResult:
     procedure_results: dict[str, "ProcedureResult"] = field(default_factory=dict)
     sample_snapshot: tuple[float, ...] | None = None
     catalog_ids: dict[str, dict[str, str]] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
 
     def __init__(
         self,
@@ -26,6 +27,7 @@ class AnalysisResult:
         sample_snapshot: tuple[float, ...] | None = None,
         *,
         catalog_ids: dict[str, dict[str, str]] | None = None,
+        warnings: list[str] | None = None,
     ):
         self.sample_stats = sample_stats
         self.parameters = parameters
@@ -33,6 +35,7 @@ class AnalysisResult:
         self.procedure_results = procedure_results if procedure_results is not None else {}
         self.sample_snapshot = sample_snapshot
         self.catalog_ids = {family: dict(ids) for family, ids in (catalog_ids or {}).items()}
+        self.warnings = list(warnings) if warnings else []
         ids = [name for family in self.catalog_ids.values() for name in family.values()]
         if len(ids) != len(set(ids)):
             raise ValueError("Catalog procedure IDs must be unique")

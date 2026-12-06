@@ -12,7 +12,7 @@ class ParetoDistribution(AbstractDistribution):
     """
 
     def __init__(self):
-        super().__init__(name="Pareto", support=(0.0, np.inf))
+        super().__init__(name="Pareto", support=(0.0, np.inf), support_inclusive=(False, False))
 
     def fit(self, data: np.ndarray) -> dict:
         values = np.asarray(data, dtype=float)

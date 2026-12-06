@@ -8,11 +8,13 @@ class ExponentiatedWeibullDistribution(AbstractDistribution):
     """Fixed-origin Exponentiated Weibull probability distribution.
 
     Defined by exponent (a > 0), shape (k > 0), and scale (lambda > 0),
-    with loc fixed at zero. Support is [0, inf).
+    with loc fixed at zero. Support is (0, inf).
     """
 
     def __init__(self):
-        super().__init__(name="ExponentiatedWeibull", support=(0.0, np.inf))
+        super().__init__(
+            name="ExponentiatedWeibull", support=(0.0, np.inf), support_inclusive=(False, False)
+        )
 
     def fit(self, data: np.ndarray) -> dict:
         values = np.asarray(data, dtype=float)

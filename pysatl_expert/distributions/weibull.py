@@ -9,16 +9,16 @@ class WeibullDistribution(AbstractDistribution):
     Fixed-origin implementation of the Weibull probability distribution (minimum).
 
     Defined by shape (c) and scale, with loc fixed at zero.
-    Support is [0, inf), matching the experiment generator used for training data.
+    Support is (0, inf), matching the experiment generator used for training data.
 
     Mapping to SciPy: uses 'weibull_min' with 'shape' mapped to 'c'.
     """
 
     def __init__(self):
         """
-        Initialize the distribution with fixed-origin support [0, inf).
+        Initialize the distribution with fixed-origin support (0, inf).
         """
-        super().__init__(name="Weibull", support=(0.0, np.inf))
+        super().__init__(name="Weibull", support=(0.0, np.inf), support_inclusive=(False, False))
 
     def fit(self, data: np.ndarray) -> dict:
         """

@@ -9,13 +9,13 @@ class GammaDistribution(AbstractDistribution):
     Fixed-origin implementation of the Gamma probability distribution.
 
     Defined by a shape parameter (a) and a scale parameter, with loc fixed at zero.
-    Support is [0, inf), matching the experiment generator used for training data.
+    Support is (0, inf), matching the experiment generator used for training data.
 
     Mapping to SciPy: 'shape' maps to 'a', with ``floc=0``.
     """
 
     def __init__(self):
-        super().__init__(name="Gamma", support=(0.0, np.inf))
+        super().__init__(name="Gamma", support=(0.0, np.inf), support_inclusive=(False, False))
 
     def fit(self, data: np.ndarray) -> dict:
         shape, _, scale = st.gamma.fit(data, floc=0.0)

@@ -27,6 +27,7 @@ from pysatl_expert.models.analysis_result import (
 
 
 logger = logging.getLogger(__name__)
+_SHIFT_WARNING_MIN_TO_IQR = 5.0
 
 
 class _CatalogProcedure(Protocol):
@@ -85,9 +86,32 @@ class DistributionPipeline:
         valid_distributions = []
         for dist in distributions:
             s_min, s_max = dist.support
-            if data_min >= s_min and data_max <= s_max:
+            raw_inclusive = getattr(dist, "support_inclusive", (True, True))
+            low_inc, high_inc = (
+                raw_inclusive
+                if isinstance(raw_inclusive, (tuple, list)) and len(raw_inclusive) == 2
+                else (True, True)
+            )
+            lower_ok = data_min >= s_min if low_inc else data_min > s_min
+            upper_ok = data_max <= s_max if high_inc else data_max < s_max
+            if lower_ok and upper_ok:
                 valid_distributions.append(dist)
         return valid_distributions
+
+    @staticmethod
+    def _shift_warnings(data: np.ndarray, sample_stats: Mapping[str, float | int]) -> list[str]:
+        """Warn when positive observations are far above zero under canonical loc=0."""
+        iqr = float(np.percentile(data, 75) - np.percentile(data, 25))
+        if (
+            sample_stats["min"] > 0.0
+            and iqr > 0.0
+            and float(sample_stats["min"]) / iqr > _SHIFT_WARNING_MIN_TO_IQR
+        ):
+            return [
+                "Sample minimum is far above zero (min/IQR > 5.0); "
+                "positive-support distributions are evaluated with canonical loc=0."
+            ]
+        return []
 
     def _analyze_sample(
         self,
@@ -101,6 +125,7 @@ class DistributionPipeline:
         sample_snapshot = tuple(float(value) for value in data)
         data = np.sort(data)
         sample_stats = self.components.feature_extractor.calculate_sample_stats(data)
+        warnings = self._shift_warnings(data, sample_stats)
 
         distributions = self.components.distributions if distributions is None else distributions
         valid_dists = self._pre_validate(sample_stats["min"], sample_stats["max"], distributions)
@@ -174,6 +199,7 @@ class DistributionPipeline:
             procedure_results,
             sample_snapshot=sample_snapshot,
             catalog_ids=catalog_ids,
+            warnings=warnings,
         )
 
     def analyze_catalog(self, data: ArrayLike) -> AnalysisResult:

@@ -9,16 +9,18 @@ class ExponentialDistribution(AbstractDistribution):
     Fixed-origin implementation of the Exponential probability distribution.
 
     Characterized by rate parameter (λ = 1/scale) with loc fixed at zero.
-    Support is [0, inf), matching the experiment generator used for training data.
+    Support is (0, inf), matching the experiment generator used for training data.
 
     Mapping to SciPy: 'scale = 1/lambda', with ``floc=0``.
     """
 
     def __init__(self):
         """
-        Initialize the distribution with fixed-origin support [0, inf).
+        Initialize the distribution with fixed-origin support (0, inf).
         """
-        super().__init__(name="Exponential", support=(0.0, np.inf))
+        super().__init__(
+            name="Exponential", support=(0.0, np.inf), support_inclusive=(False, False)
+        )
 
     def fit(self, data: np.ndarray) -> dict:
         """
