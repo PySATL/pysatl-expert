@@ -1,0 +1,146 @@
+{
+  "default_sample_sizes": [30, 50, 100, 300, 1000],
+  "default_samples_count": 20,
+  "uniform_unit_fraction": 0.2,
+  "families": {
+    "Normal": {
+      "distribution": "normal",
+      "parameters": {
+        "mean": {"type": "random_uniform", "low": -10.0, "high": 10.0},
+        "var": {"type": "random_uniform", "low": 0.25, "high": 25.0}
+      }
+    },
+    "Student": {
+      "distribution": "student",
+      "parameters": {
+        "df": {"type": "random_uniform", "low": 1.5, "high": 25.0},
+        "loc": {"type": "random_uniform", "low": -10.0, "high": 10.0},
+        "scale": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+      }
+    },
+    "Laplace": {
+      "distribution": "laplace",
+      "parameters": {
+        "t": {"type": "random_uniform", "low": -10.0, "high": 10.0},
+        "s": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+      }
+    },
+    "Hyperbolic": {
+      "distribution": "hyperbolic",
+      "parameters": {
+        "alpha": {"type": "random_uniform", "low": 1.5, "high": 5.0},
+        "beta": {"type": "random_uniform", "low": -1.2, "high": 1.2},
+        "delta": {"type": "random_uniform", "low": 0.5, "high": 4.0},
+        "mu": {"type": "random_uniform", "low": -10.0, "high": 10.0}
+      }
+    },
+    "Uniform": {
+      "distribution": "uniform",
+      "parameters": {
+        "a": {"type": "random_uniform", "low": -10.0, "high": 0.0},
+        "b": {"type": "random_uniform", "low": 0.5, "high": 10.5}
+      },
+      "unit_subrun": {
+        "a": {"type": "fixed", "value": 0.0},
+        "b": {"type": "fixed", "value": 1.0}
+      }
+    },
+    "Beta": {
+      "distribution": "beta",
+      "parameters": {
+        "a": {"type": "random_uniform", "low": 0.5, "high": 6.0},
+        "b": {"type": "random_uniform", "low": 0.5, "high": 6.0}
+      }
+    },
+    "Exponential": {
+      "distribution": "exponential",
+      "parameters": {
+        "lam": {"type": "random_uniform", "low": 0.2, "high": 5.0}
+      }
+    },
+    "Weibull": {
+      "distribution": "weibull",
+      "parameters": {
+        "scale": {"type": "random_uniform", "low": 0.5, "high": 5.0},
+        "shape": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+      }
+    },
+    "ExponentiatedWeibull": {
+      "distribution": "exponentiated_weibull",
+      "parameters": {
+        "exponent": {"type": "random_uniform", "low": 0.4, "high": 4.0},
+        "shape": {"type": "random_uniform", "low": 0.6, "high": 4.0},
+        "scale": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+      }
+    },
+    "Gamma": {
+      "distribution": "gamma",
+      "parameters": {
+        "alfa": {"type": "random_uniform", "low": 0.5, "high": 8.0},
+        "beta": {"type": "random_uniform", "low": 0.3, "high": 4.0}
+      }
+    },
+    "LogNormal": {
+      "distribution": "log_normal",
+      "parameters": {
+        "mu": {"type": "random_uniform", "low": -1.5, "high": 1.5},
+        "s": {"type": "random_uniform", "low": 0.2, "high": 1.5}
+      }
+    },
+    "Pareto": {
+      "distribution": "pareto",
+      "parameters": {
+        "shape": {"type": "random_uniform", "low": 1.2, "high": 6.0},
+        "scale": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+      }
+    },
+    "LogLogistic": {
+      "distribution": "log_logistic",
+      "parameters": {
+        "alpha": {"type": "random_uniform", "low": 0.5, "high": 5.0},
+        "beta": {"type": "random_uniform", "low": 1.2, "high": 6.0}
+      }
+    },
+    "InverseGamma": {
+      "distribution": "inverse_gamma",
+      "parameters": {
+        "alpha": {"type": "random_uniform", "low": 1.5, "high": 8.0},
+        "beta": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+      }
+    }
+  },
+  "ood_shift_test": {
+    "sample_sizes": [20, 500, 2000],
+    "families": {
+      "Student": {
+        "distribution": "student",
+        "parameters": {
+          "df": {"type": "random_uniform", "low": 30.0, "high": 60.0},
+          "loc": {"type": "random_uniform", "low": -10.0, "high": 10.0},
+          "scale": {"type": "random_uniform", "low": 0.5, "high": 5.0}
+        }
+      },
+      "Gamma": {
+        "distribution": "gamma",
+        "parameters": {
+          "alfa": {"type": "random_uniform", "low": 10.0, "high": 20.0},
+          "beta": {"type": "random_uniform", "low": 0.3, "high": 4.0}
+        }
+      },
+      "Weibull": {
+        "distribution": "weibull",
+        "parameters": {
+          "scale": {"type": "random_uniform", "low": 0.5, "high": 5.0},
+          "shape": {"type": "random_uniform", "low": 6.0, "high": 12.0}
+        }
+      },
+      "Beta": {
+        "distribution": "beta",
+        "parameters": {
+          "a": {"type": "random_uniform", "low": 7.0, "high": 15.0},
+          "b": {"type": "random_uniform", "low": 7.0, "high": 15.0}
+        }
+      }
+    }
+  }
+}

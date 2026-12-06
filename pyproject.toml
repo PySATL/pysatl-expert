@@ -47,6 +47,13 @@ mypy = "1.15.0"
 mkdocstrings = "1.0.6"
 mkdocstrings-python = "2.0.8"
 
+[tool.poetry.group.experiments]
+optional = true
+
+[tool.poetry.group.experiments.dependencies]
+catboost = ">=1.2.8"
+pyarrow = ">=15.0.0"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
