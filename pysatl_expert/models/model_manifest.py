@@ -24,6 +24,7 @@ _PACKAGE_DISTRIBUTIONS = {
     "pysatl_expert": "pysatl-expert",
     "pysatl_criterion": "pysatl-criterion",
 }
+_VALID_FEATURE_REPRESENTATIONS = frozenset({"raw", "empirical_cdf", "robust_scaled_mask"})
 
 
 class ModelCompatibilityError(ValueError):
@@ -69,7 +70,7 @@ def _installed_version(distribution: str) -> str:
         return "unknown"
 
 
-def _runtime_versions() -> dict[str, str]:
+def _runtime_versions(*, include_catboost: bool = False) -> dict[str, str]:
     versions = {"python": platform.python_version()}
     versions.update(
         {
@@ -77,6 +78,8 @@ def _runtime_versions() -> dict[str, str]:
             for key, distribution in _RUNTIME_DISTRIBUTIONS.items()
         }
     )
+    if include_catboost:
+        versions["catboost"] = _installed_version("catboost")
     return versions
 
 
@@ -166,7 +169,13 @@ def build_model_manifest(
             "sha256": _sha256_file(path),
             "serialization": "joblib",
             "type": f"{type(model).__module__}.{type(model).__qualname__}",
+            "architecture": "hierarchical",
+            "model_type": str(getattr(model, "model_type", "hierarchical_rf")),
+            "supports_incremental_update": bool(
+                getattr(model, "supports_incremental_update", False)
+            ),
         },
+        "feature_representation": str(getattr(model, "feature_representation", "raw")),
         "runtime": _runtime_versions(),
         "packages": _package_versions(),
         "criterion_revision": _installed_criterion_revision(),
@@ -189,14 +198,78 @@ def build_model_manifest(
     return manifest
 
 
+def build_flat_model_manifest(
+    model_path: str | Path,
+    model: object,
+    *,
+    constraints: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a portable manifest for a flat tabular model file."""
+    path = Path(model_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Model file not found: {path}")
+
+    raw_features = getattr(model, "feature_names", None)
+    if not isinstance(raw_features, list) or not raw_features:
+        raise ModelCompatibilityError("Flat model must define non-empty feature_names")
+    feature_schema = list(raw_features)
+    classes = sorted(str(value) for value in getattr(model, "classes_", []))
+    if len(classes) < 2:
+        raise ModelCompatibilityError("Flat model must define at least two target classes")
+
+    gof = sorted(feature for feature in feature_schema if "__" in feature)
+    descriptive = sorted(set(feature_schema).difference(gof))
+    model_type = str(getattr(model, "model_type", "flat"))
+    feature_representation = str(getattr(model, "feature_representation", "raw"))
+    supports_inc = bool(getattr(model, "supports_incremental_update", False))
+
+    manifest = {
+        "format_version": MANIFEST_FORMAT_VERSION,
+        "model": {
+            "filename": path.name,
+            "size_bytes": path.stat().st_size,
+            "sha256": _sha256_file(path),
+            "serialization": "joblib",
+            "type": f"{type(model).__module__}.{type(model).__qualname__}",
+            "architecture": "flat",
+            "model_type": model_type,
+            "supports_incremental_update": supports_inc,
+        },
+        "feature_representation": feature_representation,
+        "runtime": _runtime_versions(include_catboost=(model_type == "catboost")),
+        "packages": _package_versions(),
+        "criterion_revision": _installed_criterion_revision(),
+        "classes": classes,
+        "feature_schema": {
+            "size": len(feature_schema),
+            "sha256": _canonical_sha256(feature_schema),
+            "names": feature_schema,
+        },
+        "selected_features": {
+            "required": feature_schema,
+            "required_total": len(feature_schema),
+            "gof_statistics": len(gof),
+            "descriptive": descriptive,
+        },
+        "constraints": _prototype_constraints() if constraints is None else constraints,
+    }
+    validate_loaded_model(model, manifest)
+    return manifest
+
+
 def write_model_manifest(
     model_path: str | Path,
     model: object,
-    selection_document: dict[str, Any],
+    selection_document: dict[str, Any] | None = None,
+    *,
+    constraints: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Atomically write the manifest adjacent to a trusted model file."""
     path = manifest_path_for(model_path)
-    manifest = build_model_manifest(model_path, model, selection_document)
+    if selection_document is None:
+        manifest = build_flat_model_manifest(model_path, model, constraints=constraints)
+    else:
+        manifest = build_model_manifest(model_path, model, selection_document)
     temporary_path = path.with_suffix(f"{path.suffix}.tmp")
     path.parent.mkdir(parents=True, exist_ok=True)
     with temporary_path.open("w", encoding="utf-8") as target:
@@ -214,14 +287,19 @@ def _require_mapping(value: object, label: str) -> dict[str, Any]:
 
 def _validate_runtime(manifest: dict[str, Any]) -> None:
     recorded = _require_mapping(manifest.get("runtime"), "runtime")
-    current = _runtime_versions()
+    model_info = _require_mapping(manifest.get("model"), "model")
+    include_catboost = model_info.get("model_type") == "catboost"
+    current = _runtime_versions(include_catboost=include_catboost)
     recorded_python = str(recorded.get("python", ""))
     if recorded_python.split(".")[:2] != current["python"].split(".")[:2]:
         raise ModelCompatibilityError(
             "Model Python version is incompatible: "
             f"trained with {recorded_python}, running {current['python']}"
         )
-    for key in _RUNTIME_DISTRIBUTIONS:
+    expected_keys = list(_RUNTIME_DISTRIBUTIONS)
+    if include_catboost:
+        expected_keys.append("catboost")
+    for key in expected_keys:
         if recorded.get(key) != current[key]:
             raise ModelCompatibilityError(
                 f"Model runtime dependency {key} is incompatible: "
@@ -358,6 +436,35 @@ def _validate_feature_configuration(
         raise ModelCompatibilityError("Model feature configuration hash is inconsistent")
 
 
+def _validate_flat_configuration(
+    manifest: dict[str, Any], expected_feature_schema: list[str]
+) -> None:
+    classes = manifest.get("classes")
+    if (
+        not isinstance(classes, list)
+        or len(classes) < 2
+        or not all(isinstance(member, str) and member for member in classes)
+        or classes != sorted(set(classes))
+    ):
+        raise ModelCompatibilityError("Model manifest classes are invalid")
+    selected = _require_mapping(manifest.get("selected_features"), "selected_features")
+    gof = sorted(feature for feature in expected_feature_schema if "__" in feature)
+    descriptive = sorted(set(expected_feature_schema).difference(gof))
+    expected_selected = {
+        "required": expected_feature_schema,
+        "required_total": len(expected_feature_schema),
+        "gof_statistics": len(gof),
+        "descriptive": descriptive,
+    }
+    if selected != expected_selected:
+        raise ModelCompatibilityError("Model manifest selected-feature summary is inconsistent")
+    model_info = _require_mapping(manifest.get("model"), "model")
+    if not isinstance(model_info.get("supports_incremental_update"), bool):
+        raise ModelCompatibilityError("Model manifest supports_incremental_update must be bool")
+    if not isinstance(model_info.get("model_type"), str) or not model_info["model_type"]:
+        raise ModelCompatibilityError("Model manifest model_type is invalid")
+
+
 def verify_model_manifest(model_path: str | Path) -> dict[str, Any]:
     """Verify bundle integrity and internal compatibility before deserialization."""
     path = Path(model_path)
@@ -376,8 +483,21 @@ def verify_model_manifest(model_path: str | Path) -> dict[str, Any]:
     if manifest.get("format_version") != MANIFEST_FORMAT_VERSION:
         raise ModelCompatibilityError("Unsupported model manifest format version")
     _validate_model_file(path, manifest)
+    feature_representation = manifest.get("feature_representation", "raw")
+    if feature_representation not in _VALID_FEATURE_REPRESENTATIONS:
+        raise ModelCompatibilityError(
+            f"Unsupported feature_representation in manifest: {feature_representation!r}"
+        )
     feature_schema = _validate_feature_schema(manifest)
-    _validate_feature_configuration(manifest, feature_schema)
+    architecture = _require_mapping(manifest.get("model"), "model").get(
+        "architecture", "hierarchical"
+    )
+    if architecture == "hierarchical":
+        _validate_feature_configuration(manifest, feature_schema)
+    elif architecture == "flat":
+        _validate_flat_configuration(manifest, feature_schema)
+    else:
+        raise ModelCompatibilityError(f"Unsupported model architecture: {architecture!r}")
     _validate_runtime(manifest)
     return manifest
 
@@ -392,11 +512,31 @@ def validate_loaded_model(model: object, manifest: dict[str, Any]) -> None:
         )
     if getattr(model, "feature_names", None) != manifest["feature_schema"]["names"]:
         raise ModelCompatibilityError("Loaded model feature schema does not match the manifest")
-    if getattr(model, "family_map", None) != manifest["families"]:
-        raise ModelCompatibilityError("Loaded model families do not match the manifest")
     classes = sorted(str(value) for value in getattr(model, "classes_", []))
     if classes != manifest["classes"]:
         raise ModelCompatibilityError("Loaded model classes do not match the manifest")
+
+    architecture = manifest["model"].get("architecture", "hierarchical")
+    if architecture == "flat":
+        if getattr(model, "model_type", None) != manifest["model"].get("model_type"):
+            raise ModelCompatibilityError("Loaded model type tag does not match the manifest")
+        if getattr(model, "feature_representation", "raw") != manifest.get(
+            "feature_representation", "raw"
+        ):
+            raise ModelCompatibilityError(
+                "Loaded model feature representation does not match the manifest"
+            )
+        supports_inc = getattr(model, "supports_incremental_update", None)
+        if not isinstance(supports_inc, bool) or supports_inc != manifest["model"].get(
+            "supports_incremental_update"
+        ):
+            raise ModelCompatibilityError(
+                "Loaded model incremental capability does not match the manifest"
+            )
+        return
+
+    if getattr(model, "family_map", None) != manifest["families"]:
+        raise ModelCompatibilityError("Loaded model families do not match the manifest")
     selected = manifest["selected_features"]
     if getattr(model, "stage1_features", None) != selected["stage1"]:
         raise ModelCompatibilityError("Loaded model Stage 1 features do not match the manifest")

@@ -1,9 +1,25 @@
 from collections.abc import Sequence
+from math import isfinite
+from typing import Any
+
+import numpy as np
 
 from pysatl_expert.criteria.catalog import CRITERIA_SPECS, RAW_CRITERIA_EXCLUSIONS
 
 
 _NUMERICALLY_UNSTABLE_TRAINING_FEATURES = frozenset(RAW_CRITERIA_EXCLUSIONS)
+
+
+def _normalize_distribution_key(name: str) -> str:
+    return name.lower().replace("_", "")
+
+
+def _is_finite_number(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float, np.number))
+        and not isinstance(value, bool)
+        and isfinite(float(value))
+    )
 
 
 class FeatureVector:
@@ -43,7 +59,7 @@ class FeatureVector:
         self.sample_stats = {k: v for k, v in sample_stats.items() if k in self.STAT_KEYS}
         self.descriptive_stats = dict(sample_stats)
         self.candidates_scores = {
-            k.lower(): {ck.lower(): cv for ck, cv in v.items()}
+            _normalize_distribution_key(k): {ck.lower(): cv for ck, cv in v.items()}
             for k, v in candidates_scores.items()
         }
 
@@ -85,3 +101,43 @@ class FeatureVector:
             "stats": dict(self.sample_stats),
             "scores": {family: dict(scores) for family, scores in self.candidates_scores.items()},
         }
+
+    @classmethod
+    def extract_status_codes(
+        cls,
+        analysis: Any,
+        feature_names: Sequence[str] | None = None,
+    ) -> np.ndarray:
+        """Encode per-feature status: 0=ok, 1=inapplicable (outside support), 2=failed."""
+        schema = cls.FEATURE_NAMES if feature_names is None else feature_names
+        sample_stats = getattr(analysis, "sample_stats", {}) or {}
+        statistics = getattr(analysis, "statistics", {}) or {}
+        failures = getattr(analysis, "failures", {}) or {}
+
+        normalized_scores = {
+            _normalize_distribution_key(dist): {crit.lower(): val for crit, val in scores.items()}
+            for dist, scores in statistics.items()
+        }
+        outside_support_dists = {
+            _normalize_distribution_key(key.split(":", maxsplit=1)[1])
+            for key, reason in failures.items()
+            if key.startswith("fit:") and reason == "sample outside distribution support"
+        }
+
+        codes = np.empty(len(schema), dtype=np.int8)
+        for idx, feature_name in enumerate(schema):
+            if feature_name in cls.STAT_KEYS:
+                val = sample_stats.get(feature_name)
+                codes[idx] = 0 if _is_finite_number(val) else 2
+            elif "__" in feature_name:
+                dist_key, crit_key = feature_name.split("__", maxsplit=1)
+                val = normalized_scores.get(_normalize_distribution_key(dist_key), {}).get(crit_key)
+                if _is_finite_number(val):
+                    codes[idx] = 0
+                elif _normalize_distribution_key(dist_key) in outside_support_dists:
+                    codes[idx] = 1
+                else:
+                    codes[idx] = 2
+            else:
+                codes[idx] = 2
+        return codes

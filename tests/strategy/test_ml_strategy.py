@@ -44,6 +44,10 @@ def test_ml_strategy_verifies_manifest_before_loading_model(tmp_path, monkeypatc
     assert strategy._artifact_identity == {
         "sha256": "a" * 64,
         "identifier": "model.joblib",
+        "architecture": "hierarchical",
+        "model_type": "hierarchical_rf",
+        "feature_representation": "raw",
+        "supports_incremental_update": False,
         "feature_schema": {
             "sha256": "b" * 64,
             "names": list(FeatureVector.FEATURE_NAMES),
@@ -231,3 +235,77 @@ def test_ml_strategy_rejects_absent_catalog_but_keeps_individual_nan_features():
     assert result["label"] == "Normal"
     assert result["scores"] == {"Normal": 1.0}
     assert strategy.model.calls == 1
+
+
+def test_ml_strategy_loads_tabular_model_round_trip_and_forwards_status_codes(
+    tmp_path, monkeypatch
+):
+    from joblib import dump as dump_model
+    from sklearn.linear_model import SGDClassifier
+
+    from pysatl_expert.models.tabular_model import TabularExpertModel
+
+    monkeypatch.setattr(
+        "pysatl_expert.models.model_manifest._installed_criterion_revision",
+        lambda: "a" * 40,
+    )
+    rng = np.random.default_rng(11)
+    X = rng.normal(size=(24, 2))
+    y_idx = np.where(X[:, 0] > 0.0, 0, 1)
+    est = SGDClassifier(loss="log_loss", random_state=42).fit(X, y_idx)
+    model = TabularExpertModel(
+        model_type="sgd_logloss",
+        estimator=est,
+        feature_names=["sample_size", "normal__ks"],
+        classes_=["Normal", "Uniform"],
+    )
+    model_path = tmp_path / "flat.joblib"
+    dump_model(model, model_path)
+    write_model_manifest(model_path, model)
+
+    strategy = MLStrategy(model_path)
+    assert strategy.required_features == frozenset({"sample_size", "normal__ks"})
+    analysis = AnalysisResult({"sample_size": 50}, {}, {"Normal": {"ks": 0.2}}, {})
+    prediction = strategy.predict(np.arange(50), analysis)
+    assert prediction["label"] in {"Normal", "Uniform"}
+    assert prediction["artifact"]["architecture"] == "flat"
+    assert prediction["artifact"]["model_type"] == "sgd_logloss"
+    assert prediction["artifact"]["supports_incremental_update"] is True
+
+
+def test_ml_strategy_preserves_unsorted_tabular_class_order(tmp_path, monkeypatch):
+    from joblib import dump as dump_model
+    from sklearn.linear_model import SGDClassifier
+
+    from pysatl_expert.models.tabular_model import TabularExpertModel
+
+    monkeypatch.setattr(
+        "pysatl_expert.models.model_manifest._installed_criterion_revision",
+        lambda: "a" * 40,
+    )
+    rng = np.random.default_rng(13)
+    X = rng.normal(size=(40, 2))
+    # Class index 0 = Uniform (X[:, 0] > 0), class index 1 = Normal (X[:, 0] <= 0)
+    y_idx = np.where(X[:, 0] > 0.0, 0, 1)
+    est = SGDClassifier(loss="log_loss", random_state=42).fit(X, y_idx)
+    model = TabularExpertModel(
+        model_type="sgd_logloss",
+        estimator=est,
+        feature_names=["sample_size", "normal__ks"],
+        classes_=["Uniform", "Normal"],
+    )
+    model_path = tmp_path / "flat_unsorted.joblib"
+    dump_model(model, model_path)
+    write_model_manifest(model_path, model)
+
+    strategy = MLStrategy(model_path)
+    assert strategy._class_names == ["Uniform", "Normal"]
+
+    analysis = AnalysisResult({"sample_size": 50}, {}, {"Normal": {"ks": 0.2}}, {})
+    expected_proba = model.predict_proba(np.array([[50.0, 0.2]]))[0]
+    prediction = strategy.predict(np.arange(50), analysis)
+
+    assert prediction["scores"]["Uniform"] == pytest.approx(float(expected_proba[0]))
+    assert prediction["scores"]["Normal"] == pytest.approx(float(expected_proba[1]))
+    expected_label = "Uniform" if expected_proba[0] >= expected_proba[1] else "Normal"
+    assert prediction["label"] == expected_label
