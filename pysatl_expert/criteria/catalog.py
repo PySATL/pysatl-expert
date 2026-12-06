@@ -1,12 +1,43 @@
 """Discover and classify goodness-of-fit statistics available to pysatl-expert."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal, TypeAlias
 
 from pysatl_criterion import DistributionType
+from pysatl_criterion.statistics.goodness_of_fit.edf import AbstractEDFStatistic
+from pysatl_criterion.statistics.goodness_of_fit.frequency import AbstractFrequencyStatistic
 from pysatl_criterion.statistics.goodness_of_fit.goodness_of_fit_statistic import (
     AbstractGoodnessOfFitStatistic,
 )
 from pysatl_criterion.utils.statistic import get_available_criteria
+
+
+CriterionCategory: TypeAlias = Literal["universal_edf", "universal_frequency", "specialized"]
+
+CANONICAL_CODE_ALIASES: dict[str, str] = {
+    "kui": "kuiper",
+    "kui_invgamma": "kuiper",
+    "w": "watson",
+    "wat": "watson",
+    "ls": "liao_shimokawa",
+    "zaa": "zhang_za",
+    "zac": "zhang_zc",
+    "zak": "zhang_zk",
+}
+
+SPECIALIZED_EDF_CODES: frozenset[str] = frozenset({"raschke", "lillie"})
+
+CRITERIA_SUBSETS: frozenset[str] = frozenset(
+    {
+        "all",
+        "universal",
+        "universal_complete",
+        "universal_edf",
+        "universal_frequency",
+        "specialized",
+    }
+)
 
 
 DISTRIBUTIONS: dict[str, DistributionType] = {
@@ -81,11 +112,22 @@ class CriterionSpec:
     distribution: str
     short_code: str
     statistic_class: type[AbstractGoodnessOfFitStatistic]
+    canonical_code: str = ""
+    category: CriterionCategory = "specialized"
+
+    def __post_init__(self) -> None:
+        if not self.canonical_code:
+            object.__setattr__(self, "canonical_code", self.short_code)
 
     @property
     def feature_name(self) -> str:
         """Return the feature name used by datasets and models."""
         return f"{self.distribution}__{self.short_code}"
+
+    @property
+    def is_universal(self) -> bool:
+        """Return whether the criterion belongs to a universal GoF family."""
+        return self.category in ("universal_edf", "universal_frequency")
 
 
 @dataclass(frozen=True)
@@ -115,6 +157,21 @@ def _available_classes(
     return resolved
 
 
+def _classify_criterion(
+    short_code: str,
+    statistic_class: type[AbstractGoodnessOfFitStatistic],
+) -> tuple[str, CriterionCategory]:
+    canonical_code = CANONICAL_CODE_ALIASES.get(short_code, short_code)
+    if issubclass(statistic_class, AbstractFrequencyStatistic):
+        return canonical_code, "universal_frequency"
+    if (
+        issubclass(statistic_class, AbstractEDFStatistic)
+        and short_code not in SPECIALIZED_EDF_CODES
+    ):
+        return canonical_code, "universal_edf"
+    return canonical_code, "specialized"
+
+
 def _discover_catalog() -> tuple[list[CriterionSpec], list[SkippedCriterion]]:
     active: list[CriterionSpec] = []
     skipped: list[SkippedCriterion] = []
@@ -131,7 +188,16 @@ def _discover_catalog() -> tuple[list[CriterionSpec], list[SkippedCriterion]]:
             else:
                 reason = RAW_CRITERIA_EXCLUSIONS.get(feature_name)
             if reason is None:
-                active.append(CriterionSpec(distribution, short_code, statistic_class))
+                canonical_code, category = _classify_criterion(short_code, statistic_class)
+                active.append(
+                    CriterionSpec(
+                        distribution=distribution,
+                        short_code=short_code,
+                        statistic_class=statistic_class,
+                        canonical_code=canonical_code,
+                        category=category,
+                    )
+                )
             else:
                 skipped.append(
                     SkippedCriterion(
@@ -147,9 +213,40 @@ def _discover_catalog() -> tuple[list[CriterionSpec], list[SkippedCriterion]]:
     return active, skipped
 
 
+def _complete_universal_codes(specs: Sequence[CriterionSpec]) -> frozenset[str]:
+    distributions_by_code: dict[str, set[str]] = {}
+    for spec in specs:
+        if spec.is_universal:
+            distributions_by_code.setdefault(spec.canonical_code, set()).add(spec.distribution)
+    all_distributions = frozenset(DISTRIBUTIONS)
+    return frozenset(
+        code for code, dists in distributions_by_code.items() if dists == all_distributions
+    )
+
+
 CRITERIA_SPECS, SKIPPED_CRITERIA = _discover_catalog()
 CRITERIA_SPEC_BY_KEY = {(spec.distribution, spec.short_code): spec for spec in CRITERIA_SPECS}
 CRITERIA_REGISTRY = {
     distribution: tuple(spec for spec in CRITERIA_SPECS if spec.distribution == distribution)
     for distribution in DISTRIBUTIONS
 }
+UNIVERSAL_COMPLETE_CANONICAL_CODES = _complete_universal_codes(CRITERIA_SPECS)
+
+
+def select_criteria_features(subset: str = "all") -> tuple[str, ...]:
+    """Return ordered criterion feature names for a named taxonomy subset."""
+    if subset not in CRITERIA_SUBSETS:
+        raise ValueError(f"Unsupported criteria subset: {subset!r}")
+    if subset == "all":
+        selected = CRITERIA_SPECS
+    elif subset == "universal":
+        selected = [spec for spec in CRITERIA_SPECS if spec.is_universal]
+    elif subset == "universal_complete":
+        selected = [
+            spec
+            for spec in CRITERIA_SPECS
+            if spec.is_universal and spec.canonical_code in UNIVERSAL_COMPLETE_CANONICAL_CODES
+        ]
+    else:
+        selected = [spec for spec in CRITERIA_SPECS if spec.category == subset]
+    return tuple(spec.feature_name for spec in selected)

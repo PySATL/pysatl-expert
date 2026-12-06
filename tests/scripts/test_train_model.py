@@ -83,6 +83,8 @@ def test_training_artifacts_include_verified_model_manifest(tmp_path):
 
 
 def test_domain_family_map_has_nonempty_unique_members():
+    from pysatl_expert.distributions import DISTRIBUTION_REGISTRY
+
     path = (
         Path(__file__).parents[2] / "pysatl_expert" / "config" / "domain_distribution_families.json"
     )
@@ -96,6 +98,7 @@ def test_domain_family_map_has_nonempty_unique_members():
     )
     assert all(isinstance(member, str) and member for member in members)
     assert len(members) == len(set(members))
+    assert set(members) == set(DISTRIBUTION_REGISTRY)
 
 
 class _FixedPredictions:
