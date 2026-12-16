@@ -1,4 +1,6 @@
+import hashlib
 import json
+import os
 import sqlite3
 import struct
 from pathlib import Path
@@ -324,3 +326,145 @@ def test_build_feature_dataset_and_resume(tmp_path: Path, monkeypatch: pytest.Mo
         shift_seed=456,
     )
     assert resumed_path == dataset_path
+
+
+def test_build_feature_dataset_uses_single_spawn_pool_and_thread_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "synthetic.sqlite"
+    _create_synthetic_db(db_path)
+    out_dir = tmp_path / "out"
+
+    thread_vars = (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "NUMBA_NUM_THREADS",
+    )
+    for var in thread_vars:
+        monkeypatch.delenv(var, raising=False)
+
+    def _fake_analyze_catalog(self, data):
+        arr = np.asarray(data, dtype=float)
+        return AnalysisResult(
+            sample_stats={
+                "sample_size": float(len(arr)),
+                "skew": 0.0,
+                "kurtosis": 0.0,
+                "relative_iqr": 1.0,
+                "entropy": 1.0,
+            },
+            parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
+            statistics={"Normal": {"ks": 0.1}},
+            failures={},
+        )
+
+    monkeypatch.setattr(
+        "pysatl_expert.pipeline.DistributionPipeline.analyze_catalog",
+        _fake_analyze_catalog,
+    )
+
+    created_pools: list[dict[str, object]] = []
+
+    class _SpyPool:
+        def __init__(self, *, max_workers, mp_context=None, initializer=None):
+            created_pools.append(
+                {
+                    "max_workers": max_workers,
+                    "start_method": (
+                        mp_context.get_start_method() if mp_context is not None else None
+                    ),
+                    "env_snapshot": {var: os.environ.get(var) for var in thread_vars},
+                    "closed": False,
+                }
+            )
+            self._idx = len(created_pools) - 1
+            if initializer is not None:
+                initializer()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            created_pools[self._idx]["closed"] = True
+            return False
+
+        def map(self, func, iterable, chunksize=1):
+            assert chunksize >= 1
+            return [func(item) for item in iterable]
+
+    monkeypatch.setattr("scripts.build_feature_dataset.ProcessPoolExecutor", _SpyPool)
+
+    dataset_path = build_feature_dataset(
+        db_path=db_path,
+        output_dir=out_dir,
+        workers=2,
+        include_shift_test=True,
+        seed=123,
+        shift_seed=456,
+    )
+    assert dataset_path.exists()
+    assert len(created_pools) == 1
+    assert created_pools[0]["max_workers"] == 2
+    assert created_pools[0]["start_method"] == "spawn"
+    assert created_pools[0]["env_snapshot"] == {var: "1" for var in thread_vars}
+    assert created_pools[0]["closed"] is True
+
+    # Full resume with workers > 1 must not spin up a new pool at all.
+    build_feature_dataset(
+        db_path=db_path,
+        output_dir=out_dir,
+        workers=2,
+        include_shift_test=True,
+        seed=123,
+        shift_seed=456,
+    )
+    assert len(created_pools) == 1
+
+
+def test_merge_shards_hashes_in_chunks_without_read_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "synthetic.sqlite"
+    _create_synthetic_db(db_path)
+    out_dir = tmp_path / "out"
+
+    def _fake_analyze_catalog(self, data):
+        arr = np.asarray(data, dtype=float)
+        return AnalysisResult(
+            sample_stats={
+                "sample_size": float(len(arr)),
+                "skew": 0.0,
+                "kurtosis": 0.0,
+                "relative_iqr": 1.0,
+                "entropy": 1.0,
+            },
+            parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
+            statistics={"Normal": {"ks": 0.1}},
+            failures={},
+        )
+
+    monkeypatch.setattr(
+        "pysatl_expert.pipeline.DistributionPipeline.analyze_catalog",
+        _fake_analyze_catalog,
+    )
+    monkeypatch.setattr("scripts.build_feature_dataset._HASH_CHUNK_BYTES", 64)
+
+    def _forbid_read_bytes(self):
+        raise AssertionError("Path.read_bytes() must not be called for SHA-256 hashing")
+
+    monkeypatch.setattr(Path, "read_bytes", _forbid_read_bytes)
+
+    dataset_path = build_feature_dataset(
+        db_path=db_path,
+        output_dir=out_dir,
+        workers=1,
+        include_shift_test=False,
+        seed=123,
+    )
+    manifest = json.loads((out_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
+    with dataset_path.open("rb") as fh:
+        raw_bytes = fh.read()
+    assert len(raw_bytes) > 64
+    assert manifest["dataset_sha256"] == hashlib.sha256(raw_bytes).hexdigest()

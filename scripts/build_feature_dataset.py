@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import multiprocessing
 import os
 import sqlite3
 import struct
 import subprocess
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -61,6 +63,14 @@ POSITIVE_FAMILIES: frozenset[str] = frozenset(
     }
 )
 
+_THREAD_ENV_VARS: tuple[str, ...] = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "NUMBA_NUM_THREADS",
+)
+_HASH_CHUNK_BYTES: int = 1024 * 1024
 _WORKER_PIPELINE: DistributionPipeline | None = None
 
 
@@ -94,13 +104,7 @@ def _build_pipeline() -> DistributionPipeline:
 
 def _init_worker() -> None:
     global _WORKER_PIPELINE
-    for env_var in (
-        "OMP_NUM_THREADS",
-        "OPENBLAS_NUM_THREADS",
-        "MKL_NUM_THREADS",
-        "NUMBA_NUM_THREADS",
-    ):
-        os.environ[env_var] = "1"
+    os.environ.update(dict.fromkeys(_THREAD_ENV_VARS, "1"))
     _WORKER_PIPELINE = _build_pipeline()
 
 
@@ -381,15 +385,25 @@ def _shifted_copy(
 def _featurize_batch(
     records: list[SampleRecord],
     workers: int,
+    executor: ProcessPoolExecutor | None = None,
 ) -> list[dict[str, Any]]:
     if not records:
         return []
-    if workers <= 1:
-        _init_worker()
-        return [_featurize_record(rec) for rec in records]
-    chunksize = max(1, len(records) // (workers * 4))
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker) as executor:
+    if executor is not None:
+        chunksize = max(1, min(16, len(records) // (workers * 4)))
         return list(executor.map(_featurize_record, records, chunksize=chunksize))
+    if workers <= 1:
+        if _WORKER_PIPELINE is None:
+            _init_worker()
+        return [_featurize_record(rec) for rec in records]
+    os.environ.update(dict.fromkeys(_THREAD_ENV_VARS, "1"))
+    chunksize = max(1, min(16, len(records) // (workers * 4)))
+    with ProcessPoolExecutor(
+        max_workers=workers,
+        mp_context=multiprocessing.get_context("spawn"),
+        initializer=_init_worker,
+    ) as local_executor:
+        return list(local_executor.map(_featurize_record, records, chunksize=chunksize))
 
 
 def _merge_shards(shard_paths: list[Path], output_path: Path, schema: pa.Schema) -> dict[str, Any]:
@@ -410,7 +424,11 @@ def _merge_shards(shard_paths: list[Path], output_path: Path, schema: pa.Schema)
                     shift_counts[str(val)] += 1
 
     tmp_out.replace(output_path)
-    sha256 = hashlib.sha256(output_path.read_bytes()).hexdigest()
+    hasher = hashlib.sha256()
+    with output_path.open("rb") as fh:
+        while chunk := fh.read(_HASH_CHUNK_BYTES):
+            hasher.update(chunk)
+    sha256 = hasher.hexdigest()
     return {
         "total_rows": total_rows,
         "split_counts": dict(split_counts),
@@ -447,6 +465,7 @@ def build_feature_dataset(
     shift_seed: int = 20260913,
 ) -> Path:
     """Featurize SQLite samples into sharded Parquet files and merge into dataset.parquet."""
+    # 1. Validate inputs and load raw samples from SQLite.
     if not db_path.exists():
         raise FileNotFoundError(f"SQLite database not found: {db_path}")
     if workers <= 0:
@@ -460,18 +479,18 @@ def build_feature_dataset(
     if not main_cells:
         raise ValueError("No matching samples found in SQLite database")
 
+    # 2. Assign deterministic splits and plan which shards need featurization.
     output_dir.mkdir(parents=True, exist_ok=True)
     shards_dir = output_dir / "shards"
     schema = _parquet_schema()
     split_rng = np.random.default_rng(seed)
 
     shard_paths: list[Path] = []
+    pending_shards: list[tuple[Path, list[SampleRecord]]] = []
     outer_test_pool: list[SampleRecord] = []
 
     for target, size in sorted(main_cells):
-        items = main_cells[(target, size)]
-        if samples_count is not None:
-            items = items[:samples_count]
+        items = main_cells[(target, size)][:samples_count]
         splits = _assign_cell_splits(len(items), split_rng)
         cell_records = [
             SampleRecord(
@@ -489,21 +508,37 @@ def build_feature_dataset(
         outer_test_pool.extend(rec for rec in cell_records if rec.split == "outer_test")
 
         shard_path = shards_dir / f"{target}_n{size}.parquet"
-        if not shard_path.exists():
-            rows = _featurize_batch(cell_records, workers=workers)
-            _write_shard_atomic(shard_path, rows, schema)
         shard_paths.append(shard_path)
+        if not shard_path.exists():
+            pending_shards.append((shard_path, cell_records))
 
     if include_shift_test:
         shift_shard = shards_dir / "shift_test.parquet"
-        if not shift_shard.exists():
-            shift_records = _build_shift_records(outer_test_pool, ood_rows, shift_seed)
-            if shift_records:
-                shift_rows = _featurize_batch(shift_records, workers=workers)
-                _write_shard_atomic(shift_shard, shift_rows, schema)
         if shift_shard.exists():
             shard_paths.append(shift_shard)
+        else:
+            shift_records = _build_shift_records(outer_test_pool, ood_rows, shift_seed)
+            if shift_records:
+                shard_paths.append(shift_shard)
+                pending_shards.append((shift_shard, shift_records))
 
+    # 3. Featurize only missing shards using at most one shared spawn pool.
+    with ExitStack() as stack:
+        executor: ProcessPoolExecutor | None = None
+        if pending_shards and workers > 1:
+            os.environ.update(dict.fromkeys(_THREAD_ENV_VARS, "1"))
+            executor = stack.enter_context(
+                ProcessPoolExecutor(
+                    max_workers=workers,
+                    mp_context=multiprocessing.get_context("spawn"),
+                    initializer=_init_worker,
+                )
+            )
+        for shard_path, records in pending_shards:
+            rows = _featurize_batch(records, workers=workers, executor=executor)
+            _write_shard_atomic(shard_path, rows, schema)
+
+    # 4. Merge all shards into dataset.parquet and write the manifest.
     dataset_path = output_dir / "dataset.parquet"
     merge_stats = _merge_shards(shard_paths, dataset_path, schema)
 
