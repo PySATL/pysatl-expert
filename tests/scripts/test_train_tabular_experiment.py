@@ -4,13 +4,16 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 
 from pysatl_expert.models.model_manifest import validate_loaded_model, verify_model_manifest
 from pysatl_expert.models.tabular_model import TabularExpertModel
-from scripts.train_tabular_experiment import (
+
+
+pa = pytest.importorskip("pyarrow")
+pq = pytest.importorskip("pyarrow.parquet")
+
+from scripts.train_tabular_experiment import (  # noqa: E402
     evaluate_predictions,
     fit_temperature,
     load_experiment_dataset,

@@ -6,21 +6,24 @@ import struct
 from pathlib import Path
 
 import numpy as np
-import pyarrow.parquet as pq
 import pytest
-import zstandard as zstd
 
 from pysatl_expert.distributions import DISTRIBUTION_REGISTRY
 from pysatl_expert.models.analysis_result import AnalysisResult
 from pysatl_expert.models.feature_vector import FeatureVector
-from scripts.build_feature_dataset import (
+from scripts.generate_experiment_configs import DEFAULT_GRID_PATH, generate_configs
+
+
+pq = pytest.importorskip("pyarrow.parquet")
+zstd = pytest.importorskip("zstandard")
+
+from scripts.build_feature_dataset import (  # noqa: E402
     DISTRIBUTION_TO_TARGET,
     SampleRecord,
     _featurize_record,
     build_feature_dataset,
     unpack_compressed_float_array,
 )
-from scripts.generate_experiment_configs import DEFAULT_GRID_PATH, generate_configs
 
 
 def _pack_compressed_float_array(values: np.ndarray, *, use_float32: bool = False) -> bytes:
