@@ -6,8 +6,10 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
+from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.core.recommendation import RecommendationMethod
 from pysatl_expert.models.analysis_result import AnalysisResult
+from pysatl_expert.models.feature_extractor import FeatureExtractor
 from pysatl_expert.pipeline import DistributionPipeline
 
 
@@ -24,16 +26,7 @@ class LabelMethod:
 
 
 def make_pipeline():
-    components = SimpleNamespace(
-        feature_extractor=MagicMock(), distributions=[], criterion_selector=None, method=None
-    )
-    components.feature_extractor.calculate_sample_stats.side_effect = lambda values: {
-        "sample_size": len(values),
-        "min": float(np.min(values)),
-        "max": float(np.max(values)),
-        "mean": float(np.mean(values)),
-    }
-    return DistributionPipeline(components)
+    return DistributionPipeline(PipelineComponents([], None, None, FeatureExtractor()))
 
 
 def test_catalog_analysis_keeps_original_order_snapshot():
@@ -81,7 +74,7 @@ def test_provider_requires_matching_original_order_snapshot():
         method=method,
         procedures={"mean": SimpleNamespace(calculate=lambda values: float(np.mean(values)))},
         analysis_provider=lambda values: AnalysisResult(
-            {"sample_size": 3}, {}, {}, {}, sample_snapshot=tuple(sorted(values))
+            {"sample_size": 3}, sample_snapshot=tuple(sorted(values))
         ),
     )
 
@@ -95,8 +88,9 @@ def test_bootstrap_uses_same_method_preserves_primary_and_records_votes(monkeypa
     rng = SimpleNamespace(choice=lambda *_args, **_kwargs: next(resamples))
     monkeypatch.setattr(np.random, "default_rng", lambda seed: rng)
     method = LabelMethod()
-    procedure = MagicMock()
-    procedure.calculate.side_effect = lambda values: float(np.mean(values))
+    procedure = SimpleNamespace(
+        calculate=MagicMock(side_effect=lambda values: float(np.mean(values)))
+    )
 
     result = make_pipeline().recommend(
         sample,
@@ -182,7 +176,7 @@ def test_explicit_recommendation_protocol_subclass_can_initialize_requirements()
             self.required_statistics = ["mean"]
 
         def predict(self, sample, analysis):
-            return {"label": "ready", "mean": analysis.special_statistics["mean"]}
+            return {"label": "ready", "mean": analysis.procedure_results["mean"].statistic}
 
     result = make_pipeline().recommend(
         np.array([0.1, 0.2, 0.3]),
@@ -193,3 +187,8 @@ def test_explicit_recommendation_protocol_subclass_can_initialize_requirements()
     assert result.error is None
     assert result.prediction == {"label": "ready", "mean": pytest.approx(0.2)}
     assert result.analysis.sample_snapshot == (0.1, 0.2, 0.3)
+
+
+def test_validate_sample_rejects_overflowing_range():
+    with pytest.raises(ValueError, match="finite range"):
+        DistributionPipeline.validate_sample(np.array([-1e308, 1e308]))

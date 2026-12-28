@@ -30,17 +30,3 @@ class AbstractCriterion(ABC):
     def evaluate(self, data: np.ndarray, dist: Any, params: dict) -> ProcedureResult:
         """Compute structured criterion evidence for a candidate distribution."""
         pass
-
-    @abstractmethod
-    def calculate(self, data: np.ndarray, dist: Any, params: dict) -> float:
-        """Compute the fit score for a candidate distribution.
-
-        Args:
-            data (np.ndarray): Sorted numerical sample to evaluate.
-            dist (Any): Candidate distribution object implementing CDF/PDF.
-            params (dict): Estimated parameters returned by the distribution's fit() method.
-
-        Returns:
-            float: Calculated statistical score (e.g., distance or likelihood).
-        """
-        pass

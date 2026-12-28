@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from pysatl_expert.models.tabular_model import VALID_FEATURE_REPRESENTATIONS
+
 
 MANIFEST_FORMAT_VERSION = 1
 _MAX_MANIFEST_BYTES = 1_000_000
@@ -24,7 +26,6 @@ _PACKAGE_DISTRIBUTIONS = {
     "pysatl_expert": "pysatl-expert",
     "pysatl_criterion": "pysatl-criterion",
 }
-_VALID_FEATURE_REPRESENTATIONS = frozenset({"raw", "empirical_cdf", "robust_scaled_mask"})
 
 
 class ModelCompatibilityError(ValueError):
@@ -484,7 +485,7 @@ def verify_model_manifest(model_path: str | Path) -> dict[str, Any]:
         raise ModelCompatibilityError("Unsupported model manifest format version")
     _validate_model_file(path, manifest)
     feature_representation = manifest.get("feature_representation", "raw")
-    if feature_representation not in _VALID_FEATURE_REPRESENTATIONS:
+    if feature_representation not in VALID_FEATURE_REPRESENTATIONS:
         raise ModelCompatibilityError(
             f"Unsupported feature_representation in manifest: {feature_representation!r}"
         )

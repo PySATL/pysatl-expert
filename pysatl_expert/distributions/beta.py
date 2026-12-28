@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class BetaDistribution(AbstractDistribution):
@@ -25,9 +29,7 @@ class BetaDistribution(AbstractDistribution):
         Returns:
             dict[str, float]: Map containing 'alpha' and 'beta' parameters.
         """
-        values = np.asarray(data, dtype=float)
-        if values.size == 0 or not np.all(np.isfinite(values)):
-            raise ValueError("Beta fitting requires a non-empty finite sample")
+        values = validate_fit_data(data, self.name)
         if np.any(values < 0.0) or np.any(values > 1.0):
             raise ValueError("Beta fitting requires every observation to lie in [0, 1]")
 
@@ -35,8 +37,15 @@ class BetaDistribution(AbstractDistribution):
         # floating-point generation can round an extreme draw to exactly 0 or 1.
         epsilon = np.finfo(float).eps
         interior = np.clip(values, epsilon, 1.0 - epsilon)
-        a, b, _, _ = st.beta.fit(interior, floc=0, fscale=1)
-        return {"alpha": a, "beta": b}
+        if float(np.ptp(interior)) <= 0.0:
+            raise ValueError(f"{self.name} fitting requires a non-constant finite sample")
+        try:
+            a, b, _, _ = st.beta.fit(interior, floc=0, fscale=1)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        return validate_fit_params(
+            {"alpha": a, "beta": b}, self.name, positive_keys=("alpha", "beta")
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         """Evaluate the Beta probability density function (PDF).

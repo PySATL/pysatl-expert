@@ -12,13 +12,13 @@ from pysatl_expert.pipeline import DistributionPipeline
 
 
 def pipeline():
-    distribution = MagicMock()
-    distribution.name = "Unused"
-    distribution.support = (-np.inf, np.inf)
-    distribution.fit.side_effect = AssertionError("unrequested fit")
-    return DistributionPipeline(
-        PipelineComponents([distribution], MagicMock(), None, FeatureExtractor())
+    distribution = SimpleNamespace(
+        name="Unused",
+        support=(-np.inf, np.inf),
+        support_inclusive=(True, True),
+        fit=MagicMock(side_effect=AssertionError("unrequested fit")),
     )
+    return DistributionPipeline(PipelineComponents([distribution], None, None, FeatureExtractor()))
 
 
 def test_real_statistic_feeds_real_second_model():
@@ -34,21 +34,23 @@ def test_real_statistic_feeds_real_second_model():
 
         def predict(self, sample, analysis):
             assert len(sample) == analysis.sample_stats["sample_size"]
-            return int(estimator.predict([[analysis.special_statistics["shapiro"]]])[0])
+            return int(estimator.predict([[analysis.procedure_results["shapiro"].statistic]])[0])
 
     sample = [0.1, 0.3, 0.8, 1.2, 1.7, 2.1]
     result = pipeline().recommend(
         sample, method=Method(), procedures={"shapiro": ShapiroStatistic()}
     )
     assert result.error is None
-    assert result.analysis.special_statistics["shapiro"] == pytest.approx(shapiro(sample).statistic)
+    assert result.analysis.procedure_results["shapiro"].statistic == pytest.approx(
+        shapiro(sample).statistic
+    )
     assert result.prediction == estimator.predict([[shapiro(sample).statistic]])[0]
 
 
 def test_selected_procedure_changes_decision_and_unselected_is_not_called():
     method = SimpleNamespace(
         required_statistics=("special",),
-        predict=lambda sample, analysis: analysis.special_statistics["special"] > 0.5,
+        predict=lambda sample, analysis: analysis.procedure_results["special"].statistic > 0.5,
     )
     unused = MagicMock()
     for value, expected in [(0.1, False), (0.9, True)]:
@@ -62,19 +64,25 @@ def test_selected_procedure_changes_decision_and_unselected_is_not_called():
 
 def test_fitted_criterion_can_be_provided_as_procedure():
     from pysatl_expert.criteria.calculate.generic import GenericCriterion
-    from pysatl_expert.criteria.catalog import CRITERIA_SPEC_BY_KEY
+    from pysatl_expert.criteria.catalog import CRITERIA_REGISTRY
     from pysatl_expert.distributions.normal import NormalDistribution
 
     class NormalKs:
         def calculate(self, sample):
             distribution = NormalDistribution()
-            statistic_class = CRITERIA_SPEC_BY_KEY[("normal", "ks")].statistic_class
+            statistic_class = next(
+                spec.statistic_class
+                for spec in CRITERIA_REGISTRY["normal"]
+                if spec.short_code == "ks"
+            )
             params = distribution.fit(sample)
-            return GenericCriterion(statistic_class).calculate(sample, distribution, params)
+            return (
+                GenericCriterion(statistic_class).evaluate(sample, distribution, params).statistic
+            )
 
     method = SimpleNamespace(
         required_statistics=("normal__ks",),
-        predict=lambda sample, analysis: analysis.special_statistics["normal__ks"],
+        predict=lambda sample, analysis: analysis.procedure_results["normal__ks"].statistic,
     )
     result = pipeline().recommend(
         [0.1, 0.4, 0.8, 1.2, 1.5], method=method, procedures={"normal__ks": NormalKs()}
@@ -96,7 +104,8 @@ def test_failure_preserves_success_and_prevents_method_execution():
             "bad": SimpleNamespace(calculate=fail),
         },
     )
-    assert result.analysis.special_statistics == {"ok": 1.0}
+    assert list(result.analysis.procedure_results) == ["ok"]
+    assert result.analysis.procedure_results["ok"].statistic == 1.0
     assert "failed statistic" in result.analysis.failures["bad"]
     assert result.error == "Required statistics unavailable"
     method.predict.assert_not_called()
@@ -118,7 +127,8 @@ def test_method_failure_preserves_analysis():
     result = pipeline().recommend(
         [1, 2, 3], method=method, procedures={"s": SimpleNamespace(calculate=lambda sample: 2)}
     )
-    assert result.analysis.special_statistics == {"s": 2.0}
+    assert list(result.analysis.procedure_results) == ["s"]
+    assert result.analysis.procedure_results["s"].statistic == 2.0
     assert "prediction failed" in result.error
 
 

@@ -111,7 +111,6 @@ def _discover_catalog() -> list[CriterionSpec]:
 
 
 CRITERIA_SPECS = _discover_catalog()
-CRITERIA_SPEC_BY_KEY = {(spec.distribution, spec.short_code): spec for spec in CRITERIA_SPECS}
 CRITERIA_REGISTRY = {
     distribution: tuple(spec for spec in CRITERIA_SPECS if spec.distribution == distribution)
     for distribution in DISTRIBUTIONS

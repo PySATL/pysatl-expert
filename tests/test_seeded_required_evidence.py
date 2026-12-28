@@ -13,14 +13,13 @@ from pysatl_expert.pipeline import DistributionPipeline
 
 
 def pipeline():
-    return DistributionPipeline(PipelineComponents([], MagicMock(), None, FeatureExtractor()))
+    return DistributionPipeline(PipelineComponents([], None, None, FeatureExtractor()))
 
 
 def seeded_analysis():
     return AnalysisResult(
         sample_stats={"sample_size": 3},
         parameters={},
-        statistics={},
         failures={},
         procedure_results={"s": ProcedureResult(statistic=0.7, source="seeded raw value")},
         sample_snapshot=(1.0, 2.0, 3.0),
@@ -33,13 +32,16 @@ def setup_method(request):
         procedure_requests={"s": request},
         predict=MagicMock(side_effect=lambda sample, analysis: analysis.procedure_results["s"]),
     )
-    adapter = MagicMock()
-    adapter.evaluate.return_value = ProcedureResult(
-        statistic=0.7,
-        alternative="greater",
-        unavailable={"p_value": "calibration not enabled"},
-        calibration_error="calibration not enabled",
-        source="seed-regression",
+    adapter = SimpleNamespace(
+        evaluate=MagicMock(
+            return_value=ProcedureResult(
+                statistic=0.7,
+                alternative="greater",
+                unavailable={"p_value": "calibration not enabled"},
+                calibration_error="calibration not enabled",
+                source="seed-regression",
+            )
+        )
     )
     return method, adapter
 
@@ -54,7 +56,7 @@ def test_seeded_raw_statistic_does_not_bypass_required_p_value():
         allow_calibration=False,
     )
     assert adapter.evaluate.call_count == 1
-    assert result.analysis.special_statistics["s"] == 0.7
+    assert result.analysis.procedure_results["s"].statistic == 0.7
     assert result.analysis.procedure_results["s"].p_value is None
     assert result.error == "Required calibration unavailable"
     method.predict.assert_not_called()
@@ -112,7 +114,10 @@ def test_seeded_unavailable_required_fact_becomes_explicit_failure():
         analysis_provider=lambda sample: seed,
     )
     adapter.evaluate.assert_not_called()
-    assert result.analysis.calibration_failures["s"] == "calibration disabled upstream"
+    assert (
+        result.analysis.procedure_results["s"].unavailable["p_value"]
+        == "calibration disabled upstream"
+    )
     assert result.error == "Required calibration unavailable"
     method.predict.assert_not_called()
 
@@ -141,26 +146,18 @@ def test_seeded_calibration_at_another_alpha_is_recomputed():
     assert result.error == "Required calibration unavailable"
 
 
-def test_analysis_views_are_detached_from_procedure_results():
-    analysis = seeded_analysis()
-    raw_view = analysis.special_statistics
-    raw_view.clear()
-    failure_view = analysis.calibration_failures
-    failure_view["s"] = "mutated view"
-    assert analysis.procedure_results["s"].statistic == 0.7
-    assert analysis.calibration_failures == {}
-
-
-def test_catalog_statistics_view_prefers_procedure_results_over_raw_values():
+def test_catalog_statistics_view_is_derived_and_detached_from_procedure_results():
     snapshot = (1.0, 2.0, 3.0)
     analysis = AnalysisResult(
-        {},
-        {},
-        {"Normal": {"ks": 999.0, "extra": 0.3}, "Empty": {}},
-        {},
-        {"normal__ks": ProcedureResult(0.7)},
-        snapshot,
-        catalog_ids={"Normal": {"ks": "normal__ks"}},
+        procedure_results={
+            "normal__ks": ProcedureResult(0.7),
+            "normal__extra": ProcedureResult(0.3),
+        },
+        sample_snapshot=snapshot,
+        catalog_ids={
+            "Normal": {"ks": "normal__ks", "extra": "normal__extra"},
+            "Empty": {},
+        },
     )
     assert analysis.sample_snapshot == snapshot
     assert analysis.statistics == {"Normal": {"extra": 0.3, "ks": 0.7}, "Empty": {}}
@@ -177,4 +174,4 @@ def test_catalog_statistics_view_prefers_procedure_results_over_raw_values():
 
 def test_catalog_constructor_rejects_ambiguous_id_aliases():
     with pytest.raises(ValueError, match="Catalog procedure IDs must be unique"):
-        AnalysisResult({}, {}, {}, {}, catalog_ids={"A": {"x": "same"}, "B": {"y": "same"}})
+        AnalysisResult(catalog_ids={"A": {"x": "same"}, "B": {"y": "same"}})

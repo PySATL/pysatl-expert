@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class ExponentiatedWeibullDistribution(AbstractDistribution):
@@ -17,22 +21,23 @@ class ExponentiatedWeibullDistribution(AbstractDistribution):
         )
 
     def fit(self, data: np.ndarray) -> dict:
-        values = np.asarray(data, dtype=float)
-        if values.size == 0 or not np.all(np.isfinite(values)):
-            raise ValueError("ExponentiatedWeibull fitting requires a non-empty finite sample")
-        if np.any(values <= 0.0):
-            raise ValueError("ExponentiatedWeibull fitting requires strictly positive observations")
+        values = validate_fit_data(data, self.name, strictly_positive=True)
         reference_scale = float(np.ptp(values))
-        if not np.isfinite(reference_scale) or reference_scale <= 0.0:
-            raise ValueError("ExponentiatedWeibull fitting requires a non-constant finite sample")
         standardized = values / reference_scale
-        exponent, shape, _, scale = st.exponweib.fit(standardized, floc=0.0)
-        return {
-            "exponent": float(exponent),
-            "shape": float(shape),
-            "loc": 0.0,
-            "scale": float(scale * reference_scale),
-        }
+        try:
+            exponent, shape, _, scale = st.exponweib.fit(standardized, floc=0.0)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        return validate_fit_params(
+            {
+                "exponent": exponent,
+                "shape": shape,
+                "loc": 0.0,
+                "scale": scale * reference_scale,
+            },
+            self.name,
+            positive_keys=("exponent", "shape", "scale"),
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         return st.exponweib.pdf(

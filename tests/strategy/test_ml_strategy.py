@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pysatl_expert.models.analysis_result import AnalysisResult
+from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
 from pysatl_expert.models.feature_vector import FeatureVector
 from pysatl_expert.models.model_manifest import (
     ModelCompatibilityError,
@@ -14,6 +14,9 @@ def test_ml_strategy_verifies_manifest_before_loading_model(tmp_path, monkeypatc
     class CompatibleModel:
         classes_ = np.array(["Normal", "Student"])
         feature_names = list(FeatureVector.FEATURE_NAMES)
+
+        def predict_proba(self, _features):
+            return np.array([[0.3, 0.7]])
 
     model_path = tmp_path / "model.joblib"
     model_path.write_bytes(b"placeholder")
@@ -39,9 +42,15 @@ def test_ml_strategy_verifies_manifest_before_loading_model(tmp_path, monkeypatc
     )
 
     strategy = MLStrategy(model_path)
+    prediction = strategy.predict(
+        np.arange(10), _catalog_analysis({"sample_size": 10}, {"Normal": {"ks": 0.2}})
+    )
 
-    assert strategy._class_names == ["Normal", "Student"]
-    assert strategy._artifact_identity == {
+    assert calls == ["verify", "load", "validate"]
+    assert prediction["label"] == "Student"
+    assert list(prediction["scores"]) == ["Normal", "Student"]
+    assert prediction["scores"] == {"Normal": 0.3, "Student": 0.7}
+    assert prediction["artifact"] == {
         "sha256": "a" * 64,
         "identifier": "model.joblib",
         "architecture": "hierarchical",
@@ -53,7 +62,6 @@ def test_ml_strategy_verifies_manifest_before_loading_model(tmp_path, monkeypatc
             "names": list(FeatureVector.FEATURE_NAMES),
         },
     }
-    assert calls == ["verify", "load", "validate"]
 
 
 def test_ml_strategy_does_not_deserialize_model_when_manifest_is_invalid(tmp_path, monkeypatch):
@@ -153,32 +161,25 @@ def test_ml_strategy_uses_the_model_bundle_feature_schema(tmp_path, monkeypatch)
     assert strategy.feature_names == BundledModel.feature_names
 
 
-def test_predict_preserves_legacy_nan_projection_and_class_scores():
-    class NaNAwareModel:
-        def predict_proba(self, features):
-            assert features.shape == (1, 2)
-            assert np.isnan(features[0, 1])
-            return np.array([[0.2, 0.8]])
-
-    strategy = object.__new__(MLStrategy)
-    strategy.model = NaNAwareModel()
-    strategy._feature_names = ["sample_size", "normal__ks"]
-    strategy._class_names = ["Normal", "Uniform"]
-    analysis = AnalysisResult(
-        {"sample_size": 80, "mean": 0.5},
-        {},
-        {"Normal": {}},
-        {"normal__ks": "criterion unavailable"},
+def _catalog_analysis(
+    sample_stats: dict,
+    statistics: dict[str, dict[str, float]] | None = None,
+    failures: dict[str, str] | None = None,
+) -> AnalysisResult:
+    procedure_results: dict[str, ProcedureResult] = {}
+    catalog_ids: dict[str, dict[str, str]] = {}
+    for family, scores in (statistics or {}).items():
+        catalog_ids[family] = {}
+        for code, value in scores.items():
+            key = f"{family.lower()}__{code}"
+            catalog_ids[family][code] = key
+            procedure_results[key] = ProcedureResult(value)
+    return AnalysisResult(
+        sample_stats=sample_stats,
+        failures=failures or {},
+        procedure_results=procedure_results,
+        catalog_ids=catalog_ids,
     )
-
-    prediction = strategy.predict(np.arange(80), analysis)
-
-    assert prediction == {
-        "label": "Uniform",
-        "scores": {"Normal": 0.2, "Uniform": 0.8},
-        "evidence": {},
-        "artifact": {},
-    }
 
 
 def test_recommendation_adapter_uses_manifest_order_and_runs_inference_once():
@@ -191,16 +192,12 @@ def test_recommendation_adapter_uses_manifest_order_and_runs_inference_once():
             assert features[0, FeatureVector.FEATURE_NAMES.index("normal__ks")] == 0.5
             return np.array([[0.75, 0.25]])
 
-    strategy = object.__new__(MLStrategy)
-    strategy.model = CountingModel()
-    strategy._feature_names = list(FeatureVector.FEATURE_NAMES)
-    strategy._class_names = ["Normal", "Student"]
-    analysis = AnalysisResult(
-        {"sample_size": 100},
-        {},
-        {"Normal": {"ks": 0.5}},
-        {},
+    strategy = MLStrategy.from_model(
+        CountingModel(),
+        feature_names=FeatureVector.FEATURE_NAMES,
+        class_names=["Normal", "Student"],
     )
+    analysis = _catalog_analysis({"sample_size": 100}, {"Normal": {"ks": 0.5}})
 
     prediction = strategy.predict(np.arange(100), analysis)
 
@@ -210,30 +207,41 @@ def test_recommendation_adapter_uses_manifest_order_and_runs_inference_once():
         "evidence": {},
         "artifact": {},
     }
+    assert strategy.model.calls == 1
 
 
-def test_ml_strategy_rejects_absent_catalog_but_keeps_individual_nan_features():
+def test_ml_strategy_rejects_absent_catalog_but_preserves_nan_features_and_scores():
     class NaNAwareModel:
         calls = 0
 
         def predict_proba(self, features):
             self.calls += 1
+            assert features.shape == (1, 2)
             assert np.isnan(features[0, 1])
-            return np.array([[1.0]])
+            return np.array([[0.2, 0.8]])
 
-    strategy = object.__new__(MLStrategy)
-    strategy.model = NaNAwareModel()
-    strategy._feature_names = ["sample_size", "normal__ks"]
-    strategy._class_names = ["Normal"]
+    strategy = MLStrategy.from_model(
+        NaNAwareModel(),
+        feature_names=["sample_size", "normal__ks"],
+        class_names=["Normal", "Uniform"],
+    )
 
-    empty = AnalysisResult({"sample_size": 80}, {}, {}, {})
+    empty = _catalog_analysis({"sample_size": 80})
     with pytest.raises(ValueError, match="Catalog analysis has no statistic results"):
         strategy.predict(np.arange(80), empty)
 
-    partial = AnalysisResult({"sample_size": 80}, {}, {"Normal": {}}, {"normal__ks": "unavailable"})
-    result = strategy.predict(np.arange(80), partial)
-    assert result["label"] == "Normal"
-    assert result["scores"] == {"Normal": 1.0}
+    partial = _catalog_analysis(
+        {"sample_size": 80, "mean": 0.5},
+        {"Normal": {}},
+        {"normal__ks": "criterion unavailable"},
+    )
+    prediction = strategy.predict(np.arange(80), partial)
+    assert prediction == {
+        "label": "Uniform",
+        "scores": {"Normal": 0.2, "Uniform": 0.8},
+        "evidence": {},
+        "artifact": {},
+    }
     assert strategy.model.calls == 1
 
 
@@ -243,6 +251,8 @@ def test_ml_strategy_loads_tabular_model_round_trip_and_forwards_status_codes(
     from joblib import dump as dump_model
     from sklearn.linear_model import SGDClassifier
 
+    from pysatl_expert.core.distribution import OUTSIDE_SUPPORT_REASON
+    from pysatl_expert.models.feature_preprocessors import RobustScaledMaskPreprocessor
     from pysatl_expert.models.tabular_model import TabularExpertModel
 
     monkeypatch.setattr(
@@ -251,13 +261,19 @@ def test_ml_strategy_loads_tabular_model_round_trip_and_forwards_status_codes(
     )
     rng = np.random.default_rng(11)
     X = rng.normal(size=(24, 2))
+    status = np.zeros((24, 2), dtype=np.int8)
     y_idx = np.where(X[:, 0] > 0.0, 0, 1)
-    est = SGDClassifier(loss="log_loss", random_state=42).fit(X, y_idx)
+    preprocessor = RobustScaledMaskPreprocessor().fit(X, status_codes=status)
+    est = SGDClassifier(loss="log_loss", random_state=42).fit(
+        preprocessor.transform(X, status_codes=status), y_idx
+    )
     model = TabularExpertModel(
         model_type="sgd_logloss",
         estimator=est,
         feature_names=["sample_size", "normal__ks"],
         classes_=["Normal", "Uniform"],
+        feature_representation="robust_scaled_mask",
+        preprocessor=preprocessor,
     )
     model_path = tmp_path / "flat.joblib"
     dump_model(model, model_path)
@@ -265,12 +281,28 @@ def test_ml_strategy_loads_tabular_model_round_trip_and_forwards_status_codes(
 
     strategy = MLStrategy(model_path)
     assert strategy.required_features == frozenset({"sample_size", "normal__ks"})
-    analysis = AnalysisResult({"sample_size": 50}, {}, {"Normal": {"ks": 0.2}}, {})
+    forwarded_status_codes: list[np.ndarray | None] = []
+    original_predict_proba = strategy.model.predict_proba
+
+    def spy_predict_proba(X_in, *, status_codes=None):
+        forwarded_status_codes.append(status_codes)
+        return original_predict_proba(X_in, status_codes=status_codes)
+
+    monkeypatch.setattr(strategy.model, "predict_proba", spy_predict_proba)
+    analysis = _catalog_analysis(
+        {"sample_size": 50},
+        {"Uniform": {"ks": 0.2}},
+        failures={"fit:Normal": OUTSIDE_SUPPORT_REASON},
+    )
     prediction = strategy.predict(np.arange(50), analysis)
     assert prediction["label"] in {"Normal", "Uniform"}
     assert prediction["artifact"]["architecture"] == "flat"
     assert prediction["artifact"]["model_type"] == "sgd_logloss"
+    assert prediction["artifact"]["feature_representation"] == "robust_scaled_mask"
     assert prediction["artifact"]["supports_incremental_update"] is True
+    assert len(forwarded_status_codes) == 1
+    assert forwarded_status_codes[0] is not None
+    assert forwarded_status_codes[0].tolist() == [[0, 1]]
 
 
 def test_ml_strategy_preserves_unsorted_tabular_class_order(tmp_path, monkeypatch):
@@ -299,11 +331,12 @@ def test_ml_strategy_preserves_unsorted_tabular_class_order(tmp_path, monkeypatc
     write_model_manifest(model_path, model)
 
     strategy = MLStrategy(model_path)
-    assert strategy._class_names == ["Uniform", "Normal"]
 
-    analysis = AnalysisResult({"sample_size": 50}, {}, {"Normal": {"ks": 0.2}}, {})
+    analysis = _catalog_analysis({"sample_size": 50}, {"Normal": {"ks": 0.2}})
     expected_proba = model.predict_proba(np.array([[50.0, 0.2]]))[0]
     prediction = strategy.predict(np.arange(50), analysis)
+
+    assert list(prediction["scores"]) == ["Uniform", "Normal"]
 
     assert prediction["scores"]["Uniform"] == pytest.approx(float(expected_proba[0]))
     assert prediction["scores"]["Normal"] == pytest.approx(float(expected_proba[1]))

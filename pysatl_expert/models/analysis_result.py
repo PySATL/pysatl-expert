@@ -4,54 +4,29 @@ from numbers import Real
 from typing import Any
 
 
-@dataclass(init=False)
+@dataclass
 class AnalysisResult:
     """Facts from one sample; procedure evidence has one canonical record per ID."""
 
-    sample_stats: dict[str, float | int]
-    parameters: dict[str, Any]
-    _uncataloged_statistics: dict[str, dict[str, float]]
-    failures: dict[str, str]
+    sample_stats: dict[str, float | int] = field(default_factory=dict)
+    parameters: dict[str, Any] = field(default_factory=dict)
+    failures: dict[str, str] = field(default_factory=dict)
     procedure_results: dict[str, "ProcedureResult"] = field(default_factory=dict)
     sample_snapshot: tuple[float, ...] | None = None
     catalog_ids: dict[str, dict[str, str]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
-    def __init__(
-        self,
-        sample_stats: dict[str, float | int],
-        parameters: dict[str, Any],
-        statistics: dict[str, dict[str, float]],
-        failures: dict[str, str],
-        procedure_results: dict[str, "ProcedureResult"] | None = None,
-        sample_snapshot: tuple[float, ...] | None = None,
-        *,
-        catalog_ids: dict[str, dict[str, str]] | None = None,
-        warnings: list[str] | None = None,
-    ):
-        self.sample_stats = sample_stats
-        self.parameters = parameters
-        self.failures = failures
-        self.procedure_results = procedure_results if procedure_results is not None else {}
-        self.sample_snapshot = sample_snapshot
-        self.catalog_ids = {family: dict(ids) for family, ids in (catalog_ids or {}).items()}
-        self.warnings = list(warnings) if warnings else []
+    def __post_init__(self) -> None:
+        self.catalog_ids = {family: dict(ids) for family, ids in self.catalog_ids.items()}
+        self.warnings = list(self.warnings)
         ids = [name for family in self.catalog_ids.values() for name in family.values()]
         if len(ids) != len(set(ids)):
             raise ValueError("Catalog procedure IDs must be unique")
-        self._uncataloged_statistics = {
-            family: {
-                test: value
-                for test, value in scores.items()
-                if test not in self.catalog_ids.get(family, {})
-            }
-            for family, scores in statistics.items()
-        }
 
     @property
     def statistics(self) -> dict[str, dict[str, float]]:
         """Return a detached catalog view; canonical values live in procedure_results."""
-        values = {family: dict(scores) for family, scores in self._uncataloged_statistics.items()}
+        values: dict[str, dict[str, float]] = {}
         for family, ids in self.catalog_ids.items():
             scores = values.setdefault(family, {})
             scores.update(
@@ -60,23 +35,6 @@ class AnalysisResult:
                 if name in self.procedure_results
             )
         return values
-
-    @property
-    def special_statistics(self) -> dict[str, float]:
-        """Return a detached mapping from procedure ID to its raw statistic."""
-        return {name: result.statistic for name, result in self.procedure_results.items()}
-
-    @property
-    def calibration_failures(self) -> dict[str, str]:
-        """Return a detached mapping from procedure ID to its calibration failure reasons."""
-        failures = {}
-        for name, result in self.procedure_results.items():
-            reasons = list(dict.fromkeys(result.unavailable.values()))
-            if result.calibration_error:
-                reasons.insert(0, result.calibration_error)
-            if reasons:
-                failures[name] = "; ".join(dict.fromkeys(reasons))
-        return failures
 
 
 @dataclass(frozen=True)

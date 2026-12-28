@@ -189,11 +189,9 @@ def main(argv: list[str] | None = None):
     }
     metrics["feature_policy"] = {
         "excluded_training_features": sorted(FeatureVector.EXCLUDED_TRAINING_FEATURES),
-        "excluded_numerically_unstable_features": sorted(
-            FeatureVector.NUMERICALLY_UNSTABLE_TRAINING_FEATURES
-        ),
+        "excluded_numerically_unstable_features": sorted(FeatureVector.EXCLUDED_TRAINING_FEATURES),
         "omitted_location_features": ["max", "min"],
-        "training_feature_count": len(FeatureVector.TRAINING_FEATURE_NAMES),
+        "training_feature_count": len(FeatureVector.FEATURE_NAMES),
         "full_schema_feature_count": len(FeatureVector.FEATURE_NAMES),
     }
 

@@ -32,11 +32,7 @@ def make_strategy():
 
     model.stage1_model = Forest(["Symmetric"])
     model.stage2_models = {"Symmetric": Forest(["Normal", "Student"])}
-    strategy = object.__new__(MLStrategy)
-    strategy.model = model
-    strategy._feature_names = list(FeatureVector.FEATURE_NAMES)
-    strategy._class_names = model.classes_.tolist()
-    return strategy
+    return MLStrategy.from_model(model, FeatureVector.FEATURE_NAMES)
 
 
 def test_required_features_include_all_stages_and_remove_duplicates():
@@ -52,9 +48,7 @@ def test_unknown_model_feature_fails_before_calculation():
 
 
 def test_nonhierarchical_model_keeps_full_schema():
-    strategy = object.__new__(MLStrategy)
-    strategy.model = SimpleNamespace()
-    strategy._feature_names = list(FeatureVector.FEATURE_NAMES)
+    strategy = MLStrategy.from_model(SimpleNamespace(), FeatureVector.FEATURE_NAMES)
     assert strategy.required_features == frozenset(FeatureVector.FEATURE_NAMES)
 
 

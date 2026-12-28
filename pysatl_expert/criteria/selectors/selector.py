@@ -18,17 +18,15 @@ class CriterionSelector(AbstractCriterionSelector):
         super().__init__()
         self.registry = CRITERIA_REGISTRY if registry is None else registry
         self.feature_names = frozenset(feature_names) if feature_names is not None else None
-        self._validate_requested_features()
+        if self.feature_names is not None:
+            available = {spec.feature_name for specs in self.registry.values() for spec in specs}
+            requested = {name for name in self.feature_names if "__" in name}
+            missing = sorted(requested.difference(available))
+            if missing:
+                raise ValueError(
+                    "Model requires unavailable criterion features: " + ", ".join(missing)
+                )
         self._cache: dict[str, tuple[GenericCriterion, ...]] = {}
-
-    def _validate_requested_features(self) -> None:
-        if self.feature_names is None:
-            return
-        available = {spec.feature_name for specs in self.registry.values() for spec in specs}
-        requested = {name for name in self.feature_names if "__" in name}
-        missing = sorted(requested.difference(available))
-        if missing:
-            raise ValueError("Model requires unavailable criterion features: " + ", ".join(missing))
 
     def get_applicable_criteria(self, _data, distribution) -> list[AbstractCriterion]:
         """Return criterion adapters selected for a candidate distribution."""

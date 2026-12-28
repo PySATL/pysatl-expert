@@ -2,7 +2,6 @@
 
 from collections.abc import Callable, Sequence
 from copy import deepcopy
-from dataclasses import replace
 from typing import Any, Protocol
 
 import numpy as np
@@ -151,5 +150,10 @@ class CriterionAdapter:
             for key in ("p_value", "critical_values")
             if getattr(request, key) and reason is not None
         }
-        raw_result = self.execute_prepared(values)
-        return replace(raw_result, calibration_error=reason, unavailable=unavailable)
+        raw = self.statistic.execute_statistic(rvs=values.copy())
+        return ProcedureResult(
+            statistic=finite_statistic(raw),
+            calibration_error=reason,
+            unavailable=unavailable,
+            **metadata,
+        )

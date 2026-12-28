@@ -21,7 +21,7 @@ class HierarchicalExpertModel:
     then predicts a distribution within that family. Final probabilities are
     products of family and conditional distribution probabilities.
 
-    Feature selection can be separated from final fitting so training reuses
+    Feature selection is separated from final fitting so training reuses
     an explicit, reproducible feature schema.
     """
 
@@ -278,42 +278,6 @@ class HierarchicalExpertModel:
         for features in self.stage2_features.values():
             selected.update(features)
         return frozenset(selected)
-
-    def fit(
-        self,
-        X_df: pd.DataFrame,
-        y_series: pd.Series,
-        n_stage1: int | None = 30,
-        n_stage2: int | None = 20,
-        n_estimators: int = 200,
-        n_jobs: int = 2,
-    ):
-        """Train Stage 1 family model and Stage 2 sub-family models.
-
-        Args:
-            X_df (pd.DataFrame): Feature DataFrame.
-            y_series (pd.Series): Target distribution class names Series.
-            n_stage1 (int | None): Number of top features for Stage 1 model (None for all).
-            n_stage2 (int | None): Number of top features for Stage 2 sub-models (None for all).
-            n_estimators (int): Number of trees in every selection and final forest.
-            n_jobs (int): Number of parallel workers used by every forest.
-        """
-        stage1_features, stage2_features = self.select_features(
-            X_df,
-            y_series,
-            n_stage1=n_stage1,
-            n_stage2=n_stage2,
-            n_estimators=n_estimators,
-            n_jobs=n_jobs,
-        )
-        self.fit_selected(
-            X_df,
-            y_series,
-            stage1_features=stage1_features,
-            stage2_features=stage2_features,
-            n_estimators=n_estimators,
-            n_jobs=n_jobs,
-        )
 
     def _prediction_frame(self, values: pd.DataFrame | np.ndarray) -> pd.DataFrame:
         if isinstance(values, pd.DataFrame):

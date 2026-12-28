@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pysatl_expert.app import build_pipeline
+from pysatl_expert.app import recommend_ml
 from pysatl_expert.models.analysis_result import RecommendationResult
 from pysatl_expert.models.model_manifest import ModelCompatibilityError
 from pysatl_expert.reporting.result_report import ReportOptions, write_result_pdf
@@ -61,12 +61,11 @@ def main(argv: list[str] | None = None) -> RecommendationResult:
         delimiter=args.delimiter,
         skip_header_rows=args.skip_header_rows,
     )
-    pipeline = build_pipeline(model_path=args.model)
-    result = pipeline.recommend(
+    result = recommend_ml(
         sample,
+        model_path=args.model,
         n_bootstraps=args.bootstraps,
         random_state=args.random_state,
-        analysis_provider=pipeline.analyze_catalog,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_result_pdf(result, path=args.output, options=ReportOptions(detail=args.pdf_mode))

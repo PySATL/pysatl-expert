@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class StudentDistribution(AbstractDistribution):
@@ -25,19 +29,27 @@ class StudentDistribution(AbstractDistribution):
         Returns:
             dict[str, float]: Map containing 'df', 'loc', and 'scale' parameters.
         """
-        values = np.asarray(data, dtype=float)
-        center = float(np.mean(values))
-        reference_scale = float(np.std(values))
-        if not np.isfinite(reference_scale) or reference_scale <= 0:
-            raise ValueError("Student fitting requires a non-constant finite sample")
+        values = validate_fit_data(data, self.name)
+        with np.errstate(over="ignore"):
+            center = float(np.mean(values))
+            reference_scale = float(np.std(values))
+        if not np.isfinite(center) or not np.isfinite(reference_scale) or reference_scale <= 0.0:
+            raise ValueError(f"{self.name} fitting requires a non-constant finite sample")
 
         standardized = (values - center) / reference_scale
-        df, loc, scale = st.t.fit(standardized)
-        return {
-            "df": df,
-            "loc": center + loc * reference_scale,
-            "scale": scale * reference_scale,
-        }
+        try:
+            df, loc, scale = st.t.fit(standardized)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        return validate_fit_params(
+            {
+                "df": df,
+                "loc": center + loc * reference_scale,
+                "scale": scale * reference_scale,
+            },
+            self.name,
+            positive_keys=("df", "scale"),
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         """Evaluate the Student's t probability density function (PDF).

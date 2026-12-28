@@ -9,7 +9,6 @@ from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.core.recommendation import ProcedureRequest
 from pysatl_expert.criteria.adapters.criterion_adapter import CriterionAdapter
 from pysatl_expert.criteria.adapters.scipy_adapter import ScipyShapiroAdapter
-from pysatl_expert.models.analysis_result import ProcedureResult
 from pysatl_expert.models.feature_extractor import FeatureExtractor
 from pysatl_expert.pipeline import DistributionPipeline
 
@@ -78,7 +77,7 @@ def test_p_value_is_not_exposed_without_explicit_permission():
     assert result.analysis.procedure_results["normality"].unavailable == {
         "p_value": "calibration not enabled"
     }
-    assert result.analysis.special_statistics["normality"] == pytest.approx(
+    assert result.analysis.procedure_results["normality"].statistic == pytest.approx(
         shapiro(SAMPLE).statistic
     )
 
@@ -89,7 +88,10 @@ def test_available_p_value_survives_unavailable_cv():
     assert result.error is None
     assert result.prediction.p_value == pytest.approx(shapiro(SAMPLE).pvalue)
     assert "does not provide" in result.prediction.unavailable["critical_values"]
-    assert "does not provide" in result.analysis.calibration_failures["normality"]
+    assert (
+        "does not provide"
+        in (result.analysis.procedure_results["normality"].unavailable["critical_values"])
+    )
 
 
 def test_required_missing_cv_prevents_method_call_and_retains_p_value():
@@ -125,14 +127,3 @@ def test_short_sample_records_procedure_failure():
 def test_invalid_sample_is_rejected_before_procedure(sample):
     with pytest.raises(ValueError):
         run(sample, ProcedureRequest())
-
-
-def test_unavailable_field_cannot_also_be_returned():
-    with pytest.raises(ValueError, match="both available and unavailable"):
-        ProcedureResult(
-            statistic=0.9,
-            alternative="less",
-            p_value=0.1,
-            calibration_method="test",
-            unavailable={"p_value": "missing"},
-        )

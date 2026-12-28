@@ -1,34 +1,31 @@
-from unittest.mock import Mock
+from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
 
+from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.core.recommendation import ProcedureRequest
 from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
+from pysatl_expert.models.feature_extractor import FeatureExtractor
 from pysatl_expert.pipeline import DistributionPipeline
 
 
 def make_pipeline():
-    components = Mock()
-    components.feature_extractor.calculate_sample_stats.return_value = {
-        "min": 1.0,
-        "max": 4.0,
-        "mean": 2.5,
-    }
-    return DistributionPipeline(components), components
+    return DistributionPipeline(PipelineComponents([], None, None, FeatureExtractor()))
 
 
 def test_analyze_procedures_returns_analysis_without_prediction():
-    pipeline, _ = make_pipeline()
-    procedure = Mock()
-    procedure.calculate.return_value = 7.5
+    pipeline = make_pipeline()
+    procedure = SimpleNamespace(calculate=MagicMock(return_value=7.5))
 
     result = pipeline.analyze_procedures(
         [1, 2, 3, 4], required_statistics=["custom"], procedures={"custom": procedure}
     )
 
     assert isinstance(result, AnalysisResult)
-    assert result.special_statistics == {"custom": 7.5}
+    assert list(result.procedure_results) == ["custom"]
+    assert result.procedure_results["custom"].statistic == 7.5
     procedure.calculate.assert_called_once()
 
 
@@ -38,12 +35,15 @@ def test_procedure_result_rejects_boolean_as_statistic():
 
 
 def test_procedure_request_records_optional_unavailable_p_value():
-    pipeline, _ = make_pipeline()
-    procedure = Mock()
-    procedure.evaluate.return_value = ProcedureResult(
-        statistic=3.0,
-        alternative="greater",
-        calibration_error="p-value unavailable",
+    pipeline = make_pipeline()
+    procedure = SimpleNamespace(
+        evaluate=MagicMock(
+            return_value=ProcedureResult(
+                statistic=3.0,
+                alternative="greater",
+                calibration_error="p-value unavailable",
+            )
+        )
     )
 
     result = pipeline.analyze_procedures(
@@ -53,13 +53,13 @@ def test_procedure_request_records_optional_unavailable_p_value():
         procedure_requests={"custom": ProcedureRequest(p_value=True, required=False)},
     )
 
-    assert result.special_statistics["custom"] == 3.0
-    assert result.calibration_failures["custom"] == "p-value unavailable"
+    assert result.procedure_results["custom"].statistic == 3.0
+    assert result.procedure_results["custom"].calibration_error == "p-value unavailable"
 
 
 def test_invalid_configuration_precedes_procedure_calls():
-    pipeline, _ = make_pipeline()
-    procedure = Mock()
+    pipeline = make_pipeline()
+    procedure = SimpleNamespace(calculate=MagicMock())
 
     with pytest.raises(ValueError, match="Unavailable statistics"):
         pipeline.analyze_procedures(
@@ -72,8 +72,8 @@ def test_invalid_configuration_precedes_procedure_calls():
 
 
 def test_invalid_sample_precedes_procedure_execution():
-    pipeline, _ = make_pipeline()
-    procedure = Mock()
+    pipeline = make_pipeline()
+    procedure = SimpleNamespace(evaluate=MagicMock())
 
     with pytest.raises(ValueError, match="non-constant"):
         pipeline.analyze_procedures(
@@ -113,13 +113,20 @@ def test_procedure_result_rejects_booleans_in_calibration_fields():
         )
 
 
-def test_analyze_procedures_does_not_emit_shift_warning_without_catalog_distributions():
-    from pysatl_expert.core.pipeline_components import PipelineComponents
-    from pysatl_expert.models.feature_extractor import FeatureExtractor
+def test_unavailable_field_cannot_also_be_returned():
+    with pytest.raises(ValueError, match="both available and unavailable"):
+        ProcedureResult(
+            statistic=0.9,
+            alternative="less",
+            p_value=0.1,
+            calibration_method="test",
+            unavailable={"p_value": "missing"},
+        )
 
-    pipeline = DistributionPipeline(PipelineComponents([], None, None, FeatureExtractor()))
-    procedure = Mock()
-    procedure.calculate.return_value = 1.25
+
+def test_analyze_procedures_does_not_emit_shift_warning_without_catalog_distributions():
+    pipeline = make_pipeline()
+    procedure = SimpleNamespace(calculate=MagicMock(return_value=1.25))
 
     result = pipeline.analyze_procedures(
         [100.0, 101.0, 102.0, 103.0],
@@ -128,15 +135,15 @@ def test_analyze_procedures_does_not_emit_shift_warning_without_catalog_distribu
     )
 
     assert result.warnings == []
-    assert result.special_statistics == {"custom": 1.25}
+    assert list(result.procedure_results) == ["custom"]
+    assert result.procedure_results["custom"].statistic == 1.25
 
 
 def test_seeded_calibration_disabled_reexecutes_when_calibration_enabled():
-    pipeline, _ = make_pipeline()
+    pipeline = make_pipeline()
     sample = [1.0, 2.0, 3.0, 4.0]
     seeded = AnalysisResult(
         {"min": 1.0, "max": 4.0},
-        {},
         {},
         {},
         procedure_results={
@@ -148,18 +155,22 @@ def test_seeded_calibration_disabled_reexecutes_when_calibration_enabled():
         },
         sample_snapshot=tuple(sample),
     )
-    procedure = Mock()
-    procedure.matches_identity.return_value = True
-    procedure.evaluate.return_value = ProcedureResult(
-        statistic=2.0,
-        alternative="greater",
-        p_value=0.25,
-        calibration_method="exact",
+    procedure = SimpleNamespace(
+        matches_identity=lambda _previous: True,
+        evaluate=MagicMock(
+            return_value=ProcedureResult(
+                statistic=2.0,
+                alternative="greater",
+                p_value=0.25,
+                calibration_method="exact",
+            )
+        ),
     )
-    method = Mock()
-    method.required_statistics = ["custom"]
-    method.procedure_requests = {"custom": ProcedureRequest(p_value=True, required=True)}
-    method.predict.return_value = "Normal"
+    method = SimpleNamespace(
+        required_statistics=["custom"],
+        procedure_requests={"custom": ProcedureRequest(p_value=True, required=True)},
+        predict=MagicMock(return_value="Normal"),
+    )
 
     recommendation = pipeline.recommend(
         sample,

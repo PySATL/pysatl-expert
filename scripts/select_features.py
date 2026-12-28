@@ -113,7 +113,7 @@ def build_missingness_audit(
     stage2_features: dict[str, list[str]],
 ) -> dict[str, Any]:
     """Record the exact missingness policy applied during feature selection."""
-    columns = list(FeatureVector.TRAINING_FEATURE_NAMES)
+    columns = list(FeatureVector.FEATURE_NAMES)
     stage1_rates = training[stage1_features].isna().mean()
     stage2_audit: dict[str, Any] = {}
     for family, members in family_map.items():

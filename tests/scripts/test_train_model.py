@@ -9,15 +9,10 @@ from pysatl_expert.models.feature_selection_contract import build_selection_docu
 from pysatl_expert.models.feature_vector import FeatureVector
 from pysatl_expert.models.hierarchical_model import HierarchicalExpertModel
 from scripts.train_model import (
-    _resolve_path,
     build_parser,
     evaluate_hierarchical_stages,
     save_training_artifacts,
 )
-
-
-def test_resolve_path_accepts_json_string(tmp_path: Path):
-    assert _resolve_path("dataset/training.csv", tmp_path) == (tmp_path / "dataset/training.csv")
 
 
 def test_training_defaults_do_not_overwrite_model():

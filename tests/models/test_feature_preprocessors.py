@@ -153,9 +153,8 @@ def test_robust_scaled_mask_round_trip_inside_tabular_model_and_ml_strategy(tmp_
     strategy = MLStrategy(model_path)
     analysis = AnalysisResult(
         sample_stats={"sample_size": 100},
-        parameters={},
-        statistics={"Exponential": {}},
         failures={"fit:Exponential": "sample outside distribution support"},
+        catalog_ids={"Exponential": {}},
     )
     prediction = strategy.predict(np.arange(100), analysis)
     assert prediction["label"] in {"Normal", "Exponential"}

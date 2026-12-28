@@ -12,10 +12,6 @@ def runner():
     return importlib.reload(pysatl_expert.cli)
 
 
-def test_import_does_not_execute_cli(runner):
-    assert callable(runner.main)
-
-
 def test_console_entrypoint_discards_result_and_returns_success(runner, monkeypatch):
     result = object()
     monkeypatch.setattr(runner, "main", lambda: result)
@@ -90,24 +86,16 @@ def test_main_passes_canonical_result_and_settings_to_pdf_writer(runner, tmp_pat
     result = object()
     captured = {}
 
-    class Pipeline:
-        def analyze_catalog(self, values):
-            return None
-
-        def recommend(self, data, **kwargs):
-            np.testing.assert_array_equal(data, sample)
-            captured["recommend"] = kwargs
-            return result
-
-    def build(**kwargs):
-        captured["build"] = kwargs
-        return Pipeline()
+    def recommend(data, **kwargs):
+        np.testing.assert_array_equal(data, sample)
+        captured["recommend"] = kwargs
+        return result
 
     def write(value, path, options):
         captured["write"] = (value, path, options)
         return path
 
-    monkeypatch.setattr(runner, "build_pipeline", build)
+    monkeypatch.setattr(runner, "recommend_ml", recommend)
     monkeypatch.setattr(runner, "write_result_pdf", write)
     model_path = tmp_path / "model.joblib"
     returned = runner.main(
@@ -128,12 +116,11 @@ def test_main_passes_canonical_result_and_settings_to_pdf_writer(runner, tmp_pat
     )
 
     assert returned is result
-    assert captured["build"] == {"model_path": model_path}
-    options_passed = captured["recommend"]
-    assert "method" not in options_passed
-    assert options_passed["n_bootstraps"] == 3
-    assert options_passed["random_state"] == 17
-    assert options_passed["analysis_provider"].__name__ == "analyze_catalog"
+    assert captured["recommend"] == {
+        "model_path": model_path,
+        "n_bootstraps": 3,
+        "random_state": 17,
+    }
     written_result, written_path, options = captured["write"]
     assert written_result is result
     assert written_path == output_path

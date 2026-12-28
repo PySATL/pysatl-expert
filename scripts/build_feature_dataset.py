@@ -24,7 +24,7 @@ import zstandard as zstd
 
 from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.criteria.selectors.selector import CriterionSelector
-from pysatl_expert.distributions import DISTRIBUTION_REGISTRY
+from pysatl_expert.distributions import create_all_distributions
 from pysatl_expert.models.feature_extractor import FeatureExtractor
 from pysatl_expert.models.feature_vector import FeatureVector
 from pysatl_expert.pipeline import DistributionPipeline
@@ -92,9 +92,8 @@ class SampleRecord:
 
 
 def _build_pipeline() -> DistributionPipeline:
-    distributions = [dist_cls() for dist_cls in DISTRIBUTION_REGISTRY.values()]
     components = PipelineComponents(
-        distributions=distributions,
+        distributions=create_all_distributions(),
         criterion_selector=CriterionSelector(feature_names=FEATURE_NAMES),
         method=None,
         feature_extractor=FeatureExtractor(),
@@ -177,13 +176,6 @@ def _assign_cell_splits(count: int, rng: np.random.Generator) -> list[str]:
 
     n_val = max(1, int(round(count * 0.15)))
     n_test = max(1, int(round(count * 0.15)))
-    while n_val + n_test >= count:
-        if n_val >= n_test and n_val > 1:
-            n_val -= 1
-        elif n_test > 1:
-            n_test -= 1
-        else:
-            break
     n_train = count - n_val - n_test
     labels = ["train"] * n_train + ["val"] * n_val + ["outer_test"] * n_test
     perm = rng.permutation(count)
@@ -392,18 +384,9 @@ def _featurize_batch(
     if executor is not None:
         chunksize = max(1, min(16, len(records) // (workers * 4)))
         return list(executor.map(_featurize_record, records, chunksize=chunksize))
-    if workers <= 1:
-        if _WORKER_PIPELINE is None:
-            _init_worker()
-        return [_featurize_record(rec) for rec in records]
-    os.environ.update(dict.fromkeys(_THREAD_ENV_VARS, "1"))
-    chunksize = max(1, min(16, len(records) // (workers * 4)))
-    with ProcessPoolExecutor(
-        max_workers=workers,
-        mp_context=multiprocessing.get_context("spawn"),
-        initializer=_init_worker,
-    ) as local_executor:
-        return list(local_executor.map(_featurize_record, records, chunksize=chunksize))
+    if _WORKER_PIPELINE is None:
+        _init_worker()
+    return [_featurize_record(rec) for rec in records]
 
 
 def _merge_shards(shard_paths: list[Path], output_path: Path, schema: pa.Schema) -> dict[str, Any]:

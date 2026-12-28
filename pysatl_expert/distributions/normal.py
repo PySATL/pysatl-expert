@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class NormalDistribution(AbstractDistribution):
@@ -25,8 +29,12 @@ class NormalDistribution(AbstractDistribution):
         Returns:
             dict[str, float]: Map containing 'mu' and 'std' parameters.
         """
-        mu, std = st.norm.fit(data)
-        return {"mu": mu, "std": std}
+        values = validate_fit_data(data, self.name)
+        try:
+            mu, std = st.norm.fit(values)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        return validate_fit_params({"mu": mu, "std": std}, self.name, positive_keys=("std",))
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         """Evaluate the Gaussian probability density function (PDF).

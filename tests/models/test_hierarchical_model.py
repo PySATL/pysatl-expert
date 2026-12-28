@@ -32,7 +32,17 @@ def test_hierarchical_model_fits_predicts_and_returns_normalized_probabilities()
     features, target = _training_data()
     model = HierarchicalExpertModel({"low": ["A", "B"], "high": ["C", "D"]})
 
-    model.fit(features, target, n_stage1=None, n_stage2=None, n_estimators=3, n_jobs=1)
+    stage1, stage2 = model.select_features(
+        features, target, n_stage1=None, n_stage2=None, n_estimators=3, n_jobs=1
+    )
+    model.fit_selected(
+        features,
+        target,
+        stage1_features=stage1,
+        stage2_features=stage2,
+        n_estimators=3,
+        n_jobs=1,
+    )
     probabilities = model.predict_proba(features)
     predictions = model.predict(features)
 
@@ -46,7 +56,17 @@ def test_hierarchical_model_supports_missing_raw_statistics() -> None:
     features.loc[features.index[::3], "aux"] = np.nan
     model = HierarchicalExpertModel({"low": ["A", "B"], "high": ["C", "D"]})
 
-    model.fit(features, target, n_stage1=None, n_stage2=None, n_estimators=3, n_jobs=1)
+    stage1, stage2 = model.select_features(
+        features, target, n_stage1=None, n_stage2=None, n_estimators=3, n_jobs=1
+    )
+    model.fit_selected(
+        features,
+        target,
+        stage1_features=stage1,
+        stage2_features=stage2,
+        n_estimators=3,
+        n_jobs=1,
+    )
     probabilities = model.predict_proba(features.iloc[:2])
 
     assert probabilities.shape == (2, 4)
@@ -59,25 +79,36 @@ def test_hierarchical_model_rejects_duplicate_distribution_in_family_map():
 
 
 def test_hierarchical_forward_returns_stage_evidence_from_the_same_forest_pass(monkeypatch):
+    from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
+    from pysatl_expert.strategy.ml_strategy import MLStrategy
+
     model = HierarchicalExpertModel({"low": ["A", "B"], "high": ["C"]})
-    model.feature_names = ["x", "y"]
-    model.stage1_features = ["x", "y"]
+    model.feature_names = ["sample_size", "normal__ks"]
+    model.stage1_features = ["sample_size", "normal__ks"]
     model.stage1_model = _FixedForest(["high", "low"], [[0.4, 0.6]])
-    model.stage2_features = {"low": ["x"]}
+    model.stage2_features = {"low": ["sample_size"]}
     model.stage2_models = {"low": _FixedForest(["A", "B"], [[0.2, 0.8]])}
-    row = pd.DataFrame([[10.0, 20.0]], columns=model.feature_names)
+    analysis = AnalysisResult(
+        sample_stats={"sample_size": 10.0},
+        procedure_results={"normal__ks": ProcedureResult(20.0)},
+        catalog_ids={"Normal": {"ks": "normal__ks"}},
+    )
+    strategy = MLStrategy.from_model(model, feature_names=model.feature_names)
 
-    probabilities, evidence_rows = model._forward_with_evidence(row)
+    prediction = strategy.predict(np.arange(10), analysis)
 
-    np.testing.assert_allclose(probabilities, [[0.12, 0.48, 0.4]], rtol=0, atol=1e-15)
-    assert evidence_rows == [
-        {
-            "stage1_scores": {"high": 0.4, "low": 0.6},
-            "stage2_scores": {"low": {"A": 0.2, "B": 0.8}, "high": {"C": 1.0}},
-            "stage1_features": {"x": 10.0, "y": 20.0},
-            "stage2_features": {"low": {"x": 10.0}, "high": {}},
-        }
-    ]
+    assert prediction["label"] == "B"
+    assert prediction["scores"] == {
+        "A": pytest.approx(0.12, rel=0, abs=1e-15),
+        "B": pytest.approx(0.48, rel=0, abs=1e-15),
+        "C": pytest.approx(0.4, rel=0, abs=1e-15),
+    }
+    assert prediction["evidence"] == {
+        "stage1_scores": {"high": 0.4, "low": 0.6},
+        "stage2_scores": {"low": {"A": 0.2, "B": 0.8}, "high": {"C": 1.0}},
+        "stage1_features": {"sample_size": 10.0, "normal__ks": 20.0},
+        "stage2_features": {"low": {"sample_size": 10.0}, "high": {}},
+    }
     assert model.stage1_model.calls == 1
     assert model.stage2_models["low"].calls == 1
 
@@ -85,8 +116,9 @@ def test_hierarchical_forward_returns_stage_evidence_from_the_same_forest_pass(m
         raise AssertionError("predict_proba should not build evidence feature maps")
 
     monkeypatch.setattr(pd.Series, "to_dict", reject_feature_map)
+    row = pd.DataFrame([[10.0, 20.0]], columns=model.feature_names)
     public_probabilities = model.predict_proba(row)
-    np.testing.assert_array_equal(public_probabilities, probabilities)
+    np.testing.assert_allclose(public_probabilities, [[0.12, 0.48, 0.4]], rtol=0, atol=1e-15)
     assert model.stage1_model.calls == 2
     assert model.stage2_models["low"].calls == 2
 
@@ -96,7 +128,7 @@ def test_hierarchical_model_requires_family_map_to_match_training_targets():
     model = HierarchicalExpertModel({"low": ["A", "B"], "high": ["C"]})
 
     with pytest.raises(ValueError, match="family map does not match"):
-        model.fit(features, target)
+        model.select_features(features, target)
 
 
 def test_hierarchical_model_rejects_ndarray_with_wrong_feature_count():

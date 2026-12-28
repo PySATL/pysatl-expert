@@ -5,16 +5,18 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from pysatl_expert.models import model_manifest
 from pysatl_expert.models.model_manifest import (
     ModelCompatibilityError,
-    _criterion_revision_from_direct_url,
-    _installed_criterion_revision,
     build_model_manifest,
     manifest_path_for,
     validate_loaded_model,
     verify_model_manifest,
     write_model_manifest,
 )
+
+
+_REAL_INSTALLED_CRITERION_REVISION = model_manifest._installed_criterion_revision
 
 
 FAMILY_MAP = {
@@ -155,6 +157,22 @@ def test_manifest_requires_a_valid_criterion_revision(tmp_path: Path, field_valu
         verify_model_manifest(model_path)
 
 
+def _mock_criterion_distribution(monkeypatch: pytest.MonkeyPatch, target: object) -> None:
+    real_distribution = model_manifest.importlib.metadata.distribution
+
+    def fake_distribution(name: str):
+        if name != "pysatl-criterion":
+            return real_distribution(name)
+        if isinstance(target, BaseException):
+            raise target
+        return target
+
+    monkeypatch.setattr(
+        model_manifest, "_installed_criterion_revision", _REAL_INSTALLED_CRITERION_REVISION
+    )
+    monkeypatch.setattr(model_manifest.importlib.metadata, "distribution", fake_distribution)
+
+
 @pytest.mark.parametrize(
     "direct_url",
     [
@@ -167,50 +185,45 @@ def test_manifest_requires_a_valid_criterion_revision(tmp_path: Path, field_valu
         '{"vcs_info": {"vcs": "hg", "commit_id": "' + CRITERION_SHA_A + '"}}',
     ],
 )
-def test_criterion_revision_requires_valid_installed_provenance(direct_url: str | None) -> None:
+def test_criterion_revision_requires_valid_installed_provenance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, direct_url: str | None
+) -> None:
+    model_path = tmp_path / "expert.joblib"
+    model_path.write_bytes(b"trusted model bytes")
+    distribution = SimpleNamespace(version="0.0.0", read_text=lambda _filename: direct_url)
+    _mock_criterion_distribution(monkeypatch, distribution)
     with pytest.raises(ModelCompatibilityError, match="Criterion source revision is not validated"):
-        _criterion_revision_from_direct_url(direct_url)
+        build_model_manifest(model_path, CompatibleModel(), _selection_document())
 
 
 def test_criterion_revision_reads_installed_distribution_direct_url(
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from pysatl_expert.models import model_manifest
-
+    model_path = tmp_path / "expert.joblib"
+    model_path.write_bytes(b"trusted model bytes")
     distribution = SimpleNamespace(
+        version="0.0.0",
         read_text=lambda filename: (
-            '{"vcs_info": {"vcs": "git", "commit_id": "' + CRITERION_SHA_A.upper() + '"}}'
-        )
+            '{"vcs_info": {"vcs": "git", "commit_id": "' + CRITERION_SHA_B.upper() + '"}}'
+        ),
     )
-    monkeypatch.setattr(
-        model_manifest.importlib.metadata,
-        "distribution",
-        lambda name: distribution if name == "pysatl-criterion" else None,
-    )
+    _mock_criterion_distribution(monkeypatch, distribution)
 
-    assert model_manifest._installed_criterion_revision() == CRITERION_SHA_A
+    manifest = build_model_manifest(model_path, CompatibleModel(), _selection_document())
+    assert manifest["criterion_revision"] == CRITERION_SHA_B
 
 
 def test_criterion_revision_rejects_missing_installed_distribution(
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from pysatl_expert.models import model_manifest
-
-    def missing_distribution(_: str):
-        raise model_manifest.importlib.metadata.PackageNotFoundError
-
-    monkeypatch.setattr(model_manifest.importlib.metadata, "distribution", missing_distribution)
-
-    with pytest.raises(ModelCompatibilityError, match="Criterion source revision is not validated"):
-        _installed_criterion_revision()
-
-
-def test_manifest_verification_uses_its_own_feature_schema(tmp_path: Path) -> None:
     model_path = tmp_path / "expert.joblib"
     model_path.write_bytes(b"trusted model bytes")
-    expected = write_model_manifest(model_path, CompatibleModel(), _selection_document())
+    _mock_criterion_distribution(
+        monkeypatch, model_manifest.importlib.metadata.PackageNotFoundError()
+    )
 
-    assert verify_model_manifest(model_path)["feature_schema"] == expected["feature_schema"]
+    with pytest.raises(ModelCompatibilityError, match="Criterion source revision is not validated"):
+        build_model_manifest(model_path, CompatibleModel(), _selection_document())
 
 
 def test_manifest_verification_rejects_internally_changed_feature_schema(

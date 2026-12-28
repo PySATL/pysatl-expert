@@ -10,6 +10,8 @@ def test_calculate_sample_stats_standard():
     stats = extractor.calculate_sample_stats(data)
 
     assert stats["sample_size"] == 5
+    assert type(stats["sample_size"]) is int
+    assert all(type(value) is float for key, value in stats.items() if key != "sample_size")
     assert stats["min"] == 1.0
     assert stats["max"] == 5.0
     assert isinstance(stats["skew"], float)
@@ -54,18 +56,6 @@ def test_calculate_sample_stats_zero_median():
     assert q50 == 0.0
     assert stats["relative_iqr"] > 0.0
     assert np.isclose(stats["relative_iqr"], 5.0 / np.std(data))
-
-
-def test_calculate_sample_stats_types():
-    extractor = FeatureExtractor()
-    data = np.random.normal(0, 1, 100)
-    stats = extractor.calculate_sample_stats(data)
-
-    assert isinstance(stats["sample_size"], int)
-    assert isinstance(stats["min"], float)
-    assert isinstance(stats["max"], float)
-    assert isinstance(stats["relative_iqr"], float)
-    assert isinstance(stats["standard_deviation"], float)
 
 
 def test_calculate_sample_stats_constant_data():

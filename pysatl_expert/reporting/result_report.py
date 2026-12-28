@@ -35,7 +35,6 @@ SECTION_NAMES = (
     "diagnostics",
     "plots",
 )
-_FULL = SECTION_NAMES
 _MISSING = "Not available"
 
 
@@ -142,18 +141,13 @@ def _format_value(value: Any, precision: int) -> str:
     return f"Unsupported value ({type(value).__name__})"
 
 
-def _is_scored_prediction(prediction: Mapping) -> bool:
-    """Recognize both the generic label/scores mapping and the canonical RF form."""
-    keys = set(prediction)
-    accepted = ({"label", "scores"}, {"label", "scores", "evidence", "artifact"})
-    return keys in accepted and isinstance(prediction.get("scores"), Mapping)
-
-
 def _parse_scored_prediction(
     prediction: Mapping, precision: int
 ) -> tuple[str, tuple[tuple[str, str], ...]] | str | None:
     """Parse canonical label/scores mapping into formatted label and rows, or an error."""
-    if not _is_scored_prediction(prediction):
+    keys = set(prediction)
+    accepted = ({"label", "scores"}, {"label", "scores", "evidence", "artifact"})
+    if keys not in accepted or not isinstance(prediction.get("scores"), Mapping):
         return None
     label = _to_scalar(prediction["label"])
     if not isinstance(label, (str, bool, int, float)):
@@ -162,51 +156,45 @@ def _parse_scored_prediction(
     for key, score in prediction["scores"].items():
         scalar_key = _to_scalar(key)
         scalar_score = _to_scalar(score)
-        if not isinstance(scalar_key, (str, bool, int, float)) or not isinstance(
-            scalar_score, Real
+        if (
+            not isinstance(scalar_key, (str, bool, int, float))
+            or isinstance(scalar_score, bool)
+            or not isinstance(scalar_score, Real)
         ):
             return "Answer not rendered: scores must contain numeric values and simple labels"
         rows.append((_format_value(scalar_key, precision), _format_value(scalar_score, precision)))
     return _format_value(label, precision), tuple(rows)
 
 
-def _prediction_text(prediction: Any, options: ReportOptions) -> str:
+def _format_prediction(
+    prediction: Any, options: ReportOptions
+) -> tuple[str, tuple[str, ...], tuple[tuple[str, str], ...]]:
     prediction = _to_scalar(prediction)
     if options.prediction_formatter is not None:
         try:
             formatted = options.prediction_formatter(prediction)
         except Exception as exc:
-            return f"Answer not rendered: formatter failed ({type(exc).__name__})"
+            return f"Answer not rendered: formatter failed ({type(exc).__name__})", (), ()
         if not isinstance(formatted, str):
-            return "Answer not rendered: formatter must return a string"
-        return formatted
+            return "Answer not rendered: formatter must return a string", (), ()
+        return formatted, (), ()
     if prediction is None:
-        return _MISSING
+        return _MISSING, (), ()
     if isinstance(prediction, (str, bool, int, float)):
-        return _format_value(prediction, options.precision)
+        return _format_value(prediction, options.precision), (), ()
     if isinstance(prediction, Mapping):
         parsed = _parse_scored_prediction(prediction, options.precision)
         if isinstance(parsed, str):
-            return parsed
+            return parsed, (), ()
         if parsed is not None:
             label_text, rows = parsed
-            details = "; ".join(f"{k}={v}" for k, v in rows) if rows else "Empty"
-            return f"Label: {label_text}; scores: {details}"
+            return label_text, ("Class", "Score"), rows
     return (
         f"Answer not rendered: unsupported type {type(prediction).__name__}; "
-        "provide prediction_formatter"
+        "provide prediction_formatter",
+        (),
+        (),
     )
-
-
-def _prediction_score_table(prediction: Any, options: ReportOptions):
-    """Return shared score-table cells for the canonical label/scores mapping."""
-    if options.prediction_formatter is not None or not isinstance(prediction, Mapping):
-        return None
-    parsed = _parse_scored_prediction(prediction, options.precision)
-    if not isinstance(parsed, tuple):
-        return None
-    label_text, rows = parsed
-    return label_text, ("Class", "Score"), rows
 
 
 def _artifact_lines(artifact: Mapping, precision: int) -> list[str]:
@@ -375,33 +363,22 @@ def _analysis_lines(
     return [heading, *body]
 
 
-def _empty_values() -> dict[str, list[str]]:
-    return {name: [] for name in SECTION_NAMES}
-
-
 def _recommendation_content(
     recommendation: RecommendationResult,
     options: ReportOptions,
     include_details: bool = True,
 ) -> tuple[list[str], list[str], tuple[str, ...], tuple[tuple[str, ...], ...]]:
-    score_table = (
-        _prediction_score_table(recommendation.prediction, options) if include_details else None
-    )
     if include_details:
-        if score_table is None:
-            answer = _prediction_text(recommendation.prediction, options)
-        else:
-            answer, _, _ = score_table
+        answer, columns, rows = _format_prediction(recommendation.prediction, options)
         detail = [f"Answer: {answer}"]
     else:
-        detail = []
+        detail, columns, rows = [], (), ()
     if recommendation.error:
         detail.append(f"Recommendation error: {recommendation.error}")
         state = f"Answer: error - {recommendation.error}"
     else:
         availability = "available" if recommendation.prediction is not None else _MISSING
         state = f"Answer: {availability}"
-    columns, rows = (score_table[1], score_table[2]) if score_table is not None else ((), ())
     return detail, [state], columns, rows
 
 
@@ -428,45 +405,6 @@ def _recommendation_extras(
     values["bootstrap"].extend(bootstrap_lines)
     if bootstrap_columns:
         tables["bootstrap"] = bootstrap_columns, bootstrap_rows
-
-
-def _section_is_selected(options: ReportOptions, section: str) -> bool:
-    chosen = options.sections
-    if chosen is None:
-        chosen = _FULL if options.detail == "full" else ("recommendation",)
-    return section in chosen
-
-
-def _result_parts(
-    result: Result, options: ReportOptions
-) -> tuple[
-    str,
-    list[str],
-    dict[str, list[str]],
-    tuple[str, AnalysisResult],
-    dict[str, tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]],
-]:
-    values = _empty_values()
-    tables: dict[str, tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]] = {}
-    if isinstance(result, AnalysisResult):
-        return "Statistical analysis report", [], values, ("analysis", result), tables
-    if isinstance(result, RecommendationResult):
-        _recommendation_extras(result, options, values, tables)
-        include_recommendation = _section_is_selected(options, "recommendation")
-        detail, status, columns, rows = _recommendation_content(
-            result, options, include_details=include_recommendation
-        )
-        values["recommendation"].extend(detail)
-        if columns:
-            tables["recommendation"] = columns, rows
-        return (
-            "Recommendation report",
-            status,
-            values,
-            ("primary answer", result.analysis),
-            tables,
-        )
-    raise TypeError("result must be AnalysisResult or RecommendationResult")
 
 
 def _analysis_status_lines(label: str, analysis: AnalysisResult) -> list[str]:
@@ -525,18 +463,11 @@ def _procedure_table(analysis: AnalysisResult, precision: int):
     columns += ("p-value",) if has_p else ()
     columns += ("Critical values",) if has_critical else ()
     columns += ("alpha",) if has_alpha else ()
-    rows: list[tuple[str, ...]] = [
-        (f"{stat_id}.{key}", _format_value(value, precision))
-        for stat_id, stats in analysis.statistics.items()
-        for key, value in stats.items()
-        if key not in analysis.catalog_ids.get(stat_id, {})
-    ]
-    rows.extend(
+    rows = [
         _procedure_row(proc_id, proc, has_p, has_critical, has_alpha, precision)
         for proc_id, proc in analysis.procedure_results.items()
-    )
-    normalized = [row + ("",) * (len(columns) - len(row)) for row in rows]
-    return columns, normalized
+    ]
+    return columns, rows
 
 
 def _procedure_row(proc_id, procedure, has_p, has_critical, has_alpha, precision):
@@ -569,28 +500,24 @@ _SECTION_TITLES = {
 }
 
 
-def _empty_section_lines(name: str, title: str):
+def _empty_section_lines(name: str, title: str) -> tuple[str, ...]:
     messages = {
         "recommendation": "No recommendation data is stored for this result.",
         "provenance": "No method provenance is recorded for this result.",
         "diagnostics": "No diagnostic messages are recorded for this result.",
-        "plots": "Distribution charts use only the sample snapshot stored in the result.",
         "model_evidence": "No model evidence is stored for this result.",
         "bootstrap": "No bootstrap diagnostics were requested.",
     }
-    if name in messages:
-        return (messages[name],), name in {"model_evidence", "bootstrap"}
-    return (f"No data is recorded in {title.lower()} for this result.",), True
+    return (messages.get(name, f"No data is recorded in {title.lower()} for this result."),)
 
 
 def _selected_sections(
     values: dict[str, list[str]],
     options: ReportOptions,
-    defaults: tuple[str, ...],
+    chosen: tuple[str, ...],
     analysis: AnalysisResult,
     tables: dict[str, tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]],
 ) -> tuple[_Section, ...]:
-    chosen = options.sections if options.sections is not None else defaults
     sections = []
     for name in chosen:
         if name in tables:
@@ -599,9 +526,8 @@ def _selected_sections(
             columns, rows = _table_for(name, analysis, options.precision)
         section_lines = tuple(values[name])
         if not section_lines and not rows:
-            section_lines, clear_columns = _empty_section_lines(name, _SECTION_TITLES[name])
-            if clear_columns:
-                columns = ()
+            section_lines = _empty_section_lines(name, _SECTION_TITLES[name])
+            columns = ()
         sections.append(_Section(name, _SECTION_TITLES[name], section_lines, columns, tuple(rows)))
     return tuple(sections)
 
@@ -617,7 +543,7 @@ def _default_sections(
         defaults.append("plots")
     if analysis.parameters:
         defaults.append("parameters")
-    if analysis.statistics or analysis.procedure_results:
+    if analysis.procedure_results:
         defaults.append("procedures")
     if isinstance(result, RecommendationResult):
         defaults.append("recommendation")
@@ -641,16 +567,34 @@ def _default_sections(
 def _collect(result: Result, options: ReportOptions) -> _ReportContent:
     if not isinstance(result, (AnalysisResult, RecommendationResult)):
         raise TypeError("result must be one of the supported result models")
-    title, status, values, (label, analysis), tables = _result_parts(result, options)
+    values: dict[str, list[str]] = {name: [] for name in SECTION_NAMES}
+    tables: dict[str, tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]] = {}
+    if isinstance(result, AnalysisResult):
+        status: list[str] = []
+        title, label, analysis = "Statistical analysis report", "analysis", result
+    else:
+        _recommendation_extras(result, options, values, tables)
+        include_recommendation = options.sections is None or "recommendation" in options.sections
+        detail, status, columns, rows = _recommendation_content(
+            result, options, include_details=include_recommendation
+        )
+        values["recommendation"].extend(detail)
+        if columns:
+            tables["recommendation"] = columns, rows
+        title, label, analysis = "Recommendation report", "primary answer", result.analysis
     for section in ("provenance", "diagnostics"):
         values[section].extend(_analysis_lines(analysis, section, label, options.precision))
     status.extend(_analysis_status_lines(label, analysis))
-    defaults = _default_sections(result, analysis, values, options)
     if analysis.sample_snapshot is not None:
         values["plots"].append("Charts are generated from the stored sample snapshot.")
     else:
         values["plots"].append("Charts unavailable: no sample snapshot is stored in this result.")
-    sections = _selected_sections(values, options, tuple(defaults), analysis, tables)
+    chosen = (
+        options.sections
+        if options.sections is not None
+        else tuple(_default_sections(result, analysis, values, options))
+    )
+    sections = _selected_sections(values, options, chosen, analysis, tables)
     return _ReportContent(
         title, tuple(status or ["Analysis completed; no recorded errors."]), sections
     )
