@@ -172,6 +172,7 @@ requirements-dev.txt
 *.sqlite-journal
 *.joblib
 /artifacts/
+catboost_info/
 
 # Local inference and report outputs
 /sample.csv

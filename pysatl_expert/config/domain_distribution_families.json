@@ -1,13 +1,19 @@
 {
-  "SymmetricUnbounded": [
+  "Unbounded": [
     "Normal",
-    "Student"
+    "Student",
+    "Laplace",
+    "Hyperbolic"
   ],
   "PositiveUnbounded": [
     "Exponential",
     "Gamma",
     "LogNormal",
-    "Weibull"
+    "Weibull",
+    "Pareto",
+    "LogLogistic",
+    "InverseGamma",
+    "ExponentiatedWeibull"
   ],
   "Bounded": [
     "Beta",

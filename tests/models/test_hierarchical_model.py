@@ -218,3 +218,14 @@ def test_batched_selection_importances_match_one_complete_forest():
         batched_importances,
         complete_forest.feature_importances_,
     )
+
+
+def test_hierarchical_model_declares_required_features():
+    model = HierarchicalExpertModel({"A": ["Normal", "Student"], "B": ["Beta", "Uniform"]})
+    model.stage1_features = ["sample_size", "normal__ks"]
+    model.stage2_features = {"A": ["normal__ks", "student__ks"], "B": ["beta__ks"]}
+
+    assert model.supports_incremental_update is False
+    assert model.required_features == frozenset(
+        {"sample_size", "normal__ks", "student__ks", "beta__ks"}
+    )

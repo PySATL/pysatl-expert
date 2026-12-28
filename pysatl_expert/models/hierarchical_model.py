@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import gc
 from collections.abc import Mapping
 
@@ -22,6 +24,8 @@ class HierarchicalExpertModel:
     Feature selection can be separated from final fitting so training reuses
     an explicit, reproducible feature schema.
     """
+
+    supports_incremental_update: bool = False
 
     def __init__(self, family_map: dict[str, list[str]]):
         """Initialize the hierarchical model with distribution family mappings.
@@ -266,6 +270,14 @@ class HierarchicalExpertModel:
     def classes_(self) -> np.ndarray:
         """Return sorted array of target distribution class names."""
         return np.array(sorted(list(self.dist_to_family.keys())))
+
+    @property
+    def required_features(self) -> frozenset[str]:
+        """Return the union of Stage 1 and Stage 2 selected features."""
+        selected = set(self.stage1_features or [])
+        for features in self.stage2_features.values():
+            selected.update(features)
+        return frozenset(selected)
 
     def fit(
         self,

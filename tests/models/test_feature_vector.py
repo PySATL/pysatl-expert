@@ -85,19 +85,21 @@ def test_feature_vector_excludes_unstable_criteria_from_the_raw_schema():
 
 
 def test_feature_vector_excludes_invalid_and_exact_duplicate_raw_features():
-    excluded = {
+    removed_upstream = {
         "beta__mode",
         "beta__lillie",
         "student__lillie",
         "uniform__lillie",
         "weibull__lillie",
+    }
+    excluded_duplicates = {
         "normal__rj",
         "lognormal__rj",
         "uniform__censored_stein_u",
     }
 
-    assert not excluded.intersection(FeatureVector.FEATURE_NAMES)
-    assert excluded <= FeatureVector.EXCLUDED_TRAINING_FEATURES
+    assert not (removed_upstream | excluded_duplicates).intersection(FeatureVector.FEATURE_NAMES)
+    assert excluded_duplicates <= FeatureVector.EXCLUDED_TRAINING_FEATURES
 
 
 def test_feature_vector_omits_location_bounds_from_model_schema():
@@ -182,3 +184,23 @@ def test_exports_and_constructor_inputs_do_not_change_vectors_or_other_instances
     first.candidates_scores["normal"]["ks"] = 0.6
     assert first.as_flat_list(feature_names=("normal__ks", "sample_size")) == [0.6, 101.0]
     assert second.as_flat_list(-1.0) == expected
+
+
+def test_as_flat_list_and_status_codes_align_on_normalization_and_invalid_values():
+    from pysatl_expert.models.analysis_result import AnalysisResult
+
+    analysis = AnalysisResult(
+        sample_stats={"sample_size": True, "skew": None, "kurtosis": float("inf")},
+        parameters={},
+        statistics={"Log_Normal": {"KS": 0.42}},
+        failures={},
+    )
+    schema = ("Log_Normal__KS", "sample_size", "skew", "kurtosis")
+    fv = FeatureVector(analysis.sample_stats, analysis.statistics)
+
+    flat = fv.as_flat_list(feature_names=schema)
+    codes = FeatureVector.extract_status_codes(analysis, feature_names=schema)
+
+    assert flat[0] == pytest.approx(0.42)
+    assert all(math.isnan(value) for value in flat[1:])
+    assert codes.tolist() == [0, 2, 2, 2]
