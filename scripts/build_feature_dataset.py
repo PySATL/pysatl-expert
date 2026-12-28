@@ -452,6 +452,37 @@ def _git_commit_or_none(repo_dir: Path) -> str | None:
         return None
 
 
+def _derive_cell_seed(base_seed: int, target: str, sample_size: int) -> int:
+    digest = hashlib.sha256(f"{base_seed}:{target}:{sample_size}".encode()).digest()
+    return int.from_bytes(digest[:8], "big") % (2**31 - 1)
+
+
+def _write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    tmp_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    tmp_path.replace(path)
+
+
+def _validate_or_write_shard_state(shards_dir: Path, fingerprint: dict[str, Any]) -> None:
+    state_path = shards_dir / "build_state.json"
+    existing_shards = list(shards_dir.glob("*.parquet")) if shards_dir.exists() else []
+    if state_path.exists():
+        stored = json.loads(state_path.read_text(encoding="utf-8"))
+        if stored != fingerprint:
+            raise ValueError(
+                f"Existing shards in {shards_dir} were built with different parameters; "
+                "use a clean output directory to avoid mixing incompatible shards"
+            )
+    elif existing_shards:
+        raise ValueError(
+            f"Existing shards in {shards_dir} lack build_state.json; "
+            "use a clean output directory to avoid mixing incompatible shards"
+        )
+    else:
+        _write_json_atomic(state_path, fingerprint)
+
+
 def build_feature_dataset(
     *,
     db_path: Path,
@@ -479,11 +510,19 @@ def build_feature_dataset(
     if not main_cells:
         raise ValueError("No matching samples found in SQLite database")
 
-    # 2. Assign deterministic splits and plan which shards need featurization.
+    # 2. Validate shard cache compatibility, assign per-cell splits, and plan pending shards.
     output_dir.mkdir(parents=True, exist_ok=True)
     shards_dir = output_dir / "shards"
+    fingerprint = {
+        "seed": seed,
+        "shift_seed": shift_seed if include_shift_test else None,
+        "include_shift_test": include_shift_test,
+        "samples_count": samples_count,
+        "families": sorted(set(families)) if families is not None else None,
+        "sample_sizes": sorted(set(sample_sizes)) if sample_sizes is not None else None,
+    }
+    _validate_or_write_shard_state(shards_dir, fingerprint)
     schema = _parquet_schema()
-    split_rng = np.random.default_rng(seed)
 
     shard_paths: list[Path] = []
     pending_shards: list[tuple[Path, list[SampleRecord]]] = []
@@ -491,7 +530,8 @@ def build_feature_dataset(
 
     for target, size in sorted(main_cells):
         items = main_cells[(target, size)][:samples_count]
-        splits = _assign_cell_splits(len(items), split_rng)
+        cell_rng = np.random.default_rng(_derive_cell_seed(seed, target, size))
+        splits = _assign_cell_splits(len(items), cell_rng)
         cell_records = [
             SampleRecord(
                 target=item["target"],
@@ -574,7 +614,7 @@ def build_feature_dataset(
         **merge_stats,
     }
     manifest_path = output_dir / "dataset_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    _write_json_atomic(manifest_path, manifest)
     return dataset_path
 
 

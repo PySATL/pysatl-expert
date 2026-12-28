@@ -23,11 +23,12 @@ from sklearn.metrics import confusion_matrix, f1_score
 from sklearn.neural_network import MLPClassifier
 
 from pysatl_expert.models.feature_preprocessors import build_feature_preprocessor
-from pysatl_expert.models.model_manifest import write_model_manifest
+from pysatl_expert.models.model_manifest import ModelCompatibilityError, write_model_manifest
 from pysatl_expert.models.tabular_model import (
     VALID_FEATURE_REPRESENTATIONS,
     VALID_TABULAR_MODEL_TYPES,
     TabularExpertModel,
+    apply_temperature_scaling,
 )
 
 
@@ -421,18 +422,19 @@ def train_and_evaluate_combo(
         temperature=1.0,
     )
     proba_val_raw = model.predict_proba(dataset.val.X, status_codes=dataset.val.status_codes)
-    if not np.isfinite(proba_val_raw).all():
-        raise ValueError("Model produced non-finite validation probabilities")
     proba_outer_raw = model.predict_proba(
         dataset.outer_test.X, status_codes=dataset.outer_test.status_codes
     )
-    if not np.isfinite(proba_outer_raw).all():
-        raise ValueError("Model produced non-finite outer_test probabilities")
+    proba_shift_raw = (
+        model.predict_proba(dataset.shift_test.X, status_codes=dataset.shift_test.status_codes)
+        if dataset.shift_test is not None
+        else None
+    )
 
     temperature = fit_temperature(proba_val_raw, dataset.val.y_idx)
     model.temperature = temperature
 
-    proba_val = model.predict_proba(dataset.val.X, status_codes=dataset.val.status_codes)
+    proba_val = apply_temperature_scaling(proba_val_raw, temperature)
     t_pred_start = perf_counter()
     proba_outer = model.predict_proba(
         dataset.outer_test.X, status_codes=dataset.outer_test.status_codes
@@ -461,17 +463,8 @@ def train_and_evaluate_combo(
     shift_uncalibrated: dict[str, float] | None = None
     shift_metrics: dict[str, float] | None = None
     shift_by_kind: dict[str, dict[str, float]] = {}
-    if dataset.shift_test is not None:
-        model.temperature = 1.0
-        proba_shift_raw = model.predict_proba(
-            dataset.shift_test.X, status_codes=dataset.shift_test.status_codes
-        )
-        model.temperature = temperature
-        if not np.isfinite(proba_shift_raw).all():
-            raise ValueError("Model produced non-finite shift_test probabilities")
-        proba_shift = model.predict_proba(
-            dataset.shift_test.X, status_codes=dataset.shift_test.status_codes
-        )
+    if dataset.shift_test is not None and proba_shift_raw is not None:
+        proba_shift = apply_temperature_scaling(proba_shift_raw, temperature)
         shift_uncalibrated = evaluate_predictions(
             proba_shift_raw, dataset.shift_test.y_idx, n_classes
         )
@@ -501,7 +494,11 @@ def train_and_evaluate_combo(
             "min": int(np.min(dataset.train.sample_size)),
             "max": int(np.max(dataset.train.sample_size)),
         }
-    write_model_manifest(model_path, model, constraints=constraints)
+    try:
+        write_model_manifest(model_path, model, constraints=constraints)
+    except Exception:
+        model_path.unlink(missing_ok=True)
+        raise
 
     return {
         "model_type": model_type,
@@ -527,6 +524,41 @@ def train_and_evaluate_combo(
     }
 
 
+def _validate_run_parameters(
+    *,
+    models: Sequence[str],
+    representations: Sequence[str],
+    seed: int,
+    workers: int,
+    rf_estimators: int,
+    hgb_max_iter: int,
+    catboost_iterations: int,
+    sgd_max_iter: int,
+    mlp_max_iter: int,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    if workers < 1:
+        raise ValueError("workers must be positive")
+    if seed < 0:
+        raise ValueError("seed must be non-negative")
+    positive_limits = {
+        "rf_estimators": rf_estimators,
+        "hgb_max_iter": hgb_max_iter,
+        "catboost_iterations": catboost_iterations,
+        "sgd_max_iter": sgd_max_iter,
+        "mlp_max_iter": mlp_max_iter,
+    }
+    for name, value in positive_limits.items():
+        if value < 1:
+            raise ValueError(f"{name} must be positive")
+    selected_models = tuple(dict.fromkeys(models))
+    selected_reps = tuple(dict.fromkeys(representations))
+    if not selected_models or any(m not in VALID_TABULAR_MODEL_TYPES for m in selected_models):
+        raise ValueError(f"Invalid models selection: {selected_models!r}")
+    if not selected_reps or any(r not in VALID_FEATURE_REPRESENTATIONS for r in selected_reps):
+        raise ValueError(f"Invalid representations selection: {selected_reps!r}")
+    return selected_models, selected_reps
+
+
 def run_tabular_experiment(
     *,
     dataset_path: Path,
@@ -544,22 +576,30 @@ def run_tabular_experiment(
 ) -> dict[str, Any]:
     """Run full (model x representation) comparison and write summary.json and summary.csv."""
     # 1. Fail-fast validation of arguments, optional dependencies, overwrite guard, and dataset.
-    if workers < 1:
-        raise ValueError("workers must be positive")
-    selected_models = tuple(models)
-    selected_reps = tuple(representations)
-    if not selected_models or any(m not in VALID_TABULAR_MODEL_TYPES for m in selected_models):
-        raise ValueError(f"Invalid models selection: {selected_models!r}")
-    if not selected_reps or any(r not in VALID_FEATURE_REPRESENTATIONS for r in selected_reps):
-        raise ValueError(f"Invalid representations selection: {selected_reps!r}")
+    selected_models, selected_reps = _validate_run_parameters(
+        models=models,
+        representations=representations,
+        seed=seed,
+        workers=workers,
+        rf_estimators=rf_estimators,
+        hgb_max_iter=hgb_max_iter,
+        catboost_iterations=catboost_iterations,
+        sgd_max_iter=sgd_max_iter,
+        mlp_max_iter=mlp_max_iter,
+    )
 
     out_dir = Path(output_dir)
     summary_json_path = out_dir / "summary.json"
     summary_csv_path = out_dir / "summary.csv"
-    if summary_json_path.exists() and not overwrite:
+    models_dir = out_dir / "models"
+    existing_artifacts = (
+        summary_json_path.exists()
+        or summary_csv_path.exists()
+        or (models_dir.exists() and any(models_dir.iterdir()))
+    )
+    if existing_artifacts and not overwrite:
         raise FileExistsError(
-            f"Experiment summary already exists: {summary_json_path}; "
-            "pass --overwrite to replace it"
+            f"Experiment artifacts already exist in {out_dir}; pass --overwrite to replace them"
         )
     if "catboost" in selected_models:
         try:
@@ -591,6 +631,8 @@ def run_tabular_experiment(
                     sgd_max_iter=sgd_max_iter,
                     mlp_max_iter=mlp_max_iter,
                 )
+            except ModelCompatibilityError:
+                raise
             except (ValueError, FloatingPointError, ArithmeticError) as exc:
                 run_record = {
                     "model_type": model_type,

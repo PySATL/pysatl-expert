@@ -82,7 +82,7 @@ def test_robust_scaled_mask_distinguishes_status_codes_and_falls_back_on_zero_iq
         ],
         dtype=np.float64,
     )
-    prep = RobustScaledMaskPreprocessor(use_arcsinh=True).fit(X_train)
+    prep = RobustScaledMaskPreprocessor().fit(X_train)
     assert prep.scales_ is not None
     assert prep.scales_[0] == pytest.approx(2.0)
     assert prep.scales_[1] > 0.0
@@ -161,3 +161,15 @@ def test_robust_scaled_mask_round_trip_inside_tabular_model_and_ml_strategy(tmp_
     assert prediction["label"] in {"Normal", "Exponential"}
     assert prediction["artifact"]["feature_representation"] == "robust_scaled_mask"
     assert sum(prediction["scores"].values()) == pytest.approx(1.0)
+
+
+def test_preprocessors_stay_finite_on_extreme_float64_values():
+    ecdf = EmpiricalCDFPreprocessor(n_quantiles=5).fit(np.array([[1.0], [10.0], [1e40]]))
+    ecdf_out = ecdf.transform(np.array([[1e39], [1e40]]))
+    assert ecdf_out[1, 0] > 0.9
+
+    robust = RobustScaledMaskPreprocessor().fit(np.array([[0.0], [0.5], [1.0]]))
+    robust_out = robust.transform(np.array([[1e308], [-1e308]]))
+    assert np.all(np.isfinite(robust_out))
+    assert robust_out[0, 0] > 700.0
+    assert robust_out[1, 0] < -700.0

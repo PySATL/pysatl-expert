@@ -387,3 +387,51 @@ def test_numerical_divergence_isolated_to_failed_run(
 
     assert by_model["flat_rf"]["status"] == "ok"
     assert (output_dir / "models" / "flat_rf__raw.joblib").is_file()
+
+
+def test_manifest_error_propagates_and_cleans_up_orphan_joblib(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from pysatl_expert.models.model_manifest import ModelCompatibilityError
+
+    dataset_path = _write_synthetic_parquet(tmp_path / "dataset.parquet", include_shift_test=False)
+    output_dir = tmp_path / "manifest_fail"
+
+    def _fail_manifest(*args: object, **kwargs: object) -> None:
+        raise ModelCompatibilityError("missing criterion git metadata")
+
+    monkeypatch.setattr("scripts.train_tabular_experiment.write_model_manifest", _fail_manifest)
+
+    with pytest.raises(ModelCompatibilityError, match="missing criterion git metadata"):
+        run_tabular_experiment(
+            dataset_path=dataset_path,
+            output_dir=output_dir,
+            models=("flat_rf",),
+            representations=("raw",),
+            rf_estimators=5,
+        )
+    assert not (output_dir / "models" / "flat_rf__raw.joblib").exists()
+
+
+def test_run_tabular_experiment_validates_hyperparameters_and_partial_overwrite(
+    tmp_path: Path,
+) -> None:
+    dataset_path = _write_synthetic_parquet(tmp_path / "dataset.parquet", include_shift_test=False)
+    with pytest.raises(ValueError, match="seed"):
+        run_tabular_experiment(dataset_path=dataset_path, output_dir=tmp_path / "bad_seed", seed=-1)
+    with pytest.raises(ValueError, match="rf_estimators"):
+        run_tabular_experiment(
+            dataset_path=dataset_path, output_dir=tmp_path / "bad_rf", rf_estimators=0
+        )
+
+    partial_dir = tmp_path / "partial_dir"
+    (partial_dir / "models").mkdir(parents=True)
+    (partial_dir / "models" / "stale.joblib").write_bytes(b"stale")
+    with pytest.raises(FileExistsError, match="Experiment artifacts already exist"):
+        run_tabular_experiment(
+            dataset_path=dataset_path,
+            output_dir=partial_dir,
+            models=("flat_rf",),
+            representations=("raw",),
+            rf_estimators=5,
+        )

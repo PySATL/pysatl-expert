@@ -279,15 +279,6 @@ class HierarchicalExpertModel:
             selected.update(features)
         return frozenset(selected)
 
-    def partial_fit(
-        self,
-        X: np.ndarray,
-        y: np.ndarray,
-        classes: np.ndarray | None = None,
-    ) -> HierarchicalExpertModel:
-        """Reject incremental updates for two-stage Random Forest bundles."""
-        raise NotImplementedError("HierarchicalExpertModel does not support incremental updates")
-
     def fit(
         self,
         X_df: pd.DataFrame,

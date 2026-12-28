@@ -468,3 +468,59 @@ def test_merge_shards_hashes_in_chunks_without_read_bytes(
         raw_bytes = fh.read()
     assert len(raw_bytes) > 64
     assert manifest["dataset_sha256"] == hashlib.sha256(raw_bytes).hexdigest()
+
+
+def test_generate_configs_rejects_invalid_unit_fraction_and_ood_count(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="uniform_unit_fraction"):
+        generate_configs(
+            grid_path=DEFAULT_GRID_PATH,
+            output_dir=tmp_path / "bad_frac",
+            families=["Uniform"],
+            samples_count=10,
+            uniform_unit_fraction=1.0,
+        )
+    with pytest.raises(ValueError, match="sample_sizes"):
+        generate_configs(
+            grid_path=DEFAULT_GRID_PATH,
+            output_dir=tmp_path / "empty_sizes",
+            sample_sizes=[],
+        )
+    with pytest.raises(ValueError, match="ood_samples_count"):
+        generate_configs(
+            grid_path=DEFAULT_GRID_PATH,
+            output_dir=tmp_path / "bad_ood",
+            include_shift_test=True,
+            ood_samples_count=0,
+        )
+
+
+def test_build_feature_dataset_rejects_mismatched_shard_resume_params(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "synthetic.sqlite"
+    _create_synthetic_db(db_path)
+    out_dir = tmp_path / "out"
+
+    def _fake_analyze_catalog(self, data):
+        arr = np.asarray(data, dtype=float)
+        return AnalysisResult(
+            sample_stats={
+                "sample_size": float(len(arr)),
+                "skew": 0.0,
+                "kurtosis": 0.0,
+                "relative_iqr": 1.0,
+                "entropy": 1.0,
+            },
+            parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
+            statistics={"Normal": {"ks": 0.1}},
+            failures={},
+        )
+
+    monkeypatch.setattr(
+        "pysatl_expert.pipeline.DistributionPipeline.analyze_catalog",
+        _fake_analyze_catalog,
+    )
+    build_feature_dataset(db_path=db_path, output_dir=out_dir, workers=1, seed=123)
+
+    with pytest.raises(ValueError, match="different parameters"):
+        build_feature_dataset(db_path=db_path, output_dir=out_dir, workers=1, seed=999)

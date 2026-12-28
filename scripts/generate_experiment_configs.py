@@ -66,6 +66,51 @@ def build_generation_config(
     }
 
 
+def _write_ood_shift_configs(
+    *,
+    ood_spec: dict[str, Any],
+    selected_families: list[str],
+    families_filtered: bool,
+    effective_count: int,
+    ood_samples_count: int | None,
+    seed: int,
+    workers: int,
+    run_mode: str,
+    storage_connection: str,
+    output_dir: Path,
+) -> list[Path]:
+    ood_sizes = list(ood_spec["sample_sizes"])
+    if not ood_sizes or any(size < 10 for size in ood_sizes):
+        raise ValueError("ood_shift_test sample_sizes must be non-empty and all >= 10")
+    ood_count = (
+        int(ood_samples_count) if ood_samples_count is not None else max(1, effective_count // 5)
+    )
+    if ood_count <= 0:
+        raise ValueError("ood_samples_count must be positive")
+    written: list[Path] = []
+    for family, spec in ood_spec["families"].items():
+        if families_filtered and family not in selected_families:
+            continue
+        _validate_family_params(family, spec["parameters"])
+        distribution = str(spec["distribution"])
+        ood_name = f"{distribution}_ood_shift_generation_only"
+        ood_payload = build_generation_config(
+            name=ood_name,
+            distribution=distribution,
+            sample_sizes=ood_sizes,
+            samples_count=ood_count,
+            parameters=spec["parameters"],
+            seed=_derive_seed(seed, ood_name),
+            workers=workers,
+            run_mode=run_mode,
+            storage_connection=storage_connection,
+        )
+        ood_path = output_dir / f"{ood_name}.json"
+        ood_path.write_text(json.dumps(ood_payload, indent=2) + "\n", encoding="utf-8")
+        written.append(ood_path)
+    return written
+
+
 def generate_configs(
     *,
     grid_path: Path,
@@ -106,8 +151,10 @@ def generate_configs(
         raise ValueError("samples_count must be positive")
     if workers <= 0:
         raise ValueError("workers must be positive")
-    if any(size < 10 for size in effective_sizes):
-        raise ValueError("All sample_sizes must be >= 10")
+    if not effective_sizes or any(size < 10 for size in effective_sizes):
+        raise ValueError("sample_sizes must be non-empty and all >= 10")
+    if not (0.0 <= unit_fraction < 1.0):
+        raise ValueError("uniform_unit_fraction must be in [0.0, 1.0)")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -119,11 +166,14 @@ def generate_configs(
         _validate_family_params(family, params)
 
         unit_count = (
-            int(round(effective_count * unit_fraction))
-            if family == "Uniform" and "unit_subrun" in spec and unit_fraction > 0.0
+            min(effective_count - 1, int(round(effective_count * unit_fraction)))
+            if family == "Uniform"
+            and "unit_subrun" in spec
+            and unit_fraction > 0.0
+            and effective_count > 1
             else 0
         )
-        main_count = max(1, effective_count - unit_count) if unit_count > 0 else effective_count
+        main_count = effective_count - unit_count
 
         main_name = f"{distribution}_generation_only"
         main_payload = build_generation_config(
@@ -161,32 +211,20 @@ def generate_configs(
             written.append(unit_path)
 
     if include_shift_test and "ood_shift_test" in grid:
-        ood_spec = grid["ood_shift_test"]
-        ood_sizes = list(ood_spec["sample_sizes"])
-        ood_count = (
-            int(ood_samples_count)
-            if ood_samples_count is not None
-            else max(1, effective_count // 5)
-        )
-        for family, spec in ood_spec["families"].items():
-            if families is not None and family not in selected_families:
-                continue
-            distribution = str(spec["distribution"])
-            ood_name = f"{distribution}_ood_shift_generation_only"
-            ood_payload = build_generation_config(
-                name=ood_name,
-                distribution=distribution,
-                sample_sizes=ood_sizes,
-                samples_count=ood_count,
-                parameters=spec["parameters"],
-                seed=_derive_seed(seed, ood_name),
+        written.extend(
+            _write_ood_shift_configs(
+                ood_spec=grid["ood_shift_test"],
+                selected_families=selected_families,
+                families_filtered=families is not None,
+                effective_count=effective_count,
+                ood_samples_count=ood_samples_count,
+                seed=seed,
                 workers=workers,
                 run_mode=run_mode,
                 storage_connection=storage_connection,
+                output_dir=output_dir,
             )
-            ood_path = output_dir / f"{ood_name}.json"
-            ood_path.write_text(json.dumps(ood_payload, indent=2) + "\n", encoding="utf-8")
-            written.append(ood_path)
+        )
 
     return written
 

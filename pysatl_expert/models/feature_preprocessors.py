@@ -119,14 +119,14 @@ class EmpiricalCDFPreprocessor:
         valid = _valid_observation_mask(features, codes)
 
         n_features = features.shape[1]
-        probs = np.linspace(0.0, 1.0, self.n_quantiles, dtype=np.float32)
-        quantiles = np.zeros((n_features, self.n_quantiles), dtype=np.float32)
+        probs = np.linspace(0.0, 1.0, self.n_quantiles, dtype=np.float64)
+        quantiles = np.zeros((n_features, self.n_quantiles), dtype=np.float64)
         has_values = np.zeros(n_features, dtype=bool)
 
         for col_idx in range(n_features):
             col_values = features[valid[:, col_idx], col_idx]
             if col_values.size > 0:
-                quantiles[col_idx] = np.quantile(col_values, probs).astype(np.float32)
+                quantiles[col_idx] = np.quantile(col_values, probs).astype(np.float64)
                 has_values[col_idx] = True
 
         self.n_features_in_ = n_features
@@ -174,8 +174,7 @@ class RobustScaledMaskPreprocessor:
 
     _EPS: float = 1e-12
 
-    def __init__(self, *, use_arcsinh: bool = True) -> None:
-        self.use_arcsinh = bool(use_arcsinh)
+    def __init__(self) -> None:
         self.n_features_in_: int | None = None
         self.medians_: np.ndarray | None = None
         self.scales_: np.ndarray | None = None
@@ -225,10 +224,16 @@ class RobustScaledMaskPreprocessor:
         scaled = np.zeros(features.shape, dtype=np.float64)
         if np.any(valid):
             safe_values = np.where(valid, features, self.medians_)
-            z = (safe_values - self.medians_) / self.scales_
-            if self.use_arcsinh:
-                z = np.arcsinh(z)
-            scaled = np.where(valid, z, 0.0)
+            with np.errstate(over="ignore", invalid="ignore"):
+                transformed = np.arcsinh((safe_values - self.medians_) / self.scales_)
+            overflow = valid & ~np.isfinite(transformed)
+            if np.any(overflow):
+                sign = np.where(safe_values >= self.medians_, 1.0, -1.0)
+                abs_half = np.where(overflow, np.abs(0.5 * safe_values - 0.5 * self.medians_), 1.0)
+                scales_safe = np.where(overflow, self.scales_, 1.0)
+                asymptotic = sign * (np.log(abs_half) - np.log(scales_safe) + np.log(4.0))
+                transformed = np.where(overflow, asymptotic, transformed)
+            scaled = np.where(valid, transformed, 0.0)
 
         if codes is not None:
             is_inapplicable = (codes == 1).astype(np.float64)

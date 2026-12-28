@@ -5,7 +5,6 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.neural_network import MLPClassifier
 
 from pysatl_expert.models.analysis_result import AnalysisResult
-from pysatl_expert.models.base_model import ExpertClassifier
 from pysatl_expert.models.feature_vector import FeatureVector
 from pysatl_expert.models.tabular_model import TabularExpertModel
 
@@ -29,7 +28,6 @@ def test_flat_rf_rejects_partial_fit():
         classes_=["Normal", "Uniform"],
     )
 
-    assert isinstance(model, ExpertClassifier)
     assert model.supports_incremental_update is False
     assert model.required_features == frozenset({"f1", "f2", "f3", "f4"})
     with pytest.raises(NotImplementedError, match="incremental"):
@@ -186,3 +184,56 @@ def test_catboost_optional_smoke():
     proba = model.predict_proba(X[:5])
     assert proba.shape == (5, 2)
     np.testing.assert_allclose(proba.sum(axis=1), 1.0, atol=1e-6)
+
+
+def test_integer_estimator_classes_order_is_validated():
+    class MisorderedEstimator:
+        classes_ = np.array([1, 0])
+
+        def predict_proba(self, X):
+            return np.full((len(X), 2), 0.5)
+
+    with pytest.raises(ValueError, match="range\\(len\\(classes_\\)\\)"):
+        TabularExpertModel(
+            model_type="flat_rf",
+            estimator=MisorderedEstimator(),
+            feature_names=["f1", "f2"],
+            classes_=["Normal", "Uniform"],
+        )
+
+
+def test_hgb_partial_fit_rejects_missing_class_without_mutating_max_iter():
+    X, y = _synthetic_batch(seed=7, n_samples=60)
+    y_idx = np.where(y == "Normal", 0, 1)
+    est = HistGradientBoostingClassifier(max_iter=5, warm_start=True, random_state=42).fit(X, y_idx)
+    model = TabularExpertModel(
+        model_type="hgb",
+        estimator=est,
+        feature_names=["f1", "f2", "f3", "f4"],
+        classes_=["Normal", "Uniform"],
+    )
+
+    with pytest.raises(ValueError, match="require all known classes"):
+        model.partial_fit(X[:5], np.array(["Normal"] * 5), extra_iters=3)
+    assert est.max_iter == 5
+
+
+def test_predict_proba_rejects_nan_and_handles_empty_batch():
+    class NanEstimator:
+        classes_ = np.array(["Normal", "Uniform"])
+
+        def predict_proba(self, X):
+            return np.full((len(X), 2), np.nan)
+
+    model = TabularExpertModel(
+        model_type="flat_rf",
+        estimator=NanEstimator(),
+        feature_names=["f1", "f2"],
+        classes_=["Normal", "Uniform"],
+        temperature=1.5,
+    )
+
+    empty = model.predict_proba(np.empty((0, 2)))
+    assert empty.shape == (0, 2)
+    with pytest.raises(ValueError, match="non-finite"):
+        model.predict_proba(np.ones((2, 2)))

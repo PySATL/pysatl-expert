@@ -23,7 +23,7 @@ def _model_accepts_status_codes(model: object) -> bool:
 
 
 class MLStrategy:
-    """Classify raw GoF feature vectors using a pre-trained Random Forest."""
+    """Classify GoF feature vectors using a pre-trained ML model bundle."""
 
     required_statistics: Sequence[str] = ()
 
@@ -54,7 +54,7 @@ class MLStrategy:
         try:
             self.model = load_model(p_model)
             validate_loaded_model(self.model, manifest)
-            logger.info("Loaded Random Forest model from %s", model_path)
+            logger.info("Loaded ML model from %s", model_path)
         except Exception as exc:
             logger.error("Failed to load model: %s", exc)
             raise
@@ -94,9 +94,7 @@ class MLStrategy:
         if isinstance(self.model, HierarchicalExpertModel):
             probability_matrix, evidence_rows = self.model._forward_with_evidence(row)
             probabilities = probability_matrix[0]
-            if evidence_rows is None:
-                raise ValueError("Model forward pass did not return requested evidence")
-            evidence = evidence_rows[0]
+            evidence = evidence_rows[0] if evidence_rows else {}
         else:
             accepts_status = getattr(self, "_accepts_status_codes", None)
             if accepts_status is None:
@@ -108,6 +106,9 @@ class MLStrategy:
             else:
                 probabilities = self.model.predict_proba(row)[0]
             evidence = {}
+        probabilities = np.asarray(probabilities, dtype=np.float64)
+        if not np.all(np.isfinite(probabilities)):
+            raise ValueError("Model returned non-finite class probabilities")
         scores = {
             name: float(probability)
             for name, probability in zip(self._class_names, probabilities, strict=True)

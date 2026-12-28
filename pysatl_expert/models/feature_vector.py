@@ -4,14 +4,11 @@ from typing import Any
 
 import numpy as np
 
+from pysatl_expert.core.distribution import normalize_distribution_name
 from pysatl_expert.criteria.catalog import CRITERIA_SPECS, RAW_CRITERIA_EXCLUSIONS
 
 
 _NUMERICALLY_UNSTABLE_TRAINING_FEATURES = frozenset(RAW_CRITERIA_EXCLUSIONS)
-
-
-def _normalize_distribution_key(name: str) -> str:
-    return name.lower().replace("_", "")
 
 
 def _is_finite_number(value: Any) -> bool:
@@ -59,7 +56,7 @@ class FeatureVector:
         self.sample_stats = {k: v for k, v in sample_stats.items() if k in self.STAT_KEYS}
         self.descriptive_stats = dict(sample_stats)
         self.candidates_scores = {
-            _normalize_distribution_key(k): {ck.lower(): cv for ck, cv in v.items()}
+            normalize_distribution_name(k): {ck.lower(): cv for ck, cv in v.items()}
             for k, v in candidates_scores.items()
         }
 
@@ -85,10 +82,12 @@ class FeatureVector:
                 value = self.sample_stats.get(feature_name, missing_value)
             elif "__" in feature_name:
                 distribution, criterion = feature_name.split("__", maxsplit=1)
-                value = self.candidates_scores.get(distribution, {}).get(criterion, missing_value)
+                value = self.candidates_scores.get(
+                    normalize_distribution_name(distribution), {}
+                ).get(criterion.lower(), missing_value)
             else:
                 value = missing_value
-            values.append(float(value))
+            values.append(float(value) if _is_finite_number(value) else float(missing_value))
         return values
 
     def as_dict(self) -> dict:
@@ -115,11 +114,11 @@ class FeatureVector:
         failures = getattr(analysis, "failures", {}) or {}
 
         normalized_scores = {
-            _normalize_distribution_key(dist): {crit.lower(): val for crit, val in scores.items()}
+            normalize_distribution_name(dist): {crit.lower(): val for crit, val in scores.items()}
             for dist, scores in statistics.items()
         }
         outside_support_dists = {
-            _normalize_distribution_key(key.split(":", maxsplit=1)[1])
+            normalize_distribution_name(key.split(":", maxsplit=1)[1])
             for key, reason in failures.items()
             if key.startswith("fit:") and reason == "sample outside distribution support"
         }
@@ -131,10 +130,11 @@ class FeatureVector:
                 codes[idx] = 0 if _is_finite_number(val) else 2
             elif "__" in feature_name:
                 dist_key, crit_key = feature_name.split("__", maxsplit=1)
-                val = normalized_scores.get(_normalize_distribution_key(dist_key), {}).get(crit_key)
+                norm_dist = normalize_distribution_name(dist_key)
+                val = normalized_scores.get(norm_dist, {}).get(crit_key.lower())
                 if _is_finite_number(val):
                     codes[idx] = 0
-                elif _normalize_distribution_key(dist_key) in outside_support_dists:
+                elif norm_dist in outside_support_dists:
                     codes[idx] = 1
                 else:
                     codes[idx] = 2

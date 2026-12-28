@@ -19,12 +19,28 @@ def _validate_estimator_classes(estimator: Any, classes_: np.ndarray) -> None:
     est_array = np.asarray(est_classes)
     if est_array.ndim != 1 or len(est_array) != len(classes_):
         raise ValueError("estimator.classes_ length must match TabularExpertModel classes_")
-    if not np.issubdtype(est_array.dtype, np.integer):
+    if np.issubdtype(est_array.dtype, np.integer):
+        if est_array.tolist() != list(range(len(classes_))):
+            raise ValueError(
+                "Integer estimator.classes_ must equal range(len(classes_)) in exact order"
+            )
+    else:
         est_labels = [str(label) for label in est_array.tolist()]
         if est_labels != classes_.tolist():
             raise ValueError(
                 "TabularExpertModel classes_ order must match estimator.classes_ order"
             )
+
+
+def apply_temperature_scaling(proba: np.ndarray, temperature: float) -> np.ndarray:
+    """Apply post-hoc temperature scaling to calibrated class probabilities."""
+    probs = np.asarray(proba, dtype=np.float64)
+    if probs.shape[0] == 0 or temperature == 1.0:
+        return probs
+    logits = np.log(np.clip(probs, 1e-12, 1.0)) / temperature
+    logits -= np.max(logits, axis=1, keepdims=True)
+    exp_logits = np.exp(logits)
+    return np.asarray(exp_logits / np.sum(exp_logits, axis=1, keepdims=True), dtype=np.float64)
 
 
 class TabularExpertModel:
@@ -107,24 +123,12 @@ class TabularExpertModel:
     ) -> np.ndarray:
         """Predict calibrated class probabilities for raw feature matrix X."""
         features = self._transform_inputs(X, status_codes=status_codes)
+        if features.shape[0] == 0:
+            return np.empty((0, len(self.classes_)), dtype=np.float64)
         proba = np.asarray(self.estimator.predict_proba(features), dtype=np.float64)
-        if self.temperature == 1.0:
-            return proba
-
-        logits = np.log(np.clip(proba, 1e-12, 1.0)) / self.temperature
-        logits -= np.max(logits, axis=1, keepdims=True)
-        exp_logits = np.exp(logits)
-        return np.asarray(exp_logits / np.sum(exp_logits, axis=1, keepdims=True), dtype=np.float64)
-
-    def predict(
-        self,
-        X: np.ndarray,
-        *,
-        status_codes: np.ndarray | None = None,
-    ) -> np.ndarray:
-        """Predict winning class labels for raw feature matrix X."""
-        proba = self.predict_proba(X, status_codes=status_codes)
-        return self.classes_[np.argmax(proba, axis=1)]
+        if not np.all(np.isfinite(proba)):
+            raise ValueError("Estimator returned non-finite class probabilities")
+        return apply_temperature_scaling(proba, self.temperature)
 
     def _encode_targets(self, y: np.ndarray, classes: np.ndarray | None) -> np.ndarray:
         known = set(self.classes_.tolist())
@@ -176,8 +180,22 @@ class TabularExpertModel:
                     "HistGradientBoostingClassifier requires warm_start=True "
                     "for incremental updates"
                 )
-            self.estimator.max_iter += extra_iters
-            self.estimator.fit(X_t, y_encoded)
+            expected_targets = (
+                set(range(len(self.classes_)))
+                if np.issubdtype(y_encoded.dtype, np.integer)
+                else set(self.classes_.tolist())
+            )
+            if set(y_encoded.tolist()) != expected_targets:
+                raise ValueError(
+                    "HistGradientBoostingClassifier incremental updates require all known classes"
+                )
+            previous_max_iter = self.estimator.max_iter
+            self.estimator.max_iter = previous_max_iter + extra_iters
+            try:
+                self.estimator.fit(X_t, y_encoded)
+            except Exception:
+                self.estimator.max_iter = previous_max_iter
+                raise
         elif self.model_type == "catboost":
             self.estimator.fit(X_t, y_encoded, init_model=self.estimator)
         return self
