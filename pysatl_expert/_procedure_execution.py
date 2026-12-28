@@ -91,7 +91,10 @@ def _run_procedures(
 
 
 def _procedure_needs_execution(
-    name: str, request: ProcedureRequest, analysis: AnalysisResult
+    name: str,
+    request: ProcedureRequest,
+    analysis: AnalysisResult,
+    allow_calibration: bool,
 ) -> bool:
     if name in analysis.failures:
         return False
@@ -104,12 +107,13 @@ def _procedure_needs_execution(
         and result.alpha != request.alpha
     ):
         return True
-    return any(
-        getattr(request, field)
-        and getattr(result, field) is None
-        and field not in result.unavailable
-        for field in ("p_value", "critical_values")
-    )
+    for field in ("p_value", "critical_values"):
+        if not getattr(request, field) or getattr(result, field) is not None:
+            continue
+        reason = result.unavailable.get(field)
+        if reason is None or (allow_calibration and reason == "calibration not enabled"):
+            return True
+    return False
 
 
 def _record_missing_procedure_facts(
@@ -170,7 +174,9 @@ def execute_procedures(
         for name in required
         if (
             name in procedure_requests
-            and _procedure_needs_execution(name, procedure_requests[name], analysis)
+            and _procedure_needs_execution(
+                name, procedure_requests[name], analysis, allow_calibration
+            )
         )
         or (
             name not in procedure_requests

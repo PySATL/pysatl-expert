@@ -146,7 +146,7 @@ def test_distribution_fits_evaluates_cdf_and_runs_catalog_criteria(name, sample,
 
 @pytest.mark.parametrize(
     "name",
-    ["Pareto", "LogLogistic", "InverseGamma", "ExponentiatedWeibull"],
+    ["Weibull", "Pareto", "LogLogistic", "InverseGamma", "ExponentiatedWeibull"],
 )
 def test_positive_distributions_reject_non_positive_observations(name):
     dist = DISTRIBUTION_REGISTRY[name]()
@@ -159,3 +159,12 @@ def test_positive_distributions_reject_non_positive_observations(name):
     )
     assert "outside distribution support" in result.failures[f"fit:{name}"]
     assert "outside distribution support" in result.failures[stat_id]
+
+
+@pytest.mark.parametrize("name", ["Weibull", "ExponentiatedWeibull"])
+def test_weibull_families_reject_constant_or_non_finite_samples(name):
+    dist = DISTRIBUTION_REGISTRY[name]()
+    with pytest.raises(ValueError, match="non-constant"):
+        dist.fit(np.array([2.0, 2.0, 2.0, 2.0]))
+    with pytest.raises(ValueError, match="finite"):
+        dist.fit(np.array([1.0, np.nan, 2.0]))

@@ -18,9 +18,13 @@ class ExponentiatedWeibullDistribution(AbstractDistribution):
 
     def fit(self, data: np.ndarray) -> dict:
         values = np.asarray(data, dtype=float)
+        if values.size == 0 or not np.all(np.isfinite(values)):
+            raise ValueError("ExponentiatedWeibull fitting requires a non-empty finite sample")
         if np.any(values <= 0.0):
             raise ValueError("ExponentiatedWeibull fitting requires strictly positive observations")
         reference_scale = float(np.ptp(values))
+        if not np.isfinite(reference_scale) or reference_scale <= 0.0:
+            raise ValueError("ExponentiatedWeibull fitting requires a non-constant finite sample")
         standardized = values / reference_scale
         exponent, shape, _, scale = st.exponweib.fit(standardized, floc=0.0)
         return {

@@ -1,16 +1,16 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from copy import deepcopy
-from typing import Any, Protocol, cast
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
 
 from pysatl_expert import _procedure_execution
 from pysatl_expert._procedure_execution import AnalysisPlan, ProcedureRegistry, Sample
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import AbstractDistribution, normalize_distribution_name
 from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.core.recommendation import (
     AnalysisProvider,
@@ -30,12 +30,6 @@ logger = logging.getLogger(__name__)
 _SHIFT_WARNING_MIN_TO_IQR = 5.0
 
 
-class _CatalogProcedure(Protocol):
-    def evaluate(
-        self, data: Sample, dist: AbstractDistribution, params: dict[str, Any]
-    ) -> ProcedureResult: ...
-
-
 class DistributionPipeline:
     """Orchestrate sample analysis and distribution recommendations.
 
@@ -52,7 +46,7 @@ class DistributionPipeline:
         self.components = components
 
     @staticmethod
-    def _validate_sample(data: ArrayLike) -> Sample:
+    def validate_sample(data: ArrayLike) -> Sample:
         """Validate and normalize an empirical sample before statistical processing."""
         if np.ma.isMaskedArray(data) and np.any(np.ma.getmaskarray(data)):
             raise ValueError("Empirical sample must not contain masked observations")
@@ -113,24 +107,33 @@ class DistributionPipeline:
             ]
         return []
 
-    def _analyze_sample(
+    def _empty_analysis(self, sample: Sample) -> AnalysisResult:
+        """Build a descriptive-only analysis record for an already validated sample."""
+        sample_snapshot = tuple(float(value) for value in sample)
+        sample_stats = self.components.feature_extractor.calculate_sample_stats(np.sort(sample))
+        return AnalysisResult(
+            sample_stats,
+            {},
+            {},
+            {},
+            sample_snapshot=sample_snapshot,
+        )
+
+    def analyze_catalog(
         self,
         data: ArrayLike,
-        requested_checks: dict[str, list[str]] | None = None,
         *,
-        distributions: list[AbstractDistribution] | None = None,
+        requested_checks: Mapping[str, Sequence[str]] | None = None,
     ) -> AnalysisResult:
-        """Run the common analysis, optionally recording checks blocked by fit."""
-        data = self._validate_sample(data)
+        """Return the configured distribution catalog analysis for one sample."""
+        data = self.validate_sample(data)
         sample_snapshot = tuple(float(value) for value in data)
         data = np.sort(data)
         sample_stats = self.components.feature_extractor.calculate_sample_stats(data)
-        warnings = self._shift_warnings(data, sample_stats)
-
-        distributions = self.components.distributions if distributions is None else distributions
+        distributions = self.components.distributions
+        warnings = self._shift_warnings(data, sample_stats) if distributions else []
         valid_dists = self._pre_validate(sample_stats["min"], sample_stats["max"], distributions)
 
-        candidates_scores: dict[str, dict[str, float]] = {d.name: {} for d in distributions}
         all_params: dict[str, Any] = {}
         failures: dict[str, str] = {}
         procedure_results: dict[str, ProcedureResult] = {}
@@ -139,7 +142,7 @@ class DistributionPipeline:
         criterion_selector = self.components.criterion_selector
 
         for dist in distributions:
-            checks = (requested_checks or {}).get(dist.name, [])
+            checks = (requested_checks or {}).get(dist.name, ())
             if dist not in valid_dists:
                 failures[f"fit:{dist.name}"] = "sample outside distribution support"
                 failures.update(
@@ -168,24 +171,18 @@ class DistributionPipeline:
                 logger.error(f"Failed to select criteria for '{dist.name}': {e}")
                 continue
             for criterion in dist_criteria:
-                key = f"{dist.name.lower().replace('_', '')}__{criterion.name.lower()}"
+                key = f"{normalize_distribution_name(dist.name)}__{criterion.name.lower()}"
                 try:
                     if not fit_succeeded and getattr(criterion, "requires_fit", True) is not False:
                         failures[key] = "not run: fit failed"
                         continue
-                    if callable(getattr(type(criterion), "evaluate", None)):
-                        result = cast(_CatalogProcedure, criterion).evaluate(data, dist, params)
-                        if not isinstance(result, ProcedureResult):
-                            raise TypeError("catalog procedure must return ProcedureResult")
-                        if key in procedure_results:
-                            raise ValueError(f"Duplicate catalog procedure ID: {key}")
-                        procedure_results[key] = result
-                        catalog_ids[dist.name][criterion.name] = key
-                    else:
-                        val = criterion.calculate(data, dist, params)
-                        candidates_scores[dist.name][criterion.name] = (
-                            _procedure_execution.finite_statistic(val)
-                        )
+                    result = criterion.evaluate(data, dist, params)
+                    if not isinstance(result, ProcedureResult):
+                        raise TypeError("catalog procedure must return ProcedureResult")
+                    if key in procedure_results:
+                        raise ValueError(f"Duplicate catalog procedure ID: {key}")
+                    procedure_results[key] = result
+                    catalog_ids[dist.name][criterion.name] = key
                     failures.pop(key, None)
                 except Exception as e:
                     failures[key] = f"{type(e).__name__}: {e}"
@@ -194,17 +191,13 @@ class DistributionPipeline:
         return AnalysisResult(
             sample_stats,
             all_params,
-            candidates_scores,
+            {},
             failures,
             procedure_results,
             sample_snapshot=sample_snapshot,
             catalog_ids=catalog_ids,
             warnings=warnings,
         )
-
-    def analyze_catalog(self, data: ArrayLike) -> AnalysisResult:
-        """Return the configured distribution catalog analysis for one sample."""
-        return self._analyze_sample(data)
 
     @staticmethod
     def _required_statistics(declared: object) -> tuple[str, ...]:
@@ -291,7 +284,7 @@ class DistributionPipeline:
         analysis: AnalysisResult | None = None,
     ) -> tuple[AnalysisResult, str | None]:
         if analysis is None:
-            analysis = self._analyze_sample(sample, distributions=[])
+            analysis = self._empty_analysis(sample)
         return _procedure_execution.execute_procedures(
             sample,
             requirements,
@@ -308,7 +301,7 @@ class DistributionPipeline:
         analysis_provider: AnalysisProvider | None = None,
     ) -> tuple[Sample, AnalysisResult, str | None]:
         requirements = self._method_requirements(method, procedures, allow_calibration)
-        sample = np.array(self._validate_sample(data), copy=True)
+        sample = np.array(self.validate_sample(data), copy=True)
         analysis, error = self._seed_analysis(sample, analysis_provider)
         if analysis is not None and error is not None:
             return sample, analysis, error
@@ -338,18 +331,7 @@ class DistributionPipeline:
                 raise ValueError("analysis provider snapshot does not match the requested sample")
             return deepcopy(analysis), None
         except Exception as exc:
-            values = np.sort(sample)
-            stats = self.components.feature_extractor.calculate_sample_stats(values)
-            return (
-                AnalysisResult(
-                    stats,
-                    {},
-                    {},
-                    {},
-                    sample_snapshot=tuple(float(value) for value in sample),
-                ),
-                f"{type(exc).__name__}: {exc}",
-            )
+            return self._empty_analysis(sample), f"{type(exc).__name__}: {exc}"
 
     def analyze_procedures(
         self,
@@ -373,7 +355,7 @@ class DistributionPipeline:
             procedure_requests,
             allow_calibration,
         )
-        sample = np.array(self._validate_sample(data), copy=True)
+        sample = np.array(self.validate_sample(data), copy=True)
         analysis, _ = self._calculate_method_analysis(sample, requirements, allow_calibration)
         return analysis
 

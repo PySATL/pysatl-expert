@@ -120,54 +120,64 @@ class ProcedureResult:
         if self.parameter_mode not in {None, "family", "known", "fitted"}:
             raise ValueError("Procedure parameter_mode must be family, known, fitted, or None")
         if self.p_value is not None:
-            CalibrationResult(
-                method=self.calibration_method or "",
-                p_value=self.p_value,
-                alternative=self.alternative,
+            _validate_p_value(
+                self.calibration_method or "",
+                self.p_value,
+                self.alternative,
             )
         if self.critical_values is not None:
-            CalibrationResult(
-                method=self.calibration_method or "",
-                critical_values=self.critical_values,
-                alpha=self.alpha,
-                alternative=self.alternative,
+            _validate_critical_values(
+                self.calibration_method or "",
+                self.critical_values,
+                self.alpha,
+                self.alternative,
             )
 
 
-@dataclass(frozen=True)
-class CalibrationResult:
-    """One supplied calibration result and its method, without a validity claim."""
+def _as_finite_float(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        return None
+    number = float(value)
+    return number if isfinite(number) else None
 
-    method: str
-    p_value: float | None = None
-    critical_values: tuple[float, ...] | None = None
-    alpha: float | None = None
-    alternative: str | None = None
 
-    def __post_init__(self):
-        if not isinstance(self.method, str) or not self.method.strip():
-            raise ValueError("Calibration method must be specified")
-        if (self.p_value is None) == (self.critical_values is None):
-            raise ValueError("Provide exactly one of p_value and critical_values")
-        if self.p_value is not None and (not isfinite(self.p_value) or not 0 <= self.p_value <= 1):
-            raise ValueError("p-value must be finite and between 0 and 1")
-        if self.alternative not in {"less", "greater", "two-sided"}:
-            raise ValueError("Calibration requires a valid alternative")
-        if self.p_value is not None and self.alpha is not None:
-            raise ValueError("alpha applies only to critical values")
-        if self.critical_values is not None:
-            values = self.critical_values
-            if not isinstance(values, tuple) or len(values) not in (1, 2):
-                raise ValueError("Critical values must be a tuple of one or two bounds")
-            if not all(isfinite(value) for value in values):
-                raise ValueError("Critical values must be finite")
-            if len(values) == 2 and values[0] >= values[1]:
-                raise ValueError("Critical bounds must be strictly increasing")
-            if self.alpha is None or not 0 < self.alpha < 1:
-                raise ValueError("Critical values require 0 < alpha < 1")
-            expected = {1: {"less", "greater"}, 2: {"two-sided"}}
-            if self.alternative not in expected[len(values)]:
-                raise ValueError("Critical values require a matching alternative")
+def _validate_calibration_header(method: str, alternative: str | None) -> None:
+    if not isinstance(method, str) or not method.strip():
+        raise ValueError("Calibration method must be specified")
+    if alternative not in {"less", "greater", "two-sided"}:
+        raise ValueError("Calibration requires a valid alternative")
+
+
+def _validate_p_value(method: str, p_value: object, alternative: str | None) -> None:
+    _validate_calibration_header(method, alternative)
+    value = _as_finite_float(p_value)
+    if value is None or not 0 <= value <= 1:
+        raise ValueError("p-value must be finite and between 0 and 1")
+
+
+def _validate_critical_values(
+    method: str,
+    values: object,
+    alpha: object,
+    alternative: str | None,
+) -> None:
+    _validate_calibration_header(method, alternative)
+    if not isinstance(values, tuple) or len(values) not in (1, 2):
+        raise ValueError("Critical values must be a tuple of one or two bounds")
+    parsed: list[float] = []
+    for value in values:
+        number = _as_finite_float(value)
+        if number is None:
+            raise ValueError("Critical values must be finite")
+        parsed.append(number)
+    if len(parsed) == 2 and parsed[0] >= parsed[1]:
+        raise ValueError("Critical bounds must be strictly increasing")
+    alpha_value = _as_finite_float(alpha)
+    if alpha_value is None or not 0 < alpha_value < 1:
+        raise ValueError("Critical values require 0 < alpha < 1")
+    expected = {1: {"less", "greater"}, 2: {"two-sided"}}
+    if alternative not in expected[len(parsed)]:
+        raise ValueError("Critical values require a matching alternative")
 
 
 @dataclass

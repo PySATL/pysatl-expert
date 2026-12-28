@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from pathlib import Path
 
+from pysatl_expert.core.distribution import normalize_distribution_name
 from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.criteria.catalog import CRITERIA_SPECS
 from pysatl_expert.criteria.selectors.selector import CriterionSelector
@@ -22,7 +23,7 @@ def analyze_sample(data, *, distributions, statistics):
     Return descriptive statistics, fitted parameters, raw statistics and failures.
     Each requested statistic must belong to one of the requested distributions.
     """
-    values = DistributionPipeline._validate_sample(data)
+    values = DistributionPipeline.validate_sample(data)
     if isinstance(distributions, str) or isinstance(statistics, str):
         raise ValueError("distributions and statistics must be collections of names")
     names = list(distributions)
@@ -37,7 +38,7 @@ def analyze_sample(data, *, distributions, statistics):
     if unknown_checks:
         raise ValueError(f"Unknown statistics: {', '.join(sorted(unknown_checks))}")
     requested_checks = {name: [] for name in dict.fromkeys(names)}
-    by_key = {name.lower(): name for name in requested_checks}
+    by_key = {normalize_distribution_name(name): name for name in requested_checks}
     for check in dict.fromkeys(checks):
         key = specs[check].distribution
         if key not in by_key:
@@ -49,7 +50,9 @@ def analyze_sample(data, *, distributions, statistics):
         method=None,
         feature_extractor=FeatureExtractor(),
     )
-    return DistributionPipeline(components)._analyze_sample(values, requested_checks)
+    return DistributionPipeline(components).analyze_catalog(
+        values, requested_checks=requested_checks
+    )
 
 
 def build_pipeline(

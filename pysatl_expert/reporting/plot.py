@@ -141,37 +141,41 @@ def _build_result_figure(result) -> Figure:
         params = None
 
     fig, axes = plt.subplots(2, 2, figsize=(13, 9), dpi=180)
-    fig.suptitle("PySATL Expert · Stored result diagnostics", fontsize=15, fontweight="bold")
-    snapshot = analysis.sample_snapshot
-    if snapshot is None:
-        return _unavailable_figure(
-            fig, axes, "Charts unavailable: no sample snapshot is stored in this result."
-        )
+    try:
+        fig.suptitle("PySATL Expert · Stored result diagnostics", fontsize=15, fontweight="bold")
+        snapshot = analysis.sample_snapshot
+        if snapshot is None:
+            return _unavailable_figure(
+                fig, axes, "Charts unavailable: no sample snapshot is stored in this result."
+            )
 
-    data = np.asarray(snapshot, dtype=float)
-    if data.ndim != 1 or data.size == 0 or not np.isfinite(data).all():
-        return _unavailable_figure(
-            fig, axes, "Charts unavailable: stored sample snapshot is invalid."
-        )
+        data = np.asarray(snapshot, dtype=float)
+        if data.ndim != 1 or data.size == 0 or not np.isfinite(data).all():
+            return _unavailable_figure(
+                fig, axes, "Charts unavailable: stored sample snapshot is invalid."
+            )
 
-    sorted_data = np.sort(data)
-    lower, upper = float(sorted_data[0]), float(sorted_data[-1])
-    if lower == upper:
-        padding = max(abs(lower) * 0.05, 0.5)
-        lower, upper = lower - padding, upper + padding
-    x_grid = np.linspace(lower, upper, 500)
-    distribution = get_scipy_dist(candidate, dict(params)) if candidate and params else None
-    candidate_label = candidate or "selected candidate"
+        sorted_data = np.sort(data)
+        lower, upper = float(sorted_data[0]), float(sorted_data[-1])
+        if lower == upper:
+            padding = max(abs(lower) * 0.05, 0.5)
+            lower, upper = lower - padding, upper + padding
+        x_grid = np.linspace(lower, upper, 500)
+        distribution = get_scipy_dist(candidate, dict(params)) if candidate and params else None
+        candidate_label = candidate or "selected candidate"
 
-    _draw_density(axes[0, 0], data, x_grid, distribution, candidate_label)
-    _draw_cdf(axes[0, 1], sorted_data, x_grid, distribution, candidate_label)
-    _draw_qq(axes[1, 0], data, distribution, candidate)
-    _draw_scores(axes[1, 1], prediction, candidate)
+        _draw_density(axes[0, 0], data, x_grid, distribution, candidate_label)
+        _draw_cdf(axes[0, 1], sorted_data, x_grid, distribution, candidate_label)
+        _draw_qq(axes[1, 0], data, distribution, candidate)
+        _draw_scores(axes[1, 1], prediction, candidate)
 
-    # Keep a shared lower strip clear for the PDF footer; PNG uses the same
-    # geometry so its axis labels are not clipped at the export boundary.
-    fig.tight_layout(rect=(0, 0.09, 1, 0.94))
-    return fig
+        # Keep a shared lower strip clear for the PDF footer; PNG uses the same
+        # geometry so its axis labels are not clipped at the export boundary.
+        fig.tight_layout(rect=(0, 0.09, 1, 0.94))
+        return fig
+    except Exception:
+        plt.close(fig)
+        raise
 
 
 def generate_plot_report(

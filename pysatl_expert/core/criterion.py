@@ -5,6 +5,8 @@ from typing import Any
 
 import numpy as np
 
+from pysatl_expert.models.analysis_result import ProcedureResult
+
 
 class AbstractCriterion(ABC):
     """Base interface for Goodness-of-Fit (GoF) statistical criteria.
@@ -23,6 +25,11 @@ class AbstractCriterion(ABC):
             name (str): Unique name identifier for the statistical criterion.
         """
         self.name = name
+
+    @abstractmethod
+    def evaluate(self, data: np.ndarray, dist: Any, params: dict) -> ProcedureResult:
+        """Compute structured criterion evidence for a candidate distribution."""
+        pass
 
     @abstractmethod
     def calculate(self, data: np.ndarray, dist: Any, params: dict) -> float:

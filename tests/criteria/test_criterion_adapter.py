@@ -474,3 +474,29 @@ def test_required_fitted_calibration_failure_blocks_recommendation():
     assert result.analysis.calibration_failures["demo"]
     method.predict.assert_not_called()
     calibrate.assert_not_called()
+
+
+def test_adapter_handles_tuple_sample_and_array_two_sided_critical_bounds():
+    stat = statistic()
+    stat.alternative = lambda: SimpleNamespace(type=lambda: SimpleNamespace(value="two_tailed"))
+
+    def calibrate(_stat, values, significance_level):
+        assert isinstance(values, np.ndarray)
+        return SimpleNamespace(
+            statistic=0.4,
+            p_value=0.35,
+            critical_value=np.array([-1.96, 1.96]),
+            significance_level=significance_level,
+            alternative="two-sided",
+        )
+
+    adapter = CriterionAdapter(stat, calibrate=calibrate, calibration_method="mc")
+    result = adapter.evaluate(
+        (1.0, 2.0, 3.0),
+        ProcedureRequest(p_value=True, critical_values=True, alpha=0.05),
+        allow_calibration=True,
+    )
+
+    assert result.p_value == 0.35
+    assert result.critical_values == (-1.96, 1.96)
+    assert result.calibration_error is None

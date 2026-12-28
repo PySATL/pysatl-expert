@@ -77,3 +77,12 @@ def test_calculate_sample_stats_constant_data():
 
     assert stats["min"] == 1.0
     assert stats["relative_iqr"] == 0.0
+
+
+def test_calculate_sample_stats_handles_large_shift_without_histogram_crash():
+    extractor = FeatureExtractor()
+    data = 1e12 + np.array([0.0, 1e-4, 2e-4, 3e-4])
+
+    stats = extractor.calculate_sample_stats(data)
+
+    assert np.isfinite(stats["entropy"])

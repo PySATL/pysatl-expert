@@ -167,10 +167,6 @@ def _split_table_row(section: _Section, row, available_y: float, font: FontPrope
     return first, rest
 
 
-def _wrapped_text_height(lines: tuple[str, ...], font: FontProperties, size: float) -> float:
-    return sum(len(_wrap_pdf_line(line, size, font, 470)) for line in lines) * size / 420
-
-
 def _draw_wrapped_lines(ax_getter, lines, y, font, size, color, ensure_space) -> float:
     for line in lines:
         for piece in _wrap_pdf_line(line, size, font, 470):
@@ -192,8 +188,10 @@ def _draw_wrapped_lines(ax_getter, lines, y, font, size, color, ensure_space) ->
 
 
 def _draw_pdf_section(section, get_axis, y, font, navy, ensure_space, new_page):
-    reserve = 0.054 + _wrapped_text_height(section.lines, font, 10.5)
-    if section.columns and section.rows:
+    reserve = 0.054
+    if section.lines:
+        reserve += 10.5 / 420
+    elif section.columns and section.rows:
         reserve += _table_first_chunk_height(section, font, get_axis())
     y = ensure_space(reserve, y) - 0.012
     ax = get_axis()
@@ -213,6 +211,7 @@ def _draw_pdf_section(section, get_axis, y, font, navy, ensure_space, new_page):
     y = _draw_wrapped_lines(get_axis, section.lines, y - 0.012, font, 10.5, "#263746", ensure_space)
     ax = get_axis()
     remaining = list(section.rows) if section.columns else []
+    drew_table = False
     while remaining:
         chunk_size = _table_chunk_size(section, remaining, y, font, ax)
         if chunk_size:
@@ -227,12 +226,14 @@ def _draw_pdf_section(section, get_axis, y, font, navy, ensure_space, new_page):
                 remaining = [rest, *remaining[1:]] if any(rest) else remaining[1:]
         if chunk:
             y = _draw_table_chunk(ax, section, chunk, y, font)
+            drew_table = True
         if remaining:
             ax = new_page()
+            heading = f"{section.title} (continued)" if drew_table else section.title
             ax.text(
                 0,
                 0.92,
-                f"{section.title} (continued)",
+                heading,
                 color=navy,
                 fontsize=12,
                 fontweight="bold",

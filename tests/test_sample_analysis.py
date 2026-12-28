@@ -9,7 +9,7 @@ from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.criteria.selectors.selector import CriterionSelector
 from pysatl_expert.distributions.beta import BetaDistribution
 from pysatl_expert.distributions.normal import NormalDistribution
-from pysatl_expert.models.analysis_result import AnalysisResult
+from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
 from pysatl_expert.models.feature_extractor import FeatureExtractor
 from pysatl_expert.pipeline import DistributionPipeline
 from pysatl_expert.reporting.result_report import render_result_report
@@ -143,15 +143,16 @@ def test_partial_failures_preserve_success():
     out = MagicMock(name="out")
     out.name, out.support = "Out", (10, 20)
     ok = MagicMock(name="ok")
-    ok.name, ok.calculate.return_value = "ok", 0.5
+    ok.name = "ok"
+    ok.evaluate.return_value = ProcedureResult(statistic=0.5)
     failed = MagicMock(name="failed")
     failed.name = "fail"
-    failed.calculate.side_effect = ValueError("bad statistic")
+    failed.evaluate.side_effect = ValueError("bad statistic")
     selector = MagicMock()
     selector.get_applicable_criteria.return_value = [ok, failed]
     components = PipelineComponents([good, bad, out], selector, None, FeatureExtractor())
     checks = {"Good": ["good__ok", "good__fail"], "Bad": ["bad__x"], "Out": ["out__x"]}
-    result = DistributionPipeline(components)._analyze_sample(SAMPLE, checks)
+    result = DistributionPipeline(components).analyze_catalog(SAMPLE, requested_checks=checks)
     assert result.statistics["Good"] == {"ok": 0.5}
     assert result.parameters["Good"] == {"mu": 1}
     assert "bad statistic" in result.failures["good__fail"]
@@ -166,20 +167,22 @@ def test_partial_failures_preserve_success():
     [None, True, "0.5", np.nan, np.inf, np.array([0.5])],
     ids=["none", "bool", "string", "nan", "infinity", "array"],
 )
-def test_non_numeric_criterion_results_are_reported_without_losing_success(raw_value):
+def test_non_procedure_result_criterion_outputs_are_reported_without_losing_success(raw_value):
     good = MagicMock(name="good")
     good.name, good.support = "Good", (-np.inf, np.inf)
     good.fit.return_value = {"mu": 1}
     ok = MagicMock(name="ok")
-    ok.name, ok.calculate.return_value = "ok", np.float64(0.25)
+    ok.name = "ok"
+    ok.evaluate.return_value = ProcedureResult(statistic=0.25)
     bad = MagicMock(name="bad")
-    bad.name, bad.calculate.return_value = "bad", raw_value
+    bad.name = "bad"
+    bad.evaluate.return_value = raw_value
     selector = MagicMock()
     selector.get_applicable_criteria.return_value = [ok, bad]
     components = PipelineComponents([good], selector, None, FeatureExtractor())
 
-    result = DistributionPipeline(components)._analyze_sample(
-        SAMPLE, {"Good": ["good__ok", "good__bad"]}
+    result = DistributionPipeline(components).analyze_catalog(
+        SAMPLE, requested_checks={"Good": ["good__ok", "good__bad"]}
     )
 
     assert result.statistics["Good"] == {"ok": 0.25}
@@ -218,14 +221,16 @@ def test_missing_catalog_selector_reports_configuration_without_losing_fit():
         PipelineComponents([distribution], None, None, FeatureExtractor())
     )
 
-    result = pipeline._analyze_sample(SAMPLE, {"Good": ["good__check"]})
+    result = pipeline.analyze_catalog(SAMPLE, requested_checks={"Good": ["good__check"]})
 
     assert result.parameters["Good"] == {"mu": 1.0}
     assert result.statistics["Good"] == {}
     assert result.failures["good__check"] == (
         "not run: selector failed: ValueError: Catalog analysis requires a criterion selector"
     )
-    descriptive = pipeline._analyze_sample(SAMPLE, distributions=[])
+    descriptive = DistributionPipeline(
+        PipelineComponents([], None, None, FeatureExtractor())
+    ).analyze_catalog(SAMPLE)
     assert descriptive.sample_stats["sample_size"] == len(SAMPLE)
     assert descriptive.failures == {}
 
@@ -252,13 +257,13 @@ def test_failed_fit_keeps_family_fact_and_blocks_fitted_statistic(monkeypatch):
 
 
 @pytest.mark.parametrize("family_opt_in", [False, True])
-def test_failed_fit_runs_scalar_criterion_only_with_explicit_opt_in(family_opt_in):
+def test_failed_fit_runs_criterion_only_with_explicit_opt_in(family_opt_in):
     distribution = MagicMock()
     distribution.name, distribution.support = "Legacy", (-np.inf, np.inf)
     distribution.fit.side_effect = ValueError("bad fit")
     criterion = MagicMock()
     criterion.name = "score"
-    criterion.calculate.return_value = 0.4
+    criterion.evaluate.return_value = ProcedureResult(statistic=0.4)
     if family_opt_in:
         criterion.requires_fit = False
     selector = MagicMock()
@@ -268,14 +273,15 @@ def test_failed_fit_runs_scalar_criterion_only_with_explicit_opt_in(family_opt_i
     ).analyze_catalog(SAMPLE)
 
     selector.get_applicable_criteria.assert_called_once()
-    assert criterion.calculate.call_count == int(family_opt_in)
+    assert criterion.evaluate.call_count == int(family_opt_in)
     if family_opt_in:
         assert result.statistics == {"Legacy": {"score": 0.4}}
+        assert result.procedure_results["legacy__score"].statistic == 0.4
         assert "legacy__score" not in result.failures
     else:
         assert result.failures["legacy__score"] == "not run: fit failed"
         assert result.statistics == {"Legacy": {}}
-    assert result.procedure_results == {}
+        assert result.procedure_results == {}
 
 
 def test_support_guard_still_blocks_family_statistic(monkeypatch):

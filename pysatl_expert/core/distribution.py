@@ -3,6 +3,11 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 
+def normalize_distribution_name(name: str) -> str:
+    """Normalize expert distribution names to catalog keys."""
+    return name.lower().replace("_", "")
+
+
 class AbstractDistribution(ABC):
     """Base interface for statistical probability distributions within the expert system.
 
@@ -99,7 +104,7 @@ class AbstractDistribution(ABC):
     ) -> np.ndarray:
         """Transform observations to canonical location-scale coordinates."""
         scale = float(scale)
-        distribution_name = self.name.lower().replace("_", "")
+        distribution_name = normalize_distribution_name(self.name)
         if not np.isfinite(scale) or scale <= 0:
             raise ValueError(
                 f"Scale must be finite and positive for {distribution_name}, got {scale}"

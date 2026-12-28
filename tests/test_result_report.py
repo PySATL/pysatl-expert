@@ -474,3 +474,43 @@ def test_pdf_does_not_build_or_write_chart_page_when_plots_are_suppressed(tmp_pa
     write_result_pdf(result, target, ReportOptions(sections=["sample"]))
 
     assert target.read_bytes().startswith(b"%PDF-")
+
+
+def test_build_result_figure_closes_matplotlib_figure_on_error():
+    import matplotlib.pyplot as plt
+
+    from pysatl_expert.reporting.plot import _build_result_figure
+
+    before = set(plt.get_fignums())
+    broken = AnalysisResult({}, {}, {}, {}, sample_snapshot=("bad", "data"))
+    with pytest.raises(ValueError):
+        _build_result_figure(broken)
+
+    assert set(plt.get_fignums()) == before
+
+
+def test_pdf_long_text_section_does_not_create_blank_page(tmp_path, monkeypatch):
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.font_manager import FontProperties
+
+    from pysatl_expert.reporting._pdf_layout import _draw_pdf_pages
+    from pysatl_expert.reporting._report_content import _ReportContent, _Section
+
+    saved_pages: list[list[str]] = []
+
+    def record(self, figure, *args, **kwargs):
+        texts = [text.get_text() for axis in figure.axes for text in axis.texts]
+        saved_pages.append(texts)
+
+    monkeypatch.setattr(PdfPages, "savefig", record)
+    long_lines = tuple(f"Line {index}: provenance entry" for index in range(45))
+    content = _ReportContent(
+        "Long section test",
+        (),
+        (_Section("provenance", "Long section", long_lines),),
+    )
+
+    _draw_pdf_pages(tmp_path / "long.pdf", content, FontProperties(family="DejaVu Sans"), None)
+
+    assert saved_pages
+    assert all(any("Line " in text or "Long section" in text for text in p) for p in saved_pages)

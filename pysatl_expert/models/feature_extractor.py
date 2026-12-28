@@ -30,7 +30,8 @@ class FeatureExtractor:
         iqr = q75 - q25
         relative_iqr = iqr / std_val if std_val > 0.0 else 0.0
 
-        entropy = stats.entropy(np.histogram(data, bins="auto")[0])
+        centered = np.asarray(data, dtype=float) - data_min
+        entropy = stats.entropy(np.histogram(centered, bins="auto")[0])
 
         return {
             "min": data_min,

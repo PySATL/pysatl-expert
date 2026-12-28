@@ -2,13 +2,9 @@ from collections.abc import Collection, Mapping, Sequence
 
 from pysatl_expert.core.criterion import AbstractCriterion
 from pysatl_expert.core.criterion_selector import AbstractCriterionSelector
+from pysatl_expert.core.distribution import normalize_distribution_name
 from pysatl_expert.criteria.calculate.generic import GenericCriterion
 from pysatl_expert.criteria.catalog import CRITERIA_REGISTRY, CriterionSpec
-
-
-def normalize_distribution_name(name: str) -> str:
-    """Normalize expert distribution names to catalog keys."""
-    return name.lower().replace("_", "")
 
 
 class CriterionSelector(AbstractCriterionSelector):

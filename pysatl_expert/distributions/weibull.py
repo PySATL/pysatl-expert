@@ -25,13 +25,19 @@ class WeibullDistribution(AbstractDistribution):
         Estimate shape and scale via MLE with location fixed at zero.
         """
         values = np.asarray(data, dtype=float)
+        if values.size == 0 or not np.all(np.isfinite(values)):
+            raise ValueError("Weibull fitting requires a non-empty finite sample")
+        if np.any(values <= 0.0):
+            raise ValueError("Weibull fitting requires strictly positive observations")
         reference_scale = float(np.ptp(values))
+        if not np.isfinite(reference_scale) or reference_scale <= 0.0:
+            raise ValueError("Weibull fitting requires a non-constant finite sample")
         standardized = values / reference_scale
         shape, _, scale = st.weibull_min.fit(standardized, floc=0)
         return {
-            "shape": shape,
+            "shape": float(shape),
             "loc": 0.0,
-            "scale": scale * reference_scale,
+            "scale": float(scale * reference_scale),
         }
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:

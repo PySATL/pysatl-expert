@@ -1,6 +1,6 @@
 """Adapt a configured pysatl-criterion statistic to the Expert procedure contract."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any, Protocol
@@ -24,6 +24,16 @@ class CriterionStatistic(Protocol):
     def configuration(self) -> dict[str, Any]: ...
 
     def execute_statistic(self, rvs: np.ndarray) -> float: ...
+
+
+def _normalize_critical_bounds(raw_bounds: object) -> tuple[float, ...] | None:
+    if raw_bounds is None:
+        return None
+    if isinstance(raw_bounds, np.ndarray) and raw_bounds.ndim > 0:
+        return tuple(float(bound) for bound in raw_bounds.tolist())
+    if isinstance(raw_bounds, Sequence) and not isinstance(raw_bounds, (str, bytes)):
+        return tuple(float(bound) for bound in raw_bounds)
+    return (float(raw_bounds),)  # type: ignore[arg-type]
 
 
 class CriterionAdapter:
@@ -88,6 +98,7 @@ class CriterionAdapter:
     def evaluate(
         self, sample: np.ndarray, request: ProcedureRequest, *, allow_calibration: bool
     ) -> ProcedureResult:
+        values = np.asarray(sample, dtype=float)
         metadata = self._metadata()
         wants_calibration = request.p_value or request.critical_values
         if wants_calibration and self.fitted:
@@ -95,7 +106,7 @@ class CriterionAdapter:
         elif wants_calibration and allow_calibration and self.calibrate is not None:
             try:
                 result = self.calibrate(
-                    self.statistic, sample.copy(), significance_level=request.alpha
+                    self.statistic, values.copy(), significance_level=request.alpha
                 )
                 calibrated_alternative = getattr(result, "alternative", None)
                 if (
@@ -103,9 +114,7 @@ class CriterionAdapter:
                     and calibrated_alternative != metadata["alternative"]
                 ):
                     raise ValueError("calibration returned a different alternative")
-                bounds = result.critical_value
-                if bounds is not None and not isinstance(bounds, tuple):
-                    bounds = (float(bounds),)
+                bounds = _normalize_critical_bounds(result.critical_value)
                 unavailable = {}
                 if bounds is not None and result.significance_level != request.alpha:
                     bounds = None
@@ -142,5 +151,5 @@ class CriterionAdapter:
             for key in ("p_value", "critical_values")
             if getattr(request, key) and reason is not None
         }
-        raw_result = self.execute_prepared(sample)
+        raw_result = self.execute_prepared(values)
         return replace(raw_result, calibration_error=reason, unavailable=unavailable)

@@ -9,6 +9,7 @@ from pysatl_criterion.statistics.goodness_of_fit.goodness_of_fit_statistic impor
 )
 
 from pysatl_expert.core.criterion import AbstractCriterion
+from pysatl_expert.core.distribution import normalize_distribution_name
 from pysatl_expert.criteria.adapters.criterion_adapter import CriterionAdapter
 from pysatl_expert.criteria.parameters import (
     family_parameters_for_statistic,
@@ -51,7 +52,7 @@ class GenericCriterion(AbstractCriterion):
         for a raw statistic; the Criterion adapter marks the execution as
         ``fitted`` and refuses simple-null calibration for that value.
         """
-        family = dist.name.lower().replace("_", "")
+        family = normalize_distribution_name(dist.name)
         parameter_values = family_parameters_for_statistic(self.statistic_class)
         fitted = parameter_values is None
         if parameter_values is None:

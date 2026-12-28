@@ -2,6 +2,8 @@ import math
 
 import scipy.stats as stats
 
+from pysatl_expert.core.distribution import normalize_distribution_name
+
 
 _SCIPY_SPECS = {
     "normal": (stats.norm, ("mu", "std"), ("loc", "scale"), (1,)),
@@ -42,7 +44,7 @@ def _finite_parameters(params: dict, *names: str) -> tuple[float, ...] | None:
 
 def get_scipy_dist(dist_name: str, params: dict):
     """Return a SciPy distribution only when all fitted parameters are available."""
-    name = dist_name.lower().replace("_", "")
+    name = normalize_distribution_name(dist_name)
     if name == "uniform":
         values = _finite_parameters(params, "a", "b")
         if values is not None and values[1] > values[0]:
