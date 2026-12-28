@@ -39,10 +39,6 @@ class GenericCriterion(AbstractCriterion):
         """Whether this statistic lacks a supported empty family hypothesis."""
         return family_parameters_for_statistic(self.statistic_class) is None
 
-    def calculate(self, data, dist, params) -> float:
-        """Return the scalar compatibility view of the structured calculation."""
-        return self.evaluate(data, dist, params).statistic
-
     def evaluate(self, data, dist, params) -> ProcedureResult:
         """Return a native family statistic or a fitted raw statistic with identity.
 

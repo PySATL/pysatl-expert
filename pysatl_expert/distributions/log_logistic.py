@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class LogLogisticDistribution(AbstractDistribution):
@@ -17,11 +21,16 @@ class LogLogisticDistribution(AbstractDistribution):
         )
 
     def fit(self, data: np.ndarray) -> dict:
-        values = np.asarray(data, dtype=float)
-        if np.any(values <= 0.0):
-            raise ValueError("LogLogistic fitting requires strictly positive observations")
-        shape, _, scale = st.fisk.fit(values, floc=0.0)
-        return {"shape": float(shape), "loc": 0.0, "scale": float(scale)}
+        values = validate_fit_data(data, self.name, strictly_positive=True)
+        try:
+            shape, _, scale = st.fisk.fit(values, floc=0.0)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        return validate_fit_params(
+            {"shape": shape, "loc": 0.0, "scale": scale},
+            self.name,
+            positive_keys=("shape", "scale"),
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         return st.fisk.pdf(data, c=params["shape"], loc=params["loc"], scale=params["scale"])

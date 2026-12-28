@@ -4,11 +4,8 @@ from typing import Any
 
 import numpy as np
 
-from pysatl_expert.core.distribution import normalize_distribution_name
+from pysatl_expert.core.distribution import OUTSIDE_SUPPORT_REASON, normalize_distribution_name
 from pysatl_expert.criteria.catalog import CRITERIA_SPECS, RAW_CRITERIA_EXCLUSIONS
-
-
-_NUMERICALLY_UNSTABLE_TRAINING_FEATURES = frozenset(RAW_CRITERIA_EXCLUSIONS)
 
 
 def _is_finite_number(value: Any) -> bool:
@@ -26,9 +23,7 @@ class FeatureVector:
 
     Attributes:
         STAT_KEYS (tuple[str, ...]): Key names of descriptive sample statistics.
-        CRITERIA_SCHEMA (tuple[tuple[str, str], ...]): Ordered (dist_name, test_code) pairs.
         sample_stats (dict[str, float]): Model statistics from the full descriptive snapshot.
-        descriptive_stats (dict[str, float]): Full snapshot retained for presentation.
         candidates_scores (dict[str, dict[str, float]]): Map of GoF test scores per distribution.
     """
 
@@ -40,11 +35,8 @@ class FeatureVector:
         "entropy",
     )
 
-    CRITERIA_SCHEMA = tuple((spec.distribution, spec.short_code) for spec in CRITERIA_SPECS)
     FEATURE_NAMES = STAT_KEYS + tuple(spec.feature_name for spec in CRITERIA_SPECS)
-    NUMERICALLY_UNSTABLE_TRAINING_FEATURES = _NUMERICALLY_UNSTABLE_TRAINING_FEATURES
-    EXCLUDED_TRAINING_FEATURES = _NUMERICALLY_UNSTABLE_TRAINING_FEATURES
-    TRAINING_FEATURE_NAMES = FEATURE_NAMES
+    EXCLUDED_TRAINING_FEATURES = frozenset(RAW_CRITERIA_EXCLUSIONS)
 
     def __init__(self, sample_stats: dict, candidates_scores: dict):
         """Initialize the FeatureVector with sample statistics and GoF scores.
@@ -54,7 +46,6 @@ class FeatureVector:
             candidates_scores (dict): Dictionary of GoF criterion scores per distribution.
         """
         self.sample_stats = {k: v for k, v in sample_stats.items() if k in self.STAT_KEYS}
-        self.descriptive_stats = dict(sample_stats)
         self.candidates_scores = {
             normalize_distribution_name(k): {ck.lower(): cv for ck, cv in v.items()}
             for k, v in candidates_scores.items()
@@ -90,17 +81,6 @@ class FeatureVector:
             values.append(float(value) if _is_finite_number(value) else float(missing_value))
         return values
 
-    def as_dict(self) -> dict:
-        """Convert feature vector data into independent nested dictionaries.
-
-        Returns:
-            dict: Map with 'stats' and 'scores' nested dictionaries.
-        """
-        return {
-            "stats": dict(self.sample_stats),
-            "scores": {family: dict(scores) for family, scores in self.candidates_scores.items()},
-        }
-
     @classmethod
     def extract_status_codes(
         cls,
@@ -120,7 +100,7 @@ class FeatureVector:
         outside_support_dists = {
             normalize_distribution_name(key.split(":", maxsplit=1)[1])
             for key, reason in failures.items()
-            if key.startswith("fit:") and reason == "sample outside distribution support"
+            if key.startswith("fit:") and reason == OUTSIDE_SUPPORT_REASON
         }
 
         codes = np.empty(len(schema), dtype=np.int8)

@@ -21,12 +21,14 @@ def test_catalog_preprocessing_cannot_replace_a_direct_criterion_call():
     from pysatl_criterion.distribution import NormalDistributionDescriptor
 
     from pysatl_expert.app import analyze_sample
-    from pysatl_expert.criteria.catalog import CRITERIA_SPEC_BY_KEY
+    from pysatl_expert.criteria.catalog import CRITERIA_REGISTRY
 
     sample = np.array([10.0, 11.0, 12.0, 14.0, 20.0])
     seed = analyze_sample(sample, distributions=["Normal"], statistics=["normal__ks"])
     fact = seed.procedure_results["normal__ks"]
-    statistic_class = CRITERIA_SPEC_BY_KEY[("normal", "ks")].statistic_class
+    statistic_class = next(
+        spec.statistic_class for spec in CRITERIA_REGISTRY["normal"] if spec.short_code == "ks"
+    )
     parameters = NormalDistributionDescriptor.default_parameterization().parse(
         {"mean": 0.0, "var": 1.0}
     )
@@ -203,7 +205,6 @@ def test_seeded_calibration_from_another_method_is_recomputed():
     seed = AnalysisResult(
         sample_stats={},
         parameters={},
-        statistics={},
         failures={},
         sample_snapshot=(1.0, 2.0, 3.0),
         procedure_results={
@@ -282,8 +283,9 @@ def test_other_adapter_and_required_calibration_flow():
     result = _empty_pipeline().recommend(
         [1, 2, 3], method=method, procedures={"other": OtherAdapter()}
     )
-    assert result.analysis.special_statistics == {"other": 0.6}
-    assert result.analysis.calibration_failures == {"other": "unavailable"}
+    assert list(result.analysis.procedure_results) == ["other"]
+    assert result.analysis.procedure_results["other"].statistic == 0.6
+    assert result.analysis.procedure_results["other"].calibration_error == "unavailable"
     assert result.error == "Required calibration unavailable"
     method.predict.assert_not_called()
 
@@ -346,14 +348,13 @@ def test_wrong_adapter_alpha_preserves_statistic_and_available_p_value(required,
         allow_calibration=True,
     )
     assert result.analysis.failures == {}
-    assert result.analysis.special_statistics == {"demo": 0.4}
+    assert list(result.analysis.procedure_results) == ["demo"]
     actual = result.analysis.procedure_results["demo"]
     assert actual.statistic == 0.4
     assert actual.p_value == p_value
     assert actual.critical_values is None
     assert actual.alpha is None
     assert "different significance level" in actual.unavailable["critical_values"]
-    assert result.analysis.calibration_failures["demo"] == actual.unavailable["critical_values"]
     if required:
         assert result.error == "Required calibration unavailable"
         method.predict.assert_not_called()
@@ -390,18 +391,21 @@ def test_unrequested_wrong_alpha_bounds_do_not_block_required_p_value():
     )
     assert result.error is None
     assert result.prediction == 0.12
-    assert result.analysis.calibration_failures == {}
+    assert result.analysis.procedure_results["demo"].calibration_error is None
+    assert result.analysis.procedure_results["demo"].unavailable == {}
 
 
 def test_real_criterion_normal_ks_exposes_hypothesis_configuration_and_raw_value():
     from pysatl_criterion.distribution import NormalDistributionDescriptor
 
     from pysatl_expert.criteria.calculate.generic import GenericCriterion
-    from pysatl_expert.criteria.catalog import CRITERIA_SPEC_BY_KEY
+    from pysatl_expert.criteria.catalog import CRITERIA_REGISTRY
     from pysatl_expert.criteria.parameters import fitted_parameters_for_statistic
     from pysatl_expert.distributions.normal import NormalDistribution
 
-    engine_class = CRITERIA_SPEC_BY_KEY[("normal", "ks")].statistic_class
+    engine_class = next(
+        spec.statistic_class for spec in CRITERIA_REGISTRY["normal"] if spec.short_code == "ks"
+    )
     known_parameters = NormalDistributionDescriptor.default_parameterization().parse(
         {"mean": 0.0, "var": 1.0}
     )
@@ -420,7 +424,7 @@ def test_real_criterion_normal_ks_exposes_hypothesis_configuration_and_raw_value
     fitted_parameters = fitted_parameters_for_statistic(engine_class, "normal", engine_parameters)
     direct_engine = engine_class(fitted_parameters)
     direct = CriterionAdapter(direct_engine, fitted=True).execute_prepared(observations)
-    catalog_value = GenericCriterion(engine_class).calculate(sample, distribution, params)
+    catalog_value = GenericCriterion(engine_class).evaluate(sample, distribution, params).statistic
     assert catalog_value == pytest.approx(direct.statistic)
     assert direct.parameter_mode == "fitted"
     assert direct.hypothesis == tuple(sorted(fitted_parameters.as_dict().items()))
@@ -471,7 +475,7 @@ def test_required_fitted_calibration_failure_blocks_recommendation():
 
     assert result.analysis.procedure_results["demo"].parameter_mode == "fitted"
     assert result.error == "Required calibration unavailable"
-    assert result.analysis.calibration_failures["demo"]
+    assert result.analysis.procedure_results["demo"].unavailable["p_value"]
     method.predict.assert_not_called()
     calibrate.assert_not_called()
 

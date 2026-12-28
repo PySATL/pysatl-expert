@@ -341,14 +341,12 @@ def _draw_pdf_pages(
             y = 0.92
             return ax
 
-        def save_chart_page(section: _Section):
+        def save_chart_page(section: _Section, figure: Figure):
             nonlocal page_number
-            if chart_figure is None:
-                return
             save_text_page()
             page_number += 1
-            _draw_chart_heading(chart_figure, section, font)
-            chart_figure.text(
+            _draw_chart_heading(figure, section, font)
+            figure.text(
                 0.08,
                 0.025,
                 "PySATL Expert  |  Statistical report",
@@ -357,7 +355,7 @@ def _draw_pdf_pages(
                 va="bottom",
                 fontproperties=font,
             )
-            chart_figure.text(
+            figure.text(
                 0.92,
                 0.025,
                 f"Page {page_number}",
@@ -367,7 +365,7 @@ def _draw_pdf_pages(
                 ha="right",
                 fontproperties=font,
             )
-            pdf.savefig(chart_figure)
+            pdf.savefig(figure)
 
         def ensure_space(height, current_y):
             nonlocal y
@@ -406,10 +404,10 @@ def _draw_pdf_pages(
             fontproperties=font,
         )
         y -= 0.026
-        y = _draw_wrapped_lines(lambda: ax, content.status_lines, y, font, 10, muted, ensure_space)
+        y = _draw_wrapped_lines(get_axis, content.status_lines, y, font, 10, muted, ensure_space)
         for section in content.sections:
             if section.name == "plots" and chart_figure is not None:
-                save_chart_page(section)
+                save_chart_page(section, chart_figure)
                 continue
             if fig is None:
                 ax = new_page()

@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class LaplaceDistribution(AbstractDistribution):
@@ -14,8 +18,14 @@ class LaplaceDistribution(AbstractDistribution):
         super().__init__(name="Laplace", support=(-np.inf, np.inf))
 
     def fit(self, data: np.ndarray) -> dict:
-        loc, scale = st.laplace.fit(data)
-        return {"loc": float(loc), "scale": float(scale)}
+        values = validate_fit_data(data, self.name)
+        try:
+            loc, scale = st.laplace.fit(values)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        return validate_fit_params(
+            {"loc": loc, "scale": scale}, self.name, positive_keys=("scale",)
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         return st.laplace.pdf(data, loc=params["loc"], scale=params["scale"])

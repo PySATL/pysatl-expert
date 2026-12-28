@@ -4,15 +4,14 @@ from copy import deepcopy
 import numpy as np
 import pytest
 from matplotlib.figure import Figure
-from matplotlib.font_manager import FontProperties
 
 from pysatl_expert.models.analysis_result import (
     AnalysisResult,
     ProcedureResult,
     RecommendationResult,
 )
-from pysatl_expert.reporting._pdf_layout import _draw_pdf_pages
-from pysatl_expert.reporting._report_content import _ReportContent, _Section
+from pysatl_expert.reporting.common import get_scipy_dist
+from pysatl_expert.reporting.plot import generate_plot_report
 from pysatl_expert.reporting.result_report import (
     ReportOptions,
     render_result_report,
@@ -20,11 +19,37 @@ from pysatl_expert.reporting.result_report import (
 )
 
 
+def _capture_pdf_pages(monkeypatch) -> list[list[str]]:
+    captured_pages: list[list[str]] = []
+
+    class CapturingPdf:
+        def __init__(self, _path):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def savefig(self, figure):
+            texts = [text.get_text() for text in figure.texts]
+            for axis in figure.axes:
+                texts.extend(item.get_text() for item in axis.texts)
+                if axis.get_title():
+                    texts.append(axis.get_title())
+                for table in axis.tables:
+                    texts.extend(cell.get_text().get_text() for cell in table.get_celld().values())
+            captured_pages.append(texts)
+
+    monkeypatch.setattr("pysatl_expert.reporting._pdf_layout.PdfPages", CapturingPdf)
+    return captured_pages
+
+
 def analysis(marker="primary"):
     return AnalysisResult(
         sample_stats={"n": 3, "mean": 0.25},
         parameters={marker: 1.5},
-        statistics={"Beta": {"ks": 0.2}},
         failures={"fit:Gamma": "fit failed"},
         procedure_results={
             "procedure": ProcedureResult(
@@ -169,42 +194,24 @@ def test_suppressed_recommendation_does_not_inspect_prediction_mapping():
 
 
 def test_procedure_table_heading_stays_with_multiple_rows_after_low_content(tmp_path, monkeypatch):
-    captured_pages = []
-
-    class CapturingPdf:
-        def __init__(self, _path):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *_args):
-            return False
-
-        def savefig(self, figure):
-            axis = figure.axes[0]
-            texts = [item.get_text() for item in axis.texts]
-            for table in axis.tables:
-                texts.extend(cell.get_text().get_text() for cell in table.get_celld().values())
-            captured_pages.append(texts)
-
-    monkeypatch.setattr("pysatl_expert.reporting._pdf_layout.PdfPages", CapturingPdf)
-    content = _ReportContent(
-        title="Pagination regression",
-        status_lines=(),
-        sections=(
-            _Section("provenance", "Methods", tuple(f"Stored note {index}" for index in range(21))),
-            _Section(
-                "procedures",
-                "Procedure results",
-                (),
-                ("Procedure / statistic", "Statistic"),
-                tuple((f"Normal.metric_{index}", "0.5000") for index in range(8)),
-            ),
-        ),
+    captured_pages = _capture_pdf_pages(monkeypatch)
+    result = AnalysisResult(
+        procedure_results={
+            f"metric_{index}": ProcedureResult(
+                statistic=0.5,
+                source="adapter",
+                alternative="greater",
+                parameter_mode="fitted" if index < 6 else None,
+            )
+            for index in range(8)
+        },
     )
 
-    _draw_pdf_pages(tmp_path / "captured.pdf", content, FontProperties(family="DejaVu Sans"))
+    write_result_pdf(
+        result,
+        tmp_path / "captured.pdf",
+        ReportOptions(detail="full", sections=["provenance", "procedures"]),
+    )
 
     procedure_pages = [
         page
@@ -212,9 +219,10 @@ def test_procedure_table_heading_stays_with_multiple_rows_after_low_content(tmp_
         if "Procedure results" in page or "Procedure results (continued)" in page
     ]
     first_page = procedure_pages[0]
-    procedure_rows = [text for text in first_page if text.startswith("Normal.metric_")]
+    procedure_rows = [text for text in first_page if text.startswith("metric_")]
+    assert len(captured_pages) >= 2
     assert "Procedure / statistic" in first_page
-    assert "Normal.metric_0" in procedure_rows
+    assert "metric_0" in procedure_rows
     assert len(procedure_rows) > 1
 
 
@@ -244,7 +252,7 @@ def test_pdf_is_written_only_to_requested_path_and_contains_report_text(tmp_path
 
 
 def test_empty_result_sections_use_explicit_unavailable_label():
-    result = AnalysisResult({}, {}, {}, {})
+    result = AnalysisResult()
     text = render_result_report(result)
     assert "No data is recorded in sample summary for this result." in text
 
@@ -253,8 +261,6 @@ def test_analysis_summary_uses_only_stored_analysis_sections_and_procedure_value
     result = AnalysisResult(
         sample_stats={"n": 24, "mean": 2.5},
         parameters={"Normal": {"loc": 2.5, "scale": 1.2}},
-        statistics={},
-        failures={},
         procedure_results={"shapiro": ProcedureResult(statistic=0.98, alternative="two-sided")},
     )
     text = render_result_report(result)
@@ -267,9 +273,7 @@ def test_analysis_summary_uses_only_stored_analysis_sections_and_procedure_value
 
 
 def test_explicit_unavailable_sections_are_contextual_and_internal_strings_english():
-    text = render_result_report(
-        AnalysisResult({}, {}, {}, {}), ReportOptions(sections=["recommendation"])
-    )
+    text = render_result_report(AnalysisResult(), ReportOptions(sections=["recommendation"]))
     assert "No recommendation data is stored for this result." in text
     assert not any(0x0400 <= ord(character) <= 0x04FF for character in text)
 
@@ -290,7 +294,7 @@ def test_default_sections_follow_canonical_order_and_skip_unavailable_charts():
     assert positions == sorted(positions)
     assert "Distribution charts\n" in text
 
-    missing_snapshot = AnalysisResult({}, {}, {}, {})
+    missing_snapshot = AnalysisResult()
     missing_text = render_result_report(missing_snapshot)
     assert "Distribution charts\n" not in missing_text
     assert "Charts unavailable" not in missing_text
@@ -301,9 +305,6 @@ def test_default_sections_follow_canonical_order_and_skip_unavailable_charts():
 def test_full_t_only_result_does_not_claim_missing_provenance_or_calibration():
     result = AnalysisResult(
         sample_stats={"sample_size": 12},
-        parameters={},
-        statistics={},
-        failures={},
         procedure_results={"test": ProcedureResult(statistic=0.75)},
     )
     text = render_result_report(result, ReportOptions(detail="full"))
@@ -317,8 +318,6 @@ def _rf_result(snapshot=(0.1, 0.4, 0.9)):
     stored = AnalysisResult(
         sample_stats={"sample_size": len(snapshot), "mean": 0.4667},
         parameters={"Normal": {"mu": 0.45, "std": 0.3}},
-        statistics={"Normal": {"ks": 0.2}},
-        failures={},
         sample_snapshot=snapshot,
     )
     prediction = {
@@ -383,8 +382,6 @@ def test_bootstrap_diagnostics_keep_counts_shares_and_errors_separate_from_prima
 
 
 def test_plot_report_rejects_options_that_suppress_plots(tmp_path):
-    from pysatl_expert.reporting.plot import generate_plot_report
-
     output = tmp_path / "suppressed.png"
     with pytest.raises(ValueError, match="plots"):
         generate_plot_report(_rf_result(), output, ReportOptions(sections=["recommendation"]))
@@ -392,19 +389,23 @@ def test_plot_report_rejects_options_that_suppress_plots(tmp_path):
 
 
 def test_png_bypasses_text_collection_and_figure_reserves_footer_band(tmp_path, monkeypatch):
-    from pysatl_expert.reporting import plot
-
     monkeypatch.setattr(
         "pysatl_expert.reporting.result_report._collect",
         lambda *_args: pytest.fail("PNG must not build text/PDF content"),
     )
-    figure = plot._build_result_figure(_rf_result())
-    try:
-        assert all(axis.get_position().y0 >= 0.09 for axis in figure.axes)
-    finally:
-        import matplotlib.pyplot as plt
+    axis_bottoms: list[float] = []
+    original_savefig = Figure.savefig
 
-        plt.close(figure)
+    def spy_savefig(figure, *args, **kwargs):
+        axis_bottoms.extend(axis.get_position().y0 for axis in figure.axes)
+        return original_savefig(figure, *args, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", spy_savefig)
+    output = tmp_path / "chart.png"
+    generate_plot_report(_rf_result(), output)
+
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert axis_bottoms and all(bottom >= 0.09 for bottom in axis_bottoms)
 
 
 @pytest.mark.parametrize(
@@ -416,46 +417,25 @@ def test_png_bypasses_text_collection_and_figure_reserves_footer_band(tmp_path, 
     ],
 )
 def test_pdf_chart_page_obeys_explicit_section_position(tmp_path, monkeypatch, order):
-    saved_pages = []
+    saved_pages = _capture_pdf_pages(monkeypatch)
+    section_titles = {
+        "plots": "Distribution charts",
+        "sample": "Sample summary",
+        "recommendation": "Recommendation",
+    }
 
-    class CapturingPdf:
-        def __init__(self, _path):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *_args):
-            return False
-
-        def savefig(self, figure):
-            texts = [text.get_text() for text in figure.texts]
-            for axis in figure.axes:
-                texts.extend(item.get_text() for item in axis.texts)
-                texts.extend([axis.get_title()])
-            saved_pages.append(texts)
-
-    monkeypatch.setattr("pysatl_expert.reporting._pdf_layout.PdfPages", CapturingPdf)
-    sections = tuple(
-        _Section(name, f"{name.upper()}_SECTION", (f"{name}_detail",)) for name in order
-    )
-    content = _ReportContent("Order regression", (), sections)
-    chart = Figure()
-    chart_axis = chart.add_subplot(111)
-    chart_axis.set_title("CHART_PAGE_MARKER")
-
-    _draw_pdf_pages(tmp_path / "ordered.pdf", content, FontProperties(family="DejaVu Sans"), chart)
+    write_result_pdf(_rf_result(), tmp_path / "ordered.pdf", ReportOptions(sections=order))
 
     chart_page = next(
-        index for index, texts in enumerate(saved_pages) if "CHART_PAGE_MARKER" in texts
+        index for index, texts in enumerate(saved_pages) if "Distribution charts" in texts
     )
+    assert "Charts are generated from the stored sample snapshot." in saved_pages[chart_page]
     for name in order:
         section_page = next(
-            index for index, texts in enumerate(saved_pages) if f"{name.upper()}_SECTION" in texts
+            index for index, texts in enumerate(saved_pages) if section_titles[name] in texts
         )
         if name == "plots":
             assert section_page == chart_page
-            assert "plots_detail" in saved_pages[chart_page]
         elif order.index(name) < order.index("plots"):
             assert section_page < chart_page
         else:
@@ -469,48 +449,136 @@ def test_pdf_does_not_build_or_write_chart_page_when_plots_are_suppressed(tmp_pa
         plot, "_build_result_figure", lambda _result: pytest.fail("unexpected chart")
     )
     target = tmp_path / "no-charts.pdf"
-    result = AnalysisResult({}, {}, {}, {})
+    result = AnalysisResult()
 
     write_result_pdf(result, target, ReportOptions(sections=["sample"]))
 
     assert target.read_bytes().startswith(b"%PDF-")
 
 
-def test_build_result_figure_closes_matplotlib_figure_on_error():
+def test_generate_plot_report_closes_matplotlib_figure_on_error(tmp_path):
     import matplotlib.pyplot as plt
 
-    from pysatl_expert.reporting.plot import _build_result_figure
-
     before = set(plt.get_fignums())
-    broken = AnalysisResult({}, {}, {}, {}, sample_snapshot=("bad", "data"))
+    broken = AnalysisResult(sample_snapshot=("bad", "data"))
+    output = tmp_path / "broken.png"
     with pytest.raises(ValueError):
-        _build_result_figure(broken)
+        generate_plot_report(broken, output)
 
+    assert not output.exists()
     assert set(plt.get_fignums()) == before
 
 
 def test_pdf_long_text_section_does_not_create_blank_page(tmp_path, monkeypatch):
-    from matplotlib.backends.backend_pdf import PdfPages
-    from matplotlib.font_manager import FontProperties
-
-    from pysatl_expert.reporting._pdf_layout import _draw_pdf_pages
-    from pysatl_expert.reporting._report_content import _ReportContent, _Section
-
-    saved_pages: list[list[str]] = []
-
-    def record(self, figure, *args, **kwargs):
-        texts = [text.get_text() for axis in figure.axes for text in axis.texts]
-        saved_pages.append(texts)
-
-    monkeypatch.setattr(PdfPages, "savefig", record)
-    long_lines = tuple(f"Line {index}: provenance entry" for index in range(45))
-    content = _ReportContent(
-        "Long section test",
-        (),
-        (_Section("provenance", "Long section", long_lines),),
+    saved_pages = _capture_pdf_pages(monkeypatch)
+    result = AnalysisResult(
+        failures={f"err_{index}": f"diagnostic entry {index}" for index in range(45)}
     )
 
-    _draw_pdf_pages(tmp_path / "long.pdf", content, FontProperties(family="DejaVu Sans"), None)
+    write_result_pdf(
+        result,
+        tmp_path / "long.pdf",
+        ReportOptions(detail="full", sections=["diagnostics"]),
+    )
 
-    assert saved_pages
-    assert all(any("Line " in text or "Long section" in text for text in p) for p in saved_pages)
+    assert len(saved_pages) > 1
+    assert all(
+        any("diagnostic entry" in text or "Diagnostics" in text for text in page)
+        for page in saved_pages
+    )
+
+
+def test_boolean_score_is_rejected_by_scored_prediction_renderer():
+    result = RecommendationResult(analysis(), {"label": "Normal", "scores": {"Normal": True}})
+    text = render_result_report(result)
+    assert "Answer not rendered: scores must contain numeric values and simple labels" in text
+
+
+def test_default_sections_omit_empty_procedures_when_only_empty_catalog_ids_exist():
+    result = AnalysisResult(
+        sample_stats={"sample_size": 10},
+        catalog_ids={"Weibull": {}},
+    )
+    text = render_result_report(result)
+    assert "Procedure results\n" not in text
+
+
+@pytest.mark.parametrize(
+    ("name", "params"),
+    [
+        ("Normal", {"mu": 2.0, "std": 3.0}),
+        ("LogNormal", {"s": 0.5, "loc": 0.0, "scale": 2.0}),
+        ("Exponential", {"loc": 0.0, "scale": 2.0}),
+        ("Uniform", {"a": -1.0, "b": 3.0}),
+        ("Student", {"df": 4.0, "loc": 1.0, "scale": 2.0}),
+        ("Gamma", {"shape": 2.0, "loc": 0.0, "scale": 3.0}),
+        ("Weibull", {"shape": 1.5, "loc": 0.0, "scale": 2.0}),
+        ("Beta", {"alpha": 2.0, "beta": 5.0}),
+        ("Laplace", {"loc": 0.5, "scale": 1.5}),
+        ("Pareto", {"shape": 2.5, "loc": 0.0, "scale": 1.0}),
+        ("LogLogistic", {"shape": 2.0, "loc": 0.0, "scale": 1.5}),
+        ("InverseGamma", {"shape": 3.0, "loc": 0.0, "scale": 2.0}),
+        ("ExponentiatedWeibull", {"exponent": 1.2, "shape": 1.8, "loc": 0.0, "scale": 2.0}),
+        ("Hyperbolic", {"alpha": 2.0, "beta": 0.5, "delta": 1.0, "mu": 0.0}),
+    ],
+)
+def test_fitted_distribution_adapter_accepts_each_runtime_fit_format(name, params):
+    assert get_scipy_dist(name, params) is not None
+
+
+@pytest.mark.parametrize(
+    ("name", "params"),
+    [
+        ("Normal", {}),
+        ("LogNormal", {"s": 0.5, "scale": 2.0}),
+        ("Exponential", {"loc": 0.0}),
+        ("Uniform", {"a": 1.0, "b": 1.0}),
+        ("Student", {"df": 4.0, "loc": 0.0, "scale": 0.0}),
+        ("Gamma", {"shape": -1.0, "loc": 0.0, "scale": 2.0}),
+        ("Weibull", {"shape": 1.5, "loc": 0.0}),
+        ("Beta", {"alpha": 2.0}),
+        ("Hyperbolic", {"alpha": 1.0, "beta": 1.5, "delta": 1.0, "mu": 0.0}),
+        ("Normal", {"mu": "invalid", "std": 1.0}),
+    ],
+)
+def test_fitted_distribution_adapter_marks_incomplete_parameters_unavailable(name, params):
+    assert get_scipy_dist(name, params) is None
+
+
+def test_plot_report_writes_png_to_nested_parent_and_closes_figure(tmp_path):
+    import matplotlib.pyplot as plt
+
+    result = _rf_result()
+    initial_figures = plt.get_fignums()
+    path = tmp_path / "nested" / "report.png"
+
+    assert generate_plot_report(result, path) == path
+    assert path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert plt.get_fignums() == initial_figures
+
+
+def test_plot_without_snapshot_shows_unavailable_reason_saves_png_and_closes_figure(
+    tmp_path, monkeypatch
+):
+    import matplotlib.pyplot as plt
+
+    captured_text = []
+    savefig = Figure.savefig
+
+    def capture(figure, *args, **kwargs):
+        captured_text.extend(text.get_text() for text in figure.texts)
+        return savefig(figure, *args, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", capture)
+    result = RecommendationResult(
+        AnalysisResult(sample_snapshot=None),
+        {"label": "Uniform", "scores": {"Uniform": 0.9, "Beta": 0.1}},
+    )
+    output = tmp_path / "unavailable.png"
+    initial_figures = plt.get_fignums()
+
+    generate_plot_report(result, output)
+
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert any("Charts unavailable: no sample snapshot" in text for text in captured_text)
+    assert plt.get_fignums() == initial_figures

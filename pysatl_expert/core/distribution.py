@@ -3,9 +3,55 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 
+OUTSIDE_SUPPORT_REASON = "sample outside distribution support"
+
+
 def normalize_distribution_name(name: str) -> str:
     """Normalize expert distribution names to catalog keys."""
     return name.lower().replace("_", "")
+
+
+def validate_fit_data(
+    data: np.ndarray,
+    distribution_name: str,
+    *,
+    strictly_positive: bool = False,
+    require_non_constant: bool = True,
+) -> np.ndarray:
+    """Validate sample observations before MLE parameter estimation."""
+    values = np.asarray(data, dtype=float)
+    if values.size == 0 or not np.all(np.isfinite(values)):
+        raise ValueError(f"{distribution_name} fitting requires a non-empty finite sample")
+    if strictly_positive and np.any(values <= 0.0):
+        raise ValueError(f"{distribution_name} fitting requires strictly positive observations")
+    if require_non_constant:
+        with np.errstate(over="ignore"):
+            span = float(np.ptp(values))
+        if not np.isfinite(span) or span <= 0.0:
+            raise ValueError(f"{distribution_name} fitting requires a non-constant finite sample")
+    return values
+
+
+def validate_fit_params(
+    params: dict[str, float],
+    distribution_name: str,
+    *,
+    positive_keys: tuple[str, ...] = (),
+) -> dict[str, float]:
+    """Validate and normalize fitted parameters to finite Python floats."""
+    normalized: dict[str, float] = {}
+    for key, raw_value in params.items():
+        value = float(raw_value)
+        if not np.isfinite(value):
+            raise ValueError(
+                f"{distribution_name} fitting produced non-finite parameter {key}={value}"
+            )
+        if key in positive_keys and value <= 0.0:
+            raise ValueError(
+                f"{distribution_name} fitting produced non-positive parameter {key}={value}"
+            )
+        normalized[key] = value
+    return normalized
 
 
 class AbstractDistribution(ABC):
@@ -90,9 +136,10 @@ class AbstractDistribution(ABC):
         """
         pass
 
+    @abstractmethod
     def prepare_criterion_input(self, data: np.ndarray, params: dict) -> tuple[np.ndarray, dict]:
         """Prepare observations and parameters for a criterion engine."""
-        return np.asarray(data, dtype=float), params
+        pass
 
     def _standardize_criterion_input(
         self,

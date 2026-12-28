@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from pysatl_expert.distributions import DISTRIBUTION_REGISTRY
-from pysatl_expert.models.analysis_result import AnalysisResult
+from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
 from pysatl_expert.models.feature_vector import FeatureVector
 from scripts.generate_experiment_configs import DEFAULT_GRID_PATH, generate_configs
 
@@ -277,8 +277,9 @@ def test_build_feature_dataset_and_resume(tmp_path: Path, monkeypatch: pytest.Mo
                 "entropy": 1.0,
             },
             parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
-            statistics={"Normal": {"ks": 0.1}},
             failures=failures,
+            procedure_results={"normal__ks": ProcedureResult(0.1)},
+            catalog_ids={"Normal": {"ks": "normal__ks"}},
         )
 
     monkeypatch.setattr(
@@ -359,8 +360,8 @@ def test_build_feature_dataset_uses_single_spawn_pool_and_thread_env(
                 "entropy": 1.0,
             },
             parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
-            statistics={"Normal": {"ks": 0.1}},
-            failures={},
+            procedure_results={"normal__ks": ProcedureResult(0.1)},
+            catalog_ids={"Normal": {"ks": "normal__ks"}},
         )
 
     monkeypatch.setattr(
@@ -444,8 +445,8 @@ def test_merge_shards_hashes_in_chunks_without_read_bytes(
                 "entropy": 1.0,
             },
             parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
-            statistics={"Normal": {"ks": 0.1}},
-            failures={},
+            procedure_results={"normal__ks": ProcedureResult(0.1)},
+            catalog_ids={"Normal": {"ks": "normal__ks"}},
         )
 
     monkeypatch.setattr(
@@ -515,8 +516,8 @@ def test_build_feature_dataset_rejects_mismatched_shard_resume_params(
                 "entropy": 1.0,
             },
             parameters={"Normal": {"mu": 0.0, "sigma": 1.0}},
-            statistics={"Normal": {"ks": 0.1}},
-            failures={},
+            procedure_results={"normal__ks": ProcedureResult(0.1)},
+            catalog_ids={"Normal": {"ks": "normal__ks"}},
         )
 
     monkeypatch.setattr(

@@ -2,9 +2,13 @@ import numpy as np
 import pytest
 
 from pysatl_expert.distributions.exponential import ExponentialDistribution
+from pysatl_expert.distributions.exponentiated_weibull import ExponentiatedWeibullDistribution
 from pysatl_expert.distributions.gamma import GammaDistribution
+from pysatl_expert.distributions.inverse_gamma import InverseGammaDistribution
+from pysatl_expert.distributions.log_logistic import LogLogisticDistribution
 from pysatl_expert.distributions.log_normal import LogNormalDistribution
 from pysatl_expert.distributions.normal import NormalDistribution
+from pysatl_expert.distributions.pareto import ParetoDistribution
 from pysatl_expert.distributions.student import StudentDistribution
 from pysatl_expert.distributions.uniform import UniformDistribution
 from pysatl_expert.distributions.weibull import WeibullDistribution
@@ -17,6 +21,10 @@ from pysatl_expert.distributions.weibull import WeibullDistribution
         WeibullDistribution(),
         GammaDistribution(),
         LogNormalDistribution(),
+        ParetoDistribution(),
+        LogLogisticDistribution(),
+        InverseGammaDistribution(),
+        ExponentiatedWeibullDistribution(),
     ],
 )
 def test_fixed_origin_distribution_fit_keeps_loc_at_zero(distribution):

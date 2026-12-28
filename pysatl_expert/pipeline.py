@@ -10,7 +10,11 @@ from numpy.typing import ArrayLike
 
 from pysatl_expert import _procedure_execution
 from pysatl_expert._procedure_execution import AnalysisPlan, ProcedureRegistry, Sample
-from pysatl_expert.core.distribution import AbstractDistribution, normalize_distribution_name
+from pysatl_expert.core.distribution import (
+    OUTSIDE_SUPPORT_REASON,
+    AbstractDistribution,
+    normalize_distribution_name,
+)
 from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.core.recommendation import (
     AnalysisProvider,
@@ -59,7 +63,11 @@ class DistributionPipeline:
             raise ValueError("Empirical sample must be non-empty")
         if not np.all(np.isfinite(values)):
             raise ValueError("Empirical sample must contain only finite values")
-        if np.ptp(values) == 0:
+        with np.errstate(over="ignore"):
+            span = float(np.ptp(values))
+        if not np.isfinite(span):
+            raise ValueError("Empirical sample must have a finite range")
+        if span == 0.0:
             raise ValueError("Empirical sample must be non-constant")
         return values
 
@@ -80,12 +88,7 @@ class DistributionPipeline:
         valid_distributions = []
         for dist in distributions:
             s_min, s_max = dist.support
-            raw_inclusive = getattr(dist, "support_inclusive", (True, True))
-            low_inc, high_inc = (
-                raw_inclusive
-                if isinstance(raw_inclusive, (tuple, list)) and len(raw_inclusive) == 2
-                else (True, True)
-            )
+            low_inc, high_inc = dist.support_inclusive
             lower_ok = data_min >= s_min if low_inc else data_min > s_min
             upper_ok = data_max <= s_max if high_inc else data_max < s_max
             if lower_ok and upper_ok:
@@ -112,10 +115,9 @@ class DistributionPipeline:
         sample_snapshot = tuple(float(value) for value in sample)
         sample_stats = self.components.feature_extractor.calculate_sample_stats(np.sort(sample))
         return AnalysisResult(
-            sample_stats,
-            {},
-            {},
-            {},
+            sample_stats=sample_stats,
+            parameters={},
+            failures={},
             sample_snapshot=sample_snapshot,
         )
 
@@ -144,10 +146,8 @@ class DistributionPipeline:
         for dist in distributions:
             checks = (requested_checks or {}).get(dist.name, ())
             if dist not in valid_dists:
-                failures[f"fit:{dist.name}"] = "sample outside distribution support"
-                failures.update(
-                    {check: "not run: sample outside distribution support" for check in checks}
-                )
+                failures[f"fit:{dist.name}"] = OUTSIDE_SUPPORT_REASON
+                failures.update({check: f"not run: {OUTSIDE_SUPPORT_REASON}" for check in checks})
                 continue
             fit_succeeded = False
             params: dict[str, Any] = {}
@@ -189,11 +189,10 @@ class DistributionPipeline:
                     logger.warning(f"Criterion '{criterion.name}' failed for '{dist.name}': {e}")
 
         return AnalysisResult(
-            sample_stats,
-            all_params,
-            {},
-            failures,
-            procedure_results,
+            sample_stats=sample_stats,
+            parameters=all_params,
+            failures=failures,
+            procedure_results=procedure_results,
             sample_snapshot=sample_snapshot,
             catalog_ids=catalog_ids,
             warnings=warnings,
@@ -213,29 +212,23 @@ class DistributionPipeline:
             raise ValueError("Duplicate statistic IDs are not allowed")
         return tuple(required)
 
-    @staticmethod
-    def _validate_procedure_requests(
-        required: tuple[str, ...],
-        procedure_requests: Mapping[str, ProcedureRequest] | None,
-    ) -> dict[str, ProcedureRequest]:
-        requests = dict(procedure_requests or {})
-        if not set(requests).issubset(required):
-            raise ValueError("Procedure request must refer to a required statistic")
-        if any(not isinstance(request, ProcedureRequest) for request in requests.values()):
-            raise ValueError("Procedure requests must be ProcedureRequest instances")
-        return requests
-
     @classmethod
     def _analysis_requirements(
         cls,
-        declared: Iterable[str],
+        declared: object,
         procedures: ProcedureRegistry,
         procedure_requests: Mapping[str, ProcedureRequest] | None,
         allow_calibration: bool,
     ) -> AnalysisPlan:
         """Materialize and validate analysis declarations before computation."""
         required = cls._required_statistics(declared)
-        validated_requests = cls._validate_procedure_requests(required, procedure_requests)
+        validated_requests = dict(procedure_requests or {})
+        if not set(validated_requests).issubset(required):
+            raise ValueError("Procedure request must refer to a required statistic")
+        if any(
+            not isinstance(request, ProcedureRequest) for request in validated_requests.values()
+        ):
+            raise ValueError("Procedure requests must be ProcedureRequest instances")
         if not isinstance(allow_calibration, bool):
             raise ValueError("allow_calibration must be a boolean")
         missing = set(required).difference(procedures)
@@ -260,38 +253,6 @@ class DistributionPipeline:
             },
         )
 
-    @classmethod
-    def _method_requirements(
-        cls,
-        method: RecommendationMethod,
-        procedures: ProcedureRegistry,
-        allow_calibration: bool,
-    ) -> AnalysisPlan:
-        """Materialize and validate one method's declarations before computation."""
-        declared = cls._required_statistics(getattr(method, "required_statistics", None))
-        return cls._analysis_requirements(
-            declared,
-            procedures,
-            getattr(method, "procedure_requests", {}),
-            allow_calibration,
-        )
-
-    def _calculate_method_analysis(
-        self,
-        sample: Sample,
-        requirements: AnalysisPlan,
-        allow_calibration: bool,
-        analysis: AnalysisResult | None = None,
-    ) -> tuple[AnalysisResult, str | None]:
-        if analysis is None:
-            analysis = self._empty_analysis(sample)
-        return _procedure_execution.execute_procedures(
-            sample,
-            requirements,
-            allow_calibration,
-            analysis,
-        )
-
     def _prepare_method_analysis(
         self,
         data: ArrayLike,
@@ -300,22 +261,27 @@ class DistributionPipeline:
         allow_calibration: bool,
         analysis_provider: AnalysisProvider | None = None,
     ) -> tuple[Sample, AnalysisResult, str | None]:
-        requirements = self._method_requirements(method, procedures, allow_calibration)
+        requirements = self._analysis_requirements(
+            getattr(method, "required_statistics", None),
+            procedures,
+            getattr(method, "procedure_requests", {}),
+            allow_calibration,
+        )
         sample = np.array(self.validate_sample(data), copy=True)
         analysis, error = self._seed_analysis(sample, analysis_provider)
-        if analysis is not None and error is not None:
+        if error is not None:
             return sample, analysis, error
-        analysis, error = self._calculate_method_analysis(
+        analysis, error = _procedure_execution.execute_procedures(
             sample, requirements, allow_calibration, analysis
         )
         return sample, analysis, error
 
     def _seed_analysis(
         self, sample: Sample, analysis_provider: AnalysisProvider | None
-    ) -> tuple[AnalysisResult | None, str | None]:
+    ) -> tuple[AnalysisResult, str | None]:
         """Seed a method flow once, isolating provider-owned values from mutation."""
         if analysis_provider is None:
-            return None, None
+            return self._empty_analysis(sample), None
         if not callable(analysis_provider):
             raise ValueError("Analysis provider must be callable")
         try:
@@ -327,7 +293,7 @@ class DistributionPipeline:
                 raise ValueError("analysis provider must return a sample snapshot")
             if not isinstance(analysis.sample_snapshot, tuple):
                 raise ValueError("analysis provider sample snapshot must be a tuple")
-            if tuple(analysis.sample_snapshot) != expected_snapshot:
+            if analysis.sample_snapshot != expected_snapshot:
                 raise ValueError("analysis provider snapshot does not match the requested sample")
             return deepcopy(analysis), None
         except Exception as exc:
@@ -356,7 +322,9 @@ class DistributionPipeline:
             allow_calibration,
         )
         sample = np.array(self.validate_sample(data), copy=True)
-        analysis, _ = self._calculate_method_analysis(sample, requirements, allow_calibration)
+        analysis, _ = _procedure_execution.execute_procedures(
+            sample, requirements, allow_calibration, self._empty_analysis(sample)
+        )
         return analysis
 
     @staticmethod
@@ -394,7 +362,8 @@ class DistributionPipeline:
         Procedures map those IDs to ``StatisticProcedure`` or ``ProcedureAdapter``
         objects. Values are raw statistics unless calibration is requested and enabled.
         """
-        self._validate_bootstrap_count(n_bootstraps)
+        if isinstance(n_bootstraps, bool) or not isinstance(n_bootstraps, int) or n_bootstraps < 0:
+            raise ValueError("n_bootstraps must be a non-negative integer")
         active_method = self.components.method if method is None else method
         if active_method is None:
             raise ValueError("Recommendation requires a method")
@@ -421,13 +390,6 @@ class DistributionPipeline:
                 random_state,
             )
         return result
-
-    @staticmethod
-    def _validate_bootstrap_count(n_bootstraps: int) -> None:
-        if isinstance(n_bootstraps, bool) or not isinstance(n_bootstraps, int):
-            raise ValueError("n_bootstraps must be a non-negative integer")
-        if n_bootstraps < 0:
-            raise ValueError("n_bootstraps must be a non-negative integer")
 
     @staticmethod
     def _prediction_label(prediction: object) -> str | None:

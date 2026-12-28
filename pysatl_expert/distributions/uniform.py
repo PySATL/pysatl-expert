@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class UniformDistribution(AbstractDistribution):
@@ -25,12 +29,10 @@ class UniformDistribution(AbstractDistribution):
         Returns:
             dict[str, float]: Map containing boundary parameters 'a' and 'b'.
         """
-        values = np.asarray(data, dtype=float)
+        values = validate_fit_data(data, self.name)
         data_min = float(np.min(values))
         data_max = float(np.max(values))
         span = data_max - data_min
-        if not np.isfinite(span) or span <= 0:
-            raise ValueError("Uniform fitting requires a non-constant finite sample")
         margin = span * 1e-9
         lower = data_min - margin
         if lower >= data_min:
@@ -38,7 +40,12 @@ class UniformDistribution(AbstractDistribution):
         upper = data_max + margin
         if upper <= data_max:
             upper = float(np.nextafter(data_max, np.inf))
-        return {"a": lower, "b": upper}
+        params = validate_fit_params({"a": lower, "b": upper}, self.name)
+        with np.errstate(over="ignore"):
+            width = float(np.float64(params["b"]) - np.float64(params["a"]))
+        if not np.isfinite(width) or width <= 0.0:
+            raise ValueError(f"{self.name} fitting produced invalid bounds a={lower}, b={upper}")
+        return params
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         """Evaluate the Uniform probability density function (PDF).

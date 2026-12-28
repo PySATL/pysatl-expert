@@ -146,7 +146,16 @@ def test_distribution_fits_evaluates_cdf_and_runs_catalog_criteria(name, sample,
 
 @pytest.mark.parametrize(
     "name",
-    ["Weibull", "Pareto", "LogLogistic", "InverseGamma", "ExponentiatedWeibull"],
+    [
+        "Exponential",
+        "Gamma",
+        "LogNormal",
+        "Weibull",
+        "Pareto",
+        "LogLogistic",
+        "InverseGamma",
+        "ExponentiatedWeibull",
+    ],
 )
 def test_positive_distributions_reject_non_positive_observations(name):
     dist = DISTRIBUTION_REGISTRY[name]()
@@ -161,10 +170,51 @@ def test_positive_distributions_reject_non_positive_observations(name):
     assert "outside distribution support" in result.failures[stat_id]
 
 
-@pytest.mark.parametrize("name", ["Weibull", "ExponentiatedWeibull"])
-def test_weibull_families_reject_constant_or_non_finite_samples(name):
+@pytest.mark.parametrize("name", sorted(DISTRIBUTION_REGISTRY))
+def test_distributions_reject_empty_and_non_finite_samples(name):
+    dist = DISTRIBUTION_REGISTRY[name]()
+    with pytest.raises(ValueError, match="non-empty finite"):
+        dist.fit(np.array([], dtype=float))
+    with pytest.raises(ValueError, match="non-empty finite"):
+        dist.fit(np.array([0.2, np.nan, 0.8]))
+    with pytest.raises(ValueError, match="non-empty finite"):
+        dist.fit(np.array([0.2, np.inf, 0.8]))
+
+
+@pytest.mark.parametrize(
+    "name",
+    [name for name in sorted(DISTRIBUTION_REGISTRY) if name != "Exponential"],
+)
+def test_multi_parameter_distributions_reject_constant_samples(name):
     dist = DISTRIBUTION_REGISTRY[name]()
     with pytest.raises(ValueError, match="non-constant"):
-        dist.fit(np.array([2.0, 2.0, 2.0, 2.0]))
-    with pytest.raises(ValueError, match="finite"):
-        dist.fit(np.array([1.0, np.nan, 2.0]))
+        dist.fit(np.array([0.5, 0.5, 0.5, 0.5]))
+
+
+def test_uniform_fit_rejects_overflowing_span():
+    dist = DISTRIBUTION_REGISTRY["Uniform"]()
+    with pytest.raises(ValueError, match="non-constant finite"):
+        dist.fit(np.array([-1e308, 1e308]))
+
+
+def test_exponential_fit_accepts_constant_positive_and_rejects_rate_overflow():
+    dist = ExponentialDistribution()
+    params = dist.fit(np.array([2.0, 2.0, 2.0]))
+    assert params["loc"] == 0.0
+    assert params["scale"] == pytest.approx(2.0)
+    assert params["lambda"] == pytest.approx(0.5)
+    assert all(type(value) is float for value in params.values())
+
+    with pytest.raises(ValueError, match="non-finite parameter lambda"):
+        dist.fit(np.array([1e-310, 2e-310]))
+
+
+@pytest.mark.parametrize("name", ["Hyperbolic", "Student"])
+def test_location_scale_standardized_fits_reject_mean_overflow_without_warnings(name):
+    import warnings
+
+    dist = DISTRIBUTION_REGISTRY[name]()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        with pytest.raises(ValueError, match="non-constant finite"):
+            dist.fit(np.array([1e308, 1.5e308]))

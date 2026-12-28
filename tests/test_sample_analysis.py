@@ -1,15 +1,15 @@
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
 
-from pysatl_expert._procedure_execution import AnalysisPlan, execute_procedures
 from pysatl_expert.app import analyze_sample
 from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.criteria.selectors.selector import CriterionSelector
 from pysatl_expert.distributions.beta import BetaDistribution
 from pysatl_expert.distributions.normal import NormalDistribution
-from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
+from pysatl_expert.models.analysis_result import ProcedureResult
 from pysatl_expert.models.feature_extractor import FeatureExtractor
 from pysatl_expert.pipeline import DistributionPipeline
 from pysatl_expert.reporting.result_report import render_result_report
@@ -133,23 +133,24 @@ def test_public_analysis_preserves_selector_failure_and_success(monkeypatch, req
     assert "no recorded errors" not in report
 
 
+def _stub_distribution(name, support, fit):
+    return SimpleNamespace(
+        name=name,
+        support=support,
+        support_inclusive=(True, True),
+        fit=fit,
+    )
+
+
 def test_partial_failures_preserve_success():
-    good = MagicMock(name="good")
-    good.name, good.support = "Good", (-np.inf, np.inf)
-    good.fit.return_value = {"mu": 1}
-    bad = MagicMock(name="bad")
-    bad.name, bad.support = "Bad", (-np.inf, np.inf)
-    bad.fit.side_effect = ValueError("bad fit")
-    out = MagicMock(name="out")
-    out.name, out.support = "Out", (10, 20)
-    ok = MagicMock(name="ok")
-    ok.name = "ok"
-    ok.evaluate.return_value = ProcedureResult(statistic=0.5)
-    failed = MagicMock(name="failed")
-    failed.name = "fail"
-    failed.evaluate.side_effect = ValueError("bad statistic")
-    selector = MagicMock()
-    selector.get_applicable_criteria.return_value = [ok, failed]
+    good = _stub_distribution("Good", (-np.inf, np.inf), MagicMock(return_value={"mu": 1}))
+    bad = _stub_distribution("Bad", (-np.inf, np.inf), MagicMock(side_effect=ValueError("bad fit")))
+    out = _stub_distribution("Out", (10, 20), MagicMock())
+    ok = SimpleNamespace(name="ok", evaluate=MagicMock(return_value=ProcedureResult(statistic=0.5)))
+    failed = SimpleNamespace(
+        name="fail", evaluate=MagicMock(side_effect=ValueError("bad statistic"))
+    )
+    selector = SimpleNamespace(get_applicable_criteria=MagicMock(return_value=[ok, failed]))
     components = PipelineComponents([good, bad, out], selector, None, FeatureExtractor())
     checks = {"Good": ["good__ok", "good__fail"], "Bad": ["bad__x"], "Out": ["out__x"]}
     result = DistributionPipeline(components).analyze_catalog(SAMPLE, requested_checks=checks)
@@ -168,17 +169,12 @@ def test_partial_failures_preserve_success():
     ids=["none", "bool", "string", "nan", "infinity", "array"],
 )
 def test_non_procedure_result_criterion_outputs_are_reported_without_losing_success(raw_value):
-    good = MagicMock(name="good")
-    good.name, good.support = "Good", (-np.inf, np.inf)
-    good.fit.return_value = {"mu": 1}
-    ok = MagicMock(name="ok")
-    ok.name = "ok"
-    ok.evaluate.return_value = ProcedureResult(statistic=0.25)
-    bad = MagicMock(name="bad")
-    bad.name = "bad"
-    bad.evaluate.return_value = raw_value
-    selector = MagicMock()
-    selector.get_applicable_criteria.return_value = [ok, bad]
+    good = _stub_distribution("Good", (-np.inf, np.inf), MagicMock(return_value={"mu": 1}))
+    ok = SimpleNamespace(
+        name="ok", evaluate=MagicMock(return_value=ProcedureResult(statistic=0.25))
+    )
+    bad = SimpleNamespace(name="bad", evaluate=MagicMock(return_value=raw_value))
+    selector = SimpleNamespace(get_applicable_criteria=MagicMock(return_value=[ok, bad]))
     components = PipelineComponents([good], selector, None, FeatureExtractor())
 
     result = DistributionPipeline(components).analyze_catalog(
@@ -192,18 +188,16 @@ def test_non_procedure_result_criterion_outputs_are_reported_without_losing_succ
 
 @pytest.mark.parametrize("raw_value", [None, True, "0.5", np.nan, np.inf, np.array([0.5])])
 def test_non_numeric_injected_procedure_results_are_rejected(raw_value):
-    procedure = MagicMock()
-    procedure.calculate.return_value = raw_value
-    analysis = AnalysisResult({}, {}, {}, {})
+    pipeline = DistributionPipeline(PipelineComponents([], None, None, FeatureExtractor()))
+    procedure = SimpleNamespace(calculate=lambda _sample: raw_value)
 
-    execute_procedures(
+    analysis = pipeline.analyze_procedures(
         np.array(SAMPLE),
-        AnalysisPlan(("procedure_id",), {}, {"procedure_id": procedure}, {}),
-        False,
-        analysis,
+        required_statistics=["procedure_id"],
+        procedures={"procedure_id": procedure},
     )
 
-    assert "procedure_id" not in analysis.special_statistics
+    assert "procedure_id" not in analysis.procedure_results
     assert "procedure_id" in analysis.failures
 
 
@@ -214,9 +208,9 @@ def test_invalid_sample_rejected(data):
 
 
 def test_missing_catalog_selector_reports_configuration_without_losing_fit():
-    distribution = MagicMock()
-    distribution.name, distribution.support = "Good", (-np.inf, np.inf)
-    distribution.fit.return_value = {"mu": 1.0}
+    distribution = _stub_distribution(
+        "Good", (-np.inf, np.inf), MagicMock(return_value={"mu": 1.0})
+    )
     pipeline = DistributionPipeline(
         PipelineComponents([distribution], None, None, FeatureExtractor())
     )
@@ -258,16 +252,16 @@ def test_failed_fit_keeps_family_fact_and_blocks_fitted_statistic(monkeypatch):
 
 @pytest.mark.parametrize("family_opt_in", [False, True])
 def test_failed_fit_runs_criterion_only_with_explicit_opt_in(family_opt_in):
-    distribution = MagicMock()
-    distribution.name, distribution.support = "Legacy", (-np.inf, np.inf)
-    distribution.fit.side_effect = ValueError("bad fit")
-    criterion = MagicMock()
-    criterion.name = "score"
-    criterion.evaluate.return_value = ProcedureResult(statistic=0.4)
+    distribution = _stub_distribution(
+        "Legacy", (-np.inf, np.inf), MagicMock(side_effect=ValueError("bad fit"))
+    )
+    criterion = SimpleNamespace(
+        name="score",
+        evaluate=MagicMock(return_value=ProcedureResult(statistic=0.4)),
+    )
     if family_opt_in:
         criterion.requires_fit = False
-    selector = MagicMock()
-    selector.get_applicable_criteria.return_value = [criterion]
+    selector = SimpleNamespace(get_applicable_criteria=MagicMock(return_value=[criterion]))
     result = DistributionPipeline(
         PipelineComponents([distribution], selector, None, FeatureExtractor())
     ).analyze_catalog(SAMPLE)
@@ -287,7 +281,7 @@ def test_failed_fit_runs_criterion_only_with_explicit_opt_in(family_opt_in):
 def test_support_guard_still_blocks_family_statistic(monkeypatch):
     from pysatl_expert.distributions.weibull import WeibullDistribution
 
-    selector = MagicMock()
+    selector = SimpleNamespace(get_applicable_criteria=MagicMock())
     monkeypatch.setattr(WeibullDistribution, "fit", lambda *args: pytest.fail("fit called"))
     result = DistributionPipeline(
         PipelineComponents([WeibullDistribution()], selector, None, FeatureExtractor())

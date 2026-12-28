@@ -3,6 +3,7 @@ import logging
 from collections.abc import Sequence
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from joblib import load as load_model
@@ -15,13 +16,6 @@ from pysatl_expert.models.model_manifest import validate_loaded_model, verify_mo
 logger = logging.getLogger(__name__)
 
 
-def _model_accepts_status_codes(model: object) -> bool:
-    predict_proba = getattr(model, "predict_proba", None)
-    if predict_proba is None:
-        return False
-    return "status_codes" in inspect.signature(predict_proba).parameters
-
-
 class MLStrategy:
     """Classify GoF feature vectors using a pre-trained ML model bundle."""
 
@@ -30,12 +24,9 @@ class MLStrategy:
     def __init__(self, model_path: str | Path):
         """Load a trusted model and validate its feature schema."""
         p_model = Path(model_path)
-        if not p_model.exists():
-            raise FileNotFoundError(f"Model file not found: {p_model}")
-
         manifest = verify_model_manifest(p_model)
         model_info = manifest["model"]
-        self._artifact_identity = {
+        artifact_identity = {
             "sha256": model_info["sha256"],
             "identifier": model_info["filename"],
             "architecture": model_info.get("architecture", "hierarchical"),
@@ -49,19 +40,64 @@ class MLStrategy:
                 "names": list(manifest["feature_schema"]["names"]),
             },
         }
-        self._feature_names = list(manifest["feature_schema"]["names"])
+        feature_names = list(manifest["feature_schema"]["names"])
 
         try:
-            self.model = load_model(p_model)
-            validate_loaded_model(self.model, manifest)
+            model = load_model(p_model)
+            validate_loaded_model(model, manifest)
             logger.info("Loaded ML model from %s", model_path)
         except Exception as exc:
             logger.error("Failed to load model: %s", exc)
             raise
 
-        self._class_names = [str(label) for label in self.model.classes_.tolist()]
-        self._accepts_status_codes = _model_accepts_status_codes(self.model)
+        self._initialize_state(
+            model=model,
+            feature_names=feature_names,
+            class_names=model.classes_.tolist(),
+            artifact_identity=artifact_identity,
+        )
         logger.info("Model classes: %s", self._class_names)
+
+    def _initialize_state(
+        self,
+        model: Any,
+        feature_names: Sequence[str],
+        class_names: Sequence[str],
+        artifact_identity: dict[str, Any],
+    ) -> None:
+        self.model = model
+        self._feature_names = list(feature_names)
+        self._class_names = [str(label) for label in class_names]
+        self._artifact_identity = deepcopy(artifact_identity)
+        predict_proba = getattr(model, "predict_proba", None)
+        self._accepts_status_codes = (
+            predict_proba is not None
+            and "status_codes" in inspect.signature(predict_proba).parameters
+        )
+
+    @classmethod
+    def from_model(
+        cls,
+        model: Any,
+        feature_names: Sequence[str],
+        class_names: Sequence[str] | None = None,
+        *,
+        artifact_identity: dict[str, Any] | None = None,
+    ) -> "MLStrategy":
+        """Build an MLStrategy directly from an in-memory model and feature schema."""
+        instance = cls.__new__(cls)
+        if class_names is None:
+            raw_classes = getattr(model, "classes_", ())
+            resolved_classes = np.asarray(raw_classes).tolist()
+        else:
+            resolved_classes = list(class_names)
+        instance._initialize_state(
+            model=model,
+            feature_names=feature_names,
+            class_names=resolved_classes,
+            artifact_identity=artifact_identity or {},
+        )
+        return instance
 
     @property
     def feature_names(self) -> list[str]:
@@ -83,26 +119,25 @@ class MLStrategy:
             )
         return frozenset(selected)
 
-    def _infer(
-        self,
-        raw_vector: np.ndarray,
-        *,
-        status_codes: np.ndarray | None = None,
-    ) -> tuple[np.ndarray, dict[str, float], dict]:
-        """Return canonical probabilities and evidence from one model forward pass."""
-        row = raw_vector.reshape(1, -1)
+    def predict(self, sample: np.ndarray, analysis) -> dict:
+        """Return the canonical label and class scores for a catalog analysis."""
+        statistics = analysis.statistics
+        if not statistics:
+            raise ValueError("Catalog analysis has no statistic results for RF input")
+        vector = FeatureVector(analysis.sample_stats, statistics)
+        row = np.asarray(
+            vector.as_flat_list(feature_names=self.feature_names), dtype=np.float64
+        ).reshape(1, -1)
         if isinstance(self.model, HierarchicalExpertModel):
             probability_matrix, evidence_rows = self.model._forward_with_evidence(row)
             probabilities = probability_matrix[0]
             evidence = evidence_rows[0] if evidence_rows else {}
         else:
-            accepts_status = getattr(self, "_accepts_status_codes", None)
-            if accepts_status is None:
-                accepts_status = _model_accepts_status_codes(self.model)
-            if status_codes is not None and accepts_status:
-                probabilities = self.model.predict_proba(
-                    row, status_codes=status_codes.reshape(1, -1)
-                )[0]
+            if self._accepts_status_codes:
+                status_codes = FeatureVector.extract_status_codes(
+                    analysis, self.feature_names
+                ).reshape(1, -1)
+                probabilities = self.model.predict_proba(row, status_codes=status_codes)[0]
             else:
                 probabilities = self.model.predict_proba(row)[0]
             evidence = {}
@@ -113,23 +148,10 @@ class MLStrategy:
             name: float(probability)
             for name, probability in zip(self._class_names, probabilities, strict=True)
         }
-        return probabilities, scores, evidence
-
-    def predict(self, sample: np.ndarray, analysis) -> dict:
-        """Return the canonical label and class scores for a catalog analysis."""
-        if not analysis.statistics:
-            raise ValueError("Catalog analysis has no statistic results for RF input")
-        vector = FeatureVector(analysis.sample_stats, analysis.statistics)
-        raw_vector = np.asarray(
-            vector.as_flat_list(feature_names=self.feature_names), dtype=np.float64
-        )
-        status_codes = FeatureVector.extract_status_codes(analysis, self.feature_names)
-        probabilities, scores, evidence = self._infer(raw_vector, status_codes=status_codes)
         winner = self._class_names[int(np.argmax(probabilities))]
-        artifact = deepcopy(getattr(self, "_artifact_identity", {}))
         return {
             "label": winner,
             "scores": scores,
             "evidence": evidence,
-            "artifact": artifact,
+            "artifact": deepcopy(self._artifact_identity),
         }

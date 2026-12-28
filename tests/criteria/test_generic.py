@@ -4,7 +4,7 @@ from pysatl_criterion.distribution import WeibullDistributionDescriptor
 
 from pysatl_expert.criteria.adapters.criterion_adapter import CriterionAdapter
 from pysatl_expert.criteria.calculate.generic import GenericCriterion
-from pysatl_expert.criteria.catalog import CRITERIA_SPEC_BY_KEY, CRITERIA_SPECS
+from pysatl_expert.criteria.catalog import CRITERIA_REGISTRY, CRITERIA_SPECS
 from pysatl_expert.distributions import (
     BetaDistribution,
     ExponentialDistribution,
@@ -44,6 +44,12 @@ def test_catalog_uses_the_public_continuous_criterion_api_for_all_fourteen_famil
     assert all(spec.statistic_class.supported_hypotheses() for spec in CRITERIA_SPECS)
 
 
+def _statistic_class(family: str, short_code: str):
+    return next(
+        spec.statistic_class for spec in CRITERIA_REGISTRY[family] if spec.short_code == short_code
+    )
+
+
 @pytest.mark.parametrize(
     ("family", "distribution", "data"),
     [
@@ -70,21 +76,23 @@ def test_catalog_uses_the_public_continuous_criterion_api_for_all_fourteen_famil
 def test_ks_criterion_executes_for_each_supported_expert_family(family, distribution, data):
     sample = np.asarray(data, dtype=float)
     params = distribution.fit(sample)
-    criterion = GenericCriterion(CRITERIA_SPEC_BY_KEY[(family, "ks")].statistic_class)
+    criterion = GenericCriterion(_statistic_class(family, "ks"))
 
-    value = criterion.calculate(sample, distribution, params)
+    value = criterion.evaluate(sample, distribution, params).statistic
 
     assert np.isfinite(value)
 
 
 def test_native_empty_hypothesis_uses_original_sample_without_fit_coordinates():
     sample = np.array([0.3, 0.7, 1.2, 1.9, 2.8, 3.2])
-    statistic_class = CRITERIA_SPEC_BY_KEY[("weibull", "ks")].statistic_class
+    statistic_class = _statistic_class("weibull", "ks")
     engine = statistic_class(WeibullDistributionDescriptor.default_parameterization().parse({}))
     expected = CriterionAdapter(engine).execute_prepared(sample).statistic
 
-    actual = GenericCriterion(statistic_class).calculate(
-        sample, WeibullDistribution(), WeibullDistribution().fit(sample)
+    actual = (
+        GenericCriterion(statistic_class)
+        .evaluate(sample, WeibullDistribution(), WeibullDistribution().fit(sample))
+        .statistic
     )
 
     assert actual == pytest.approx(expected)
@@ -96,11 +104,11 @@ def test_selector_catalog_contains_each_feature_once():
 
 
 @pytest.mark.parametrize(("code", "requires_fit"), [("ad", False), ("ks", True)])
-def test_evaluate_retains_real_procedure_identity_and_scalar_wrapper(code, requires_fit):
+def test_evaluate_retains_real_procedure_identity(code, requires_fit):
     sample = np.array([-1.2, -0.4, 0.1, 0.5, 1.1, 1.8])
     distribution = NormalDistribution()
     params = distribution.fit(sample)
-    statistic_class = CRITERIA_SPEC_BY_KEY[("normal", code)].statistic_class
+    statistic_class = _statistic_class("normal", code)
     criterion = GenericCriterion(statistic_class)
 
     result = criterion.evaluate(sample, distribution, params)
@@ -112,4 +120,4 @@ def test_evaluate_retains_real_procedure_identity_and_scalar_wrapper(code, requi
     assert result.parameterization == "normal.mean_var"
     assert result.configuration == {"schema_version": 1, "statistic_version": 1}
     assert bool(result.hypothesis) is requires_fit
-    assert criterion.calculate(sample, distribution, params) == result.statistic
+    assert np.isfinite(result.statistic)

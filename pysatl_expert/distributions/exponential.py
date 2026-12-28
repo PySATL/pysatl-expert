@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class ExponentialDistribution(AbstractDistribution):
@@ -26,8 +30,20 @@ class ExponentialDistribution(AbstractDistribution):
         """
         Estimate rate parameter (λ) via MLE with location fixed at zero.
         """
-        _, scale = st.expon.fit(data, floc=0.0)
-        return {"loc": 0.0, "scale": scale, "lambda": 1 / scale}
+        values = validate_fit_data(
+            data, self.name, strictly_positive=True, require_non_constant=False
+        )
+        try:
+            _, scale = st.expon.fit(values, floc=0.0)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
+        with np.errstate(over="ignore", divide="ignore"):
+            rate = float(np.float64(1.0) / np.float64(scale))
+        return validate_fit_params(
+            {"loc": 0.0, "scale": scale, "lambda": rate},
+            self.name,
+            positive_keys=("scale", "lambda"),
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         """

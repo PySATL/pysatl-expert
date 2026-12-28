@@ -4,8 +4,6 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 from sklearn.linear_model import SGDClassifier
 from sklearn.neural_network import MLPClassifier
 
-from pysatl_expert.models.analysis_result import AnalysisResult
-from pysatl_expert.models.feature_vector import FeatureVector
 from pysatl_expert.models.tabular_model import TabularExpertModel
 
 
@@ -94,40 +92,6 @@ def test_temperature_scaling_preserves_argmax_and_changes_entropy():
     ent_base = -np.sum(np.clip(p_base, 1e-12, 1.0) * np.log(np.clip(p_base, 1e-12, 1.0)), axis=1)
     ent_hot = -np.sum(np.clip(p_hot, 1e-12, 1.0) * np.log(np.clip(p_hot, 1e-12, 1.0)), axis=1)
     assert np.mean(ent_hot) > np.mean(ent_base)
-
-
-def test_extract_status_codes_distinguishes_ok_inapplicable_and_failed():
-    analysis = AnalysisResult(
-        sample_stats={"sample_size": np.int64(100), "skew": float("nan"), "entropy": True},
-        parameters={},
-        statistics={
-            "Normal": {"ks": np.float32(0.12)},
-            "log_normal": {"ks": np.float64(0.34)},
-            "Exponential": {},
-        },
-        failures={
-            "fit:Exponential": "sample outside distribution support",
-            "fit:Gamma": "FitDataError: failed",
-        },
-    )
-    schema = [
-        "sample_size",
-        "skew",
-        "entropy",
-        "normal__ks",
-        "lognormal__ks",
-        "exponential__ks",
-        "gamma__ks",
-    ]
-
-    codes = FeatureVector.extract_status_codes(analysis, schema)
-    flat = FeatureVector(analysis.sample_stats, analysis.statistics).as_flat_list(
-        feature_names=schema
-    )
-
-    assert codes.dtype == np.int8
-    np.testing.assert_array_equal(codes, np.array([0, 2, 2, 0, 0, 1, 2], dtype=np.int8))
-    assert np.isfinite(flat[4]) and flat[4] == pytest.approx(0.34)
 
 
 def test_tabular_model_validates_schema_and_estimator_classes():

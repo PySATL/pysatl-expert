@@ -167,6 +167,6 @@ def test_missingness_audit_selects_tuple_schema_columns_without_fitting():
         {"first": ["sample_size"], "second": ["normal__ks"]},
     )
 
-    assert audit["stage1"]["eligible_feature_count"] == len(FeatureVector.TRAINING_FEATURE_NAMES)
+    assert audit["stage1"]["eligible_feature_count"] == len(FeatureVector.FEATURE_NAMES)
     assert audit["stage2"]["first"]["excluded_missing_features"] == ["normal__ks"]
     assert audit["stage2"]["second"]["excluded_missing_features"] == []

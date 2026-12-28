@@ -1,7 +1,9 @@
 import math
 
+import numpy as np
 import pytest
 
+from pysatl_expert.criteria.catalog import CRITERIA_SPECS
 from pysatl_expert.models.feature_vector import FeatureVector
 
 
@@ -30,7 +32,6 @@ def test_feature_vector_init_filtering(mock_data):
 
     assert "extra_key" not in fv.sample_stats
     assert len(fv.sample_stats) == len(FeatureVector.STAT_KEYS)
-    assert fv.descriptive_stats == stats
     assert "normal" in fv.candidates_scores
     assert "exponential" in fv.candidates_scores
 
@@ -40,17 +41,12 @@ def test_feature_vector_as_flat_list_length(mock_data):
     fv = FeatureVector(stats, scores)
     flat = fv.as_flat_list()
 
-    num_stats = len(FeatureVector.STAT_KEYS)
-    num_criteria = len(FeatureVector.CRITERIA_SCHEMA)
-
-    expected_length = num_stats + num_criteria
+    expected_length = len(FeatureVector.STAT_KEYS) + len(CRITERIA_SPECS)
     assert len(flat) == expected_length
 
 
 def test_feature_vector_uses_stable_unique_feature_names():
-    criterion_names = {
-        f"{distribution}__{criterion}" for distribution, criterion in FeatureVector.CRITERIA_SCHEMA
-    }
+    criterion_names = tuple(spec.feature_name for spec in CRITERIA_SPECS)
     features_absent_from_criterion = {
         "uniform__zhang",
         "gamma__wat",
@@ -60,10 +56,12 @@ def test_feature_vector_uses_stable_unique_feature_names():
         "beta__sk",
     }
 
-    assert FeatureVector.CRITERIA_SCHEMA == tuple(sorted(FeatureVector.CRITERIA_SCHEMA))
+    assert isinstance(FeatureVector.STAT_KEYS, tuple)
+    assert isinstance(FeatureVector.FEATURE_NAMES, tuple)
+    assert criterion_names == tuple(sorted(criterion_names))
     assert len(FeatureVector.FEATURE_NAMES) == len(set(FeatureVector.FEATURE_NAMES))
     assert FeatureVector.FEATURE_NAMES[: len(FeatureVector.STAT_KEYS)] == FeatureVector.STAT_KEYS
-    assert set(FeatureVector.FEATURE_NAMES[len(FeatureVector.STAT_KEYS) :]) == criterion_names
+    assert FeatureVector.FEATURE_NAMES[len(FeatureVector.STAT_KEYS) :] == criterion_names
     assert "normal__ks" in FeatureVector.FEATURE_NAMES
     assert "beta__ks" in FeatureVector.FEATURE_NAMES
     assert "normal__dap" in FeatureVector.FEATURE_NAMES
@@ -81,7 +79,6 @@ def test_feature_vector_excludes_unstable_criteria_from_the_raw_schema():
     assert not unstable_criteria.intersection(FeatureVector.FEATURE_NAMES)
     assert unstable_criteria <= FeatureVector.EXCLUDED_TRAINING_FEATURES
     assert not FeatureVector.EXCLUDED_TRAINING_FEATURES.intersection(FeatureVector.FEATURE_NAMES)
-    assert FeatureVector.TRAINING_FEATURE_NAMES == FeatureVector.FEATURE_NAMES
 
 
 def test_feature_vector_excludes_invalid_and_exact_duplicate_raw_features():
@@ -141,45 +138,18 @@ def test_feature_vector_can_follow_an_existing_model_schema():
     assert values[3] == 0.25
 
 
-def test_feature_vector_as_dict(mock_data):
-    stats, scores = mock_data
-    fv = FeatureVector(stats, scores)
-    d = fv.as_dict()
-
-    assert "stats" in d
-    assert "scores" in d
-    assert d["stats"]["sample_size"] == 100
-    assert d["scores"]["normal"]["shapiro_wilk"] == 0.95
-
-
-@pytest.mark.parametrize(
-    "schema_name", ["STAT_KEYS", "CRITERIA_SCHEMA", "FEATURE_NAMES", "TRAINING_FEATURE_NAMES"]
-)
-def test_default_schemas_cannot_be_modified_in_place(schema_name):
-    schema = getattr(FeatureVector, schema_name)
-    assert isinstance(schema, tuple)
-    with pytest.raises(TypeError):
-        schema[0] = "changed"
-
-
-def test_exports_and_constructor_inputs_do_not_change_vectors_or_other_instances():
+def test_constructor_inputs_do_not_change_vectors_or_other_instances():
     stats = {"sample_size": 100, "min": 0.1}
     scores = {"Normal": {"ks": 0.5}}
     first = FeatureVector(stats, scores)
     second = FeatureVector(stats, scores)
     expected = first.as_flat_list(-1.0)
 
-    exported = first.as_dict()
-    exported["stats"]["sample_size"] = 999
-    exported["scores"]["normal"]["ks"] = 999
-    exported["scores"]["normal"]["new"] = 42
     stats["sample_size"] = 777
     stats["min"] = -1
     scores["Normal"]["ks"] = 777
 
     assert first.as_flat_list(-1.0) == second.as_flat_list(-1.0) == expected
-    assert first.descriptive_stats == second.descriptive_stats == {"sample_size": 100, "min": 0.1}
-    assert first.as_dict()["scores"] == {"normal": {"ks": 0.5}}
     first.sample_stats["sample_size"] = 101
     first.candidates_scores["normal"]["ks"] = 0.6
     assert first.as_flat_list(feature_names=("normal__ks", "sample_size")) == [0.6, 101.0]
@@ -187,13 +157,12 @@ def test_exports_and_constructor_inputs_do_not_change_vectors_or_other_instances
 
 
 def test_as_flat_list_and_status_codes_align_on_normalization_and_invalid_values():
-    from pysatl_expert.models.analysis_result import AnalysisResult
+    from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
 
     analysis = AnalysisResult(
         sample_stats={"sample_size": True, "skew": None, "kurtosis": float("inf")},
-        parameters={},
-        statistics={"Log_Normal": {"KS": 0.42}},
-        failures={},
+        procedure_results={"log_normal__ks": ProcedureResult(0.42)},
+        catalog_ids={"Log_Normal": {"KS": "log_normal__ks"}},
     )
     schema = ("Log_Normal__KS", "sample_size", "skew", "kurtosis")
     fv = FeatureVector(analysis.sample_stats, analysis.statistics)
@@ -204,3 +173,42 @@ def test_as_flat_list_and_status_codes_align_on_normalization_and_invalid_values
     assert flat[0] == pytest.approx(0.42)
     assert all(math.isnan(value) for value in flat[1:])
     assert codes.tolist() == [0, 2, 2, 2]
+
+
+def test_extract_status_codes_distinguishes_ok_inapplicable_and_failed():
+    from pysatl_expert.models.analysis_result import AnalysisResult, ProcedureResult
+
+    analysis = AnalysisResult(
+        sample_stats={"sample_size": np.int64(100), "skew": float("nan"), "entropy": True},
+        failures={
+            "fit:Exponential": "sample outside distribution support",
+            "fit:Gamma": "FitDataError: failed",
+        },
+        procedure_results={
+            "normal__ks": ProcedureResult(np.float32(0.12)),
+            "lognormal__ks": ProcedureResult(np.float64(0.34)),
+        },
+        catalog_ids={
+            "Normal": {"ks": "normal__ks"},
+            "log_normal": {"ks": "lognormal__ks"},
+            "Exponential": {},
+        },
+    )
+    schema = [
+        "sample_size",
+        "skew",
+        "entropy",
+        "normal__ks",
+        "lognormal__ks",
+        "exponential__ks",
+        "gamma__ks",
+    ]
+
+    codes = FeatureVector.extract_status_codes(analysis, schema)
+    flat = FeatureVector(analysis.sample_stats, analysis.statistics).as_flat_list(
+        feature_names=schema
+    )
+
+    assert codes.dtype == np.int8
+    np.testing.assert_array_equal(codes, np.array([0, 2, 2, 0, 0, 1, 2], dtype=np.int8))
+    assert np.isfinite(flat[4]) and flat[4] == pytest.approx(0.34)

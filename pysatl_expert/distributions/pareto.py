@@ -1,7 +1,11 @@
 import numpy as np
 import scipy.stats as st
 
-from pysatl_expert.core.distribution import AbstractDistribution
+from pysatl_expert.core.distribution import (
+    AbstractDistribution,
+    validate_fit_data,
+    validate_fit_params,
+)
 
 
 class ParetoDistribution(AbstractDistribution):
@@ -15,10 +19,11 @@ class ParetoDistribution(AbstractDistribution):
         super().__init__(name="Pareto", support=(0.0, np.inf), support_inclusive=(False, False))
 
     def fit(self, data: np.ndarray) -> dict:
-        values = np.asarray(data, dtype=float)
-        if np.any(values <= 0.0):
-            raise ValueError("Pareto fitting requires strictly positive observations")
-        shape, _, scale = st.pareto.fit(values, floc=0.0)
+        values = validate_fit_data(data, self.name, strictly_positive=True)
+        try:
+            shape, _, scale = st.pareto.fit(values, floc=0.0)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError(f"{self.name} fitting failed: {exc}") from exc
         data_min = float(np.min(values))
         scale_val = float(scale)
         if scale_val >= data_min:
@@ -26,7 +31,11 @@ class ParetoDistribution(AbstractDistribution):
             scale_val = (
                 adjusted if 0.0 < adjusted < data_min else float(np.nextafter(data_min, 0.0))
             )
-        return {"shape": float(shape), "loc": 0.0, "scale": scale_val}
+        return validate_fit_params(
+            {"shape": shape, "loc": 0.0, "scale": scale_val},
+            self.name,
+            positive_keys=("shape", "scale"),
+        )
 
     def pdf(self, data: np.ndarray, params: dict) -> np.ndarray:
         return st.pareto.pdf(data, b=params["shape"], loc=params["loc"], scale=params["scale"])

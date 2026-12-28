@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from pysatl_expert.core.distribution import OUTSIDE_SUPPORT_REASON
 from pysatl_expert.core.pipeline_components import PipelineComponents
 from pysatl_expert.criteria.selectors.selector import CriterionSelector
 from pysatl_expert.distributions import create_all_distributions
@@ -17,37 +18,7 @@ from pysatl_expert.models.feature_vector import FeatureVector
 from pysatl_expert.pipeline import DistributionPipeline
 
 
-def test_exponential_fit_uses_fixed_origin():
-    dist = ExponentialDistribution()
-    rng = np.random.default_rng(42)
-    sample = rng.exponential(scale=2.0, size=500)
-
-    params = dist.fit(sample)
-    assert "loc" in params
-    assert "lambda" in params
-    assert params["loc"] == 0.0
-
-    cdf_vals = dist.cdf(sample, params)
-    assert np.all(cdf_vals >= 0.0) and np.all(cdf_vals <= 1.0)
-
-
-def test_weibull_fit_uses_fixed_origin():
-    dist = WeibullDistribution()
-    rng = np.random.default_rng(42)
-    sample = rng.weibull(a=1.5, size=500) * 2.0
-
-    params = dist.fit(sample)
-    assert "loc" in params
-    assert "shape" in params
-    assert "scale" in params
-    assert params["loc"] == 0.0
-
-    cdf_vals = dist.cdf(sample, params)
-    assert np.all(cdf_vals >= 0.0) and np.all(cdf_vals <= 1.0)
-
-
-def test_pipeline_pre_validate_rejects_negative_data_for_fixed_origin_distributions():
-    pipeline = DistributionPipeline(components=None)
+def test_analyze_catalog_rejects_negative_data_for_fixed_origin_and_beta():
     distributions = [
         ExponentialDistribution(),
         WeibullDistribution(),
@@ -55,25 +26,53 @@ def test_pipeline_pre_validate_rejects_negative_data_for_fixed_origin_distributi
         LogNormalDistribution(),
         BetaDistribution(),
     ]
+    components = PipelineComponents(
+        distributions=distributions,
+        criterion_selector=CriterionSelector(feature_names=["exponential__ks"]),
+        method=None,
+        feature_extractor=FeatureExtractor(),
+    )
+    result = DistributionPipeline(components).analyze_catalog(np.array([-3.5, 0.5, 2.0, 10.2]))
 
-    # Sample with negative values (data_min = -3.5, data_max = 10.2)
-    valid_dists = pipeline._pre_validate(data_min=-3.5, data_max=10.2, distributions=distributions)
-    valid_names = [d.name for d in valid_dists]
-
-    assert valid_names == []
+    assert result.parameters == {}
+    for dist in distributions:
+        assert result.failures[f"fit:{dist.name}"] == OUTSIDE_SUPPORT_REASON
 
 
-def test_pipeline_pre_validate_strictly_bounded_beta():
-    pipeline = DistributionPipeline(components=None)
-    beta = BetaDistribution()
+@pytest.mark.parametrize(
+    "sample",
+    [
+        np.array([0.0, 0.25, 0.5]),
+        np.array([0.5, 0.75, 1.0]),
+        np.array([0.1, 0.5, 1.2]),
+    ],
+    ids=["zero-endpoint", "one-endpoint", "above-one"],
+)
+def test_analyze_catalog_rejects_beta_outside_open_unit_interval(sample):
+    components = PipelineComponents(
+        distributions=[BetaDistribution()],
+        criterion_selector=CriterionSelector(feature_names=["beta__ks"]),
+        method=None,
+        feature_extractor=FeatureExtractor(),
+    )
+    result = DistributionPipeline(components).analyze_catalog(sample)
 
-    # Valid Beta sample in (0, 1)
-    valid_dists = pipeline._pre_validate(data_min=0.1, data_max=0.9, distributions=[beta])
-    assert len(valid_dists) == 1
+    assert "Beta" not in result.parameters
+    assert result.failures["fit:Beta"] == OUTSIDE_SUPPORT_REASON
 
-    # Invalid Beta sample (data_max > 1)
-    invalid_dists = pipeline._pre_validate(data_min=0.1, data_max=1.2, distributions=[beta])
-    assert len(invalid_dists) == 0
+
+def test_analyze_catalog_accepts_beta_inside_open_unit_interval():
+    components = PipelineComponents(
+        distributions=[BetaDistribution()],
+        criterion_selector=CriterionSelector(feature_names=["beta__ks"]),
+        method=None,
+        feature_extractor=FeatureExtractor(),
+    )
+    result = DistributionPipeline(components).analyze_catalog(np.array([0.1, 0.35, 0.6, 0.9]))
+
+    assert "Beta" in result.parameters
+    assert "fit:Beta" not in result.failures
+    assert np.isfinite(result.statistics["Beta"]["ks"])
 
 
 @pytest.mark.parametrize(
@@ -155,24 +154,6 @@ def test_selected_seven_ks_raw_statistics_are_scale_invariant():
     np.testing.assert_allclose(transformed_values, base_values, rtol=1e-7, atol=1e-7)
 
 
-def test_pipeline_pre_validate_rejects_zero_boundary_for_positive_and_beta():
-    pipeline = DistributionPipeline(components=None)
-    all_dists = create_all_distributions()
-
-    valid = pipeline._pre_validate(data_min=0.0, data_max=2.5, distributions=all_dists)
-    valid_names = {d.name for d in valid}
-
-    assert valid_names == {"Normal", "Student", "Laplace", "Hyperbolic", "Uniform"}
-
-
-def test_pipeline_pre_validate_rejects_beta_exact_endpoints():
-    pipeline = DistributionPipeline(components=None)
-    beta = BetaDistribution()
-
-    assert pipeline._pre_validate(data_min=0.0, data_max=0.5, distributions=[beta]) == []
-    assert pipeline._pre_validate(data_min=0.5, data_max=1.0, distributions=[beta]) == []
-
-
 def test_analyze_sample_records_support_exclusion_without_calling_fit_on_zero_boundary():
     components = PipelineComponents(
         distributions=create_all_distributions(),
@@ -185,6 +166,7 @@ def test_analyze_sample_records_support_exclusion_without_calling_fit_on_zero_bo
 
     result = pipeline.analyze_catalog(sample)
 
+    assert set(result.parameters) == {"Normal", "Student", "Laplace", "Hyperbolic", "Uniform"}
     for positive_or_beta in (
         "Exponential",
         "Gamma",
