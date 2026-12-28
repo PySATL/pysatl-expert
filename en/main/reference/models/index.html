@@ -649,6 +649,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#pysatl_expert.models.model_manifest.build_flat_model_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      build_flat_model_manifest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pysatl_expert.models.model_manifest.build_model_manifest" class="md-nav__link">
     <span class="md-ellipsis">
       build_model_manifest
@@ -1033,6 +1042,15 @@
   
     <nav class="md-nav" aria-label="Functions:">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.models.model_manifest.build_flat_model_manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      build_flat_model_manifest
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#pysatl_expert.models.model_manifest.build_model_manifest" class="md-nav__link">
@@ -1707,6 +1725,141 @@ exact feature schema.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="pysatl_expert.models.model_manifest.build_flat_model_manifest" class="doc doc-heading">
+            <code class=" language-python"><span class="n">build_flat_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.models.model_manifest.build_flat_model_manifest" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Build a portable manifest for a flat tabular model file.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/models/model_manifest.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_flat_model_manifest</span><span class="p">(</span>
+    <span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">constraints</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Build a portable manifest for a flat tabular model file."""</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model file not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">raw_features</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_names"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw_features</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">raw_features</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Flat model must define non-empty feature_names"</span><span class="p">)</span>
+    <span class="n">feature_schema</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">raw_features</span><span class="p">)</span>
+    <span class="n">classes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"classes_"</span><span class="p">,</span> <span class="p">[]))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">classes</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Flat model must define at least two target classes"</span><span class="p">)</span>
+
+    <span class="n">gof</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">feature</span> <span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">feature_schema</span> <span class="k">if</span> <span class="s2">"__"</span> <span class="ow">in</span> <span class="n">feature</span><span class="p">)</span>
+    <span class="n">descriptive</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">feature_schema</span><span class="p">)</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">gof</span><span class="p">))</span>
+    <span class="n">model_type</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"model_type"</span><span class="p">,</span> <span class="s2">"flat"</span><span class="p">))</span>
+    <span class="n">feature_representation</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_representation"</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">))</span>
+    <span class="n">supports_inc</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"supports_incremental_update"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+
+    <span class="n">manifest</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"format_version"</span><span class="p">:</span> <span class="n">MANIFEST_FORMAT_VERSION</span><span class="p">,</span>
+        <span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"filename"</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="s2">"size_bytes"</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
+            <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">_sha256_file</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+            <span class="s2">"serialization"</span><span class="p">:</span> <span class="s2">"joblib"</span><span class="p">,</span>
+            <span class="s2">"type"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"architecture"</span><span class="p">:</span> <span class="s2">"flat"</span><span class="p">,</span>
+            <span class="s2">"model_type"</span><span class="p">:</span> <span class="n">model_type</span><span class="p">,</span>
+            <span class="s2">"supports_incremental_update"</span><span class="p">:</span> <span class="n">supports_inc</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="s2">"feature_representation"</span><span class="p">:</span> <span class="n">feature_representation</span><span class="p">,</span>
+        <span class="s2">"runtime"</span><span class="p">:</span> <span class="n">_runtime_versions</span><span class="p">(</span><span class="n">include_catboost</span><span class="o">=</span><span class="p">(</span><span class="n">model_type</span> <span class="o">==</span> <span class="s2">"catboost"</span><span class="p">)),</span>
+        <span class="s2">"packages"</span><span class="p">:</span> <span class="n">_package_versions</span><span class="p">(),</span>
+        <span class="s2">"criterion_revision"</span><span class="p">:</span> <span class="n">_installed_criterion_revision</span><span class="p">(),</span>
+        <span class="s2">"classes"</span><span class="p">:</span> <span class="n">classes</span><span class="p">,</span>
+        <span class="s2">"feature_schema"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"size"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">feature_schema</span><span class="p">),</span>
+            <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">_canonical_sha256</span><span class="p">(</span><span class="n">feature_schema</span><span class="p">),</span>
+            <span class="s2">"names"</span><span class="p">:</span> <span class="n">feature_schema</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="s2">"selected_features"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"required"</span><span class="p">:</span> <span class="n">feature_schema</span><span class="p">,</span>
+            <span class="s2">"required_total"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">feature_schema</span><span class="p">),</span>
+            <span class="s2">"gof_statistics"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">gof</span><span class="p">),</span>
+            <span class="s2">"descriptive"</span><span class="p">:</span> <span class="n">descriptive</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="s2">"constraints"</span><span class="p">:</span> <span class="n">_prototype_constraints</span><span class="p">()</span> <span class="k">if</span> <span class="n">constraints</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">constraints</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">validate_loaded_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">manifest</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">manifest</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="pysatl_expert.models.model_manifest.build_model_manifest" class="doc doc-heading">
             <code class=" language-python"><span class="n">build_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">selection_document</span><span class="p">)</span></code>
 
@@ -1720,10 +1873,7 @@ exact feature schema.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/models/model_manifest.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">146</span>
 <span class="normal">147</span>
 <span class="normal">148</span>
 <span class="normal">149</span>
@@ -1766,7 +1916,16 @@ exact feature schema.</p>
 <span class="normal">186</span>
 <span class="normal">187</span>
 <span class="normal">188</span>
-<span class="normal">189</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_model_manifest</span><span class="p">(</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_model_manifest</span><span class="p">(</span>
     <span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">model</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
     <span class="n">selection_document</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
@@ -1792,7 +1951,13 @@ exact feature schema.</p>
             <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">_sha256_file</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
             <span class="s2">"serialization"</span><span class="p">:</span> <span class="s2">"joblib"</span><span class="p">,</span>
             <span class="s2">"type"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"architecture"</span><span class="p">:</span> <span class="s2">"hierarchical"</span><span class="p">,</span>
+            <span class="s2">"model_type"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"model_type"</span><span class="p">,</span> <span class="s2">"hierarchical_rf"</span><span class="p">)),</span>
+            <span class="s2">"supports_incremental_update"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span>
+                <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"supports_incremental_update"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="p">),</span>
         <span class="p">},</span>
+        <span class="s2">"feature_representation"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_representation"</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">)),</span>
         <span class="s2">"runtime"</span><span class="p">:</span> <span class="n">_runtime_versions</span><span class="p">(),</span>
         <span class="s2">"packages"</span><span class="p">:</span> <span class="n">_package_versions</span><span class="p">(),</span>
         <span class="s2">"criterion_revision"</span><span class="p">:</span> <span class="n">_installed_criterion_revision</span><span class="p">(),</span>
@@ -1835,9 +2000,9 @@ exact feature schema.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/models/model_manifest.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">manifest_path_for</span><span class="p">(</span><span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">manifest_path_for</span><span class="p">(</span><span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the mandatory manifest path adjacent to a joblib model."""</span>
     <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".manifest.json"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -1862,26 +2027,46 @@ exact feature schema.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/models/model_manifest.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">385</span>
-<span class="normal">386</span>
-<span class="normal">387</span>
-<span class="normal">388</span>
-<span class="normal">389</span>
-<span class="normal">390</span>
-<span class="normal">391</span>
-<span class="normal">392</span>
-<span class="normal">393</span>
-<span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
-<span class="normal">401</span>
-<span class="normal">402</span>
-<span class="normal">403</span>
-<span class="normal">404</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_loaded_model</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">505</span>
+<span class="normal">506</span>
+<span class="normal">507</span>
+<span class="normal">508</span>
+<span class="normal">509</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span>
+<span class="normal">514</span>
+<span class="normal">515</span>
+<span class="normal">516</span>
+<span class="normal">517</span>
+<span class="normal">518</span>
+<span class="normal">519</span>
+<span class="normal">520</span>
+<span class="normal">521</span>
+<span class="normal">522</span>
+<span class="normal">523</span>
+<span class="normal">524</span>
+<span class="normal">525</span>
+<span class="normal">526</span>
+<span class="normal">527</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span>
+<span class="normal">533</span>
+<span class="normal">534</span>
+<span class="normal">535</span>
+<span class="normal">536</span>
+<span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span>
+<span class="normal">540</span>
+<span class="normal">541</span>
+<span class="normal">542</span>
+<span class="normal">543</span>
+<span class="normal">544</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_loaded_model</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate deserialized model internals against the already verified manifest."""</span>
     <span class="n">expected_type</span> <span class="o">=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"type"</span><span class="p">]</span>
     <span class="n">actual_type</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">"</span>
@@ -1891,11 +2076,31 @@ exact feature schema.</p>
         <span class="p">)</span>
     <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_names"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"feature_schema"</span><span class="p">][</span><span class="s2">"names"</span><span class="p">]:</span>
         <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Loaded model feature schema does not match the manifest"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"family_map"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"families"</span><span class="p">]:</span>
-        <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Loaded model families do not match the manifest"</span><span class="p">)</span>
     <span class="n">classes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"classes_"</span><span class="p">,</span> <span class="p">[]))</span>
     <span class="k">if</span> <span class="n">classes</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"classes"</span><span class="p">]:</span>
         <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Loaded model classes do not match the manifest"</span><span class="p">)</span>
+
+    <span class="n">architecture</span> <span class="o">=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"architecture"</span><span class="p">,</span> <span class="s2">"hierarchical"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">architecture</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"model_type"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_type"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Loaded model type tag does not match the manifest"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_representation"</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"feature_representation"</span><span class="p">,</span> <span class="s2">"raw"</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span>
+                <span class="s2">"Loaded model feature representation does not match the manifest"</span>
+            <span class="p">)</span>
+        <span class="n">supports_inc</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"supports_incremental_update"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">supports_inc</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">supports_inc</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"supports_incremental_update"</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span>
+                <span class="s2">"Loaded model incremental capability does not match the manifest"</span>
+            <span class="p">)</span>
+        <span class="k">return</span>
+
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"family_map"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"families"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Loaded model families do not match the manifest"</span><span class="p">)</span>
     <span class="n">selected</span> <span class="o">=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"selected_features"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"stage1_features"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">selected</span><span class="p">[</span><span class="s2">"stage1"</span><span class="p">]:</span>
         <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Loaded model Stage 1 features do not match the manifest"</span><span class="p">)</span>
@@ -1923,28 +2128,41 @@ exact feature schema.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/models/model_manifest.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">361</span>
-<span class="normal">362</span>
-<span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
-<span class="normal">366</span>
-<span class="normal">367</span>
-<span class="normal">368</span>
-<span class="normal">369</span>
-<span class="normal">370</span>
-<span class="normal">371</span>
-<span class="normal">372</span>
-<span class="normal">373</span>
-<span class="normal">374</span>
-<span class="normal">375</span>
-<span class="normal">376</span>
-<span class="normal">377</span>
-<span class="normal">378</span>
-<span class="normal">379</span>
-<span class="normal">380</span>
-<span class="normal">381</span>
-<span class="normal">382</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">verify_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">verify_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Verify bundle integrity and internal compatibility before deserialization."""</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
     <span class="n">manifest_path</span> <span class="o">=</span> <span class="n">manifest_path_for</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -1962,8 +2180,21 @@ exact feature schema.</p>
     <span class="k">if</span> <span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format_version"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">MANIFEST_FORMAT_VERSION</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="s2">"Unsupported model manifest format version"</span><span class="p">)</span>
     <span class="n">_validate_model_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">manifest</span><span class="p">)</span>
+    <span class="n">feature_representation</span> <span class="o">=</span> <span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"feature_representation"</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">feature_representation</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VALID_FEATURE_REPRESENTATIONS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Unsupported feature_representation in manifest: </span><span class="si">{</span><span class="n">feature_representation</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
     <span class="n">feature_schema</span> <span class="o">=</span> <span class="n">_validate_feature_schema</span><span class="p">(</span><span class="n">manifest</span><span class="p">)</span>
-    <span class="n">_validate_feature_configuration</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">feature_schema</span><span class="p">)</span>
+    <span class="n">architecture</span> <span class="o">=</span> <span class="n">_require_mapping</span><span class="p">(</span><span class="n">manifest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model"</span><span class="p">),</span> <span class="s2">"model"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+        <span class="s2">"architecture"</span><span class="p">,</span> <span class="s2">"hierarchical"</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">architecture</span> <span class="o">==</span> <span class="s2">"hierarchical"</span><span class="p">:</span>
+        <span class="n">_validate_feature_configuration</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">feature_schema</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">architecture</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
+        <span class="n">_validate_flat_configuration</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">feature_schema</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ModelCompatibilityError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported model architecture: </span><span class="si">{</span><span class="n">architecture</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">_validate_runtime</span><span class="p">(</span><span class="n">manifest</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">manifest</span>
 </code></pre></div></td></tr></table></div>
@@ -1976,7 +2207,7 @@ exact feature schema.</p>
 
 
 <h4 id="pysatl_expert.models.model_manifest.write_model_manifest" class="doc doc-heading">
-            <code class=" language-python"><span class="n">write_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">selection_document</span><span class="p">)</span></code>
+            <code class=" language-python"><span class="n">write_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">selection_document</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#pysatl_expert.models.model_manifest.write_model_manifest" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -1988,28 +2219,38 @@ exact feature schema.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/models/model_manifest.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_model_manifest</span><span class="p">(</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_model_manifest</span><span class="p">(</span>
     <span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">model</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
-    <span class="n">selection_document</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">selection_document</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">constraints</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Atomically write the manifest adjacent to a trusted model file."""</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">manifest_path_for</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
-    <span class="n">manifest</span> <span class="o">=</span> <span class="n">build_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">selection_document</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">selection_document</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">manifest</span> <span class="o">=</span> <span class="n">build_flat_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">manifest</span> <span class="o">=</span> <span class="n">build_model_manifest</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">selection_document</span><span class="p">)</span>
     <span class="n">temporary_path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="si">}</span><span class="s2">.tmp"</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">temporary_path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
