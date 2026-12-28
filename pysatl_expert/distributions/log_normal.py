@@ -9,13 +9,13 @@ class LogNormalDistribution(AbstractDistribution):
     Fixed-origin implementation of the Log-Normal probability distribution.
 
     Defined by a shape parameter (s) and scale, with loc fixed at zero.
-    Support is [0, inf), matching the experiment generator used for training data.
+    Support is (0, inf), matching the experiment generator used for training data.
 
     Mapping to SciPy: 's' maps to shape and 'scale' is exp(mean), with ``floc=0``.
     """
 
     def __init__(self):
-        super().__init__(name="LogNormal", support=(0.0, np.inf))
+        super().__init__(name="LogNormal", support=(0.0, np.inf), support_inclusive=(False, False))
 
     def fit(self, data: np.ndarray) -> dict:
         shape, _, scale = st.lognorm.fit(data, floc=0.0)

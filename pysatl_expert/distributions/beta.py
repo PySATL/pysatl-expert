@@ -7,14 +7,14 @@ from pysatl_expert.core.distribution import AbstractDistribution
 class BetaDistribution(AbstractDistribution):
     """Two-parameter implementation of the Beta probability distribution.
 
-    Defined by shape parameters alpha and beta with strictly bounded theoretical support [0, 1].
+    Defined by shape parameters alpha and beta with strictly bounded theoretical support (0, 1).
 
     Mapping to SciPy: 'alpha' maps to 'a', 'beta' maps to 'b' with floc=0, fscale=1.
     """
 
     def __init__(self):
         """Initialize the Beta distribution with support (0, 1)."""
-        super().__init__(name="Beta", support=(0, 1))
+        super().__init__(name="Beta", support=(0, 1), support_inclusive=(False, False))
 
     def fit(self, data: np.ndarray) -> dict:
         """Estimate shape parameters (alpha, beta) via MLE.

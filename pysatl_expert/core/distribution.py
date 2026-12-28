@@ -3,6 +3,11 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 
+def normalize_distribution_name(name: str) -> str:
+    """Normalize expert distribution names to catalog keys."""
+    return name.lower().replace("_", "")
+
+
 class AbstractDistribution(ABC):
     """Base interface for statistical probability distributions within the expert system.
 
@@ -11,17 +16,26 @@ class AbstractDistribution(ABC):
     Attributes:
         name (str): Unique identifier of the distribution.
         support (tuple[float, float]): Theoretical domain (min, max) used for pre-validation.
+        support_inclusive (tuple[bool, bool]): Whether lower and upper bounds are inclusive.
     """
 
-    def __init__(self, name: str, support: tuple):
+    def __init__(
+        self,
+        name: str,
+        support: tuple[float, float],
+        *,
+        support_inclusive: tuple[bool, bool] = (True, True),
+    ):
         """Initialize the distribution with identity and theoretical domain bounds.
 
         Args:
             name (str): Unique identifier name of the distribution.
             support (tuple[float, float]): Theoretical domain tuple (min, max).
+            support_inclusive (tuple[bool, bool]): Inclusivity flags for (min, max) bounds.
         """
         self._name = name
         self._support = support
+        self._support_inclusive = support_inclusive
 
     @property
     def name(self) -> str:
@@ -29,9 +43,14 @@ class AbstractDistribution(ABC):
         return self._name
 
     @property
-    def support(self) -> tuple:
+    def support(self) -> tuple[float, float]:
         """Get the theoretical domain (support) tuple used for pre-validation."""
         return self._support
+
+    @property
+    def support_inclusive(self) -> tuple[bool, bool]:
+        """Get inclusivity flags for lower and upper support bounds."""
+        return self._support_inclusive
 
     @abstractmethod
     def fit(self, data: np.ndarray) -> dict:
@@ -85,7 +104,7 @@ class AbstractDistribution(ABC):
     ) -> np.ndarray:
         """Transform observations to canonical location-scale coordinates."""
         scale = float(scale)
-        distribution_name = self.name.lower().replace("_", "")
+        distribution_name = normalize_distribution_name(self.name)
         if not np.isfinite(scale) or scale <= 0:
             raise ValueError(
                 f"Scale must be finite and positive for {distribution_name}, got {scale}"
