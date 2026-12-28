@@ -13,10 +13,8 @@
         <link rel="canonical" href="https://pysatl-expert.readthedocs.io/en/latest/stable/reference/distributions/">
       
       
-        <link rel="prev" href="../core/">
+        <link rel="prev" href="../strategy/">
       
-      
-        <link rel="next" href="../models/">
       
       
       <link rel="icon" href="../../images/logo.jpeg">
@@ -80,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#distributions" class="md-skip">
+        <a href="#distribution-fitting" class="md-skip">
           Skip to content
         </a>
       
@@ -250,7 +248,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../core/" class="md-tabs__link">
+        <a href="../main/" class="md-tabs__link">
           
   
   API Reference
@@ -379,11 +377,95 @@
   
   
     <li class="md-nav__item">
+      <a href="../main/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Entry points
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Results and reporting
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../core/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Core
+    Method contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criteria/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Statistics and procedures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../strategy/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    ML adapter
   </span>
   
 
@@ -405,6 +487,8 @@
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
+      
+        
       
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
@@ -434,6 +518,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -442,11 +528,50 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#distributions" class="md-nav__link">
+  <a href="#pysatl_expert.distributions" class="md-nav__link">
     <span class="md-ellipsis">
-      Distributions
+      distributions
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="distributions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Classes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.create_all_distributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      create_all_distributions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -483,11 +608,11 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.distributions.exponential.ExponentialDistribution-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -512,6 +637,15 @@
   <a href="#pysatl_expert.distributions.exponential.ExponentialDistribution.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       pdf
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.exponential.ExponentialDistribution.prepare_criterion_input" class="md-nav__link">
+    <span class="md-ellipsis">
+      prepare_criterion_input
     </span>
   </a>
   
@@ -570,11 +704,11 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.distributions.normal.NormalDistribution-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -599,6 +733,15 @@
   <a href="#pysatl_expert.distributions.normal.NormalDistribution.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       pdf
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.normal.NormalDistribution.prepare_criterion_input" class="md-nav__link">
+    <span class="md-ellipsis">
+      prepare_criterion_input
     </span>
   </a>
   
@@ -657,11 +800,11 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.distributions.weibull.WeibullDistribution-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -686,6 +829,15 @@
   <a href="#pysatl_expert.distributions.weibull.WeibullDistribution.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       pdf
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.weibull.WeibullDistribution.prepare_criterion_input" class="md-nav__link">
+    <span class="md-ellipsis">
+      prepare_criterion_input
     </span>
   </a>
   
@@ -720,90 +872,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Models
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../strategy/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Strategy
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../criteria/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Criteria
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../main/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Main
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -830,6 +898,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -838,11 +908,50 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#distributions" class="md-nav__link">
+  <a href="#pysatl_expert.distributions" class="md-nav__link">
     <span class="md-ellipsis">
-      Distributions
+      distributions
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="distributions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Classes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.create_all_distributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      create_all_distributions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -879,11 +988,11 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.distributions.exponential.ExponentialDistribution-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -908,6 +1017,15 @@
   <a href="#pysatl_expert.distributions.exponential.ExponentialDistribution.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       pdf
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.exponential.ExponentialDistribution.prepare_criterion_input" class="md-nav__link">
+    <span class="md-ellipsis">
+      prepare_criterion_input
     </span>
   </a>
   
@@ -966,11 +1084,11 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.distributions.normal.NormalDistribution-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -995,6 +1113,15 @@
   <a href="#pysatl_expert.distributions.normal.NormalDistribution.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       pdf
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.normal.NormalDistribution.prepare_criterion_input" class="md-nav__link">
+    <span class="md-ellipsis">
+      prepare_criterion_input
     </span>
   </a>
   
@@ -1053,11 +1180,11 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.distributions.weibull.WeibullDistribution-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1082,6 +1209,15 @@
   <a href="#pysatl_expert.distributions.weibull.WeibullDistribution.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       pdf
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.distributions.weibull.WeibullDistribution.prepare_criterion_input" class="md-nav__link">
+    <span class="md-ellipsis">
+      prepare_criterion_input
     </span>
   </a>
   
@@ -1125,10 +1261,79 @@
   
 
 
-  <h1>Distributions</h1>
+<h1 id="distribution-fitting">Distribution fitting<a class="headerlink" href="#distribution-fitting" title="Permanent link">&para;</a></h1>
+<p><code>analyze_sample</code> accepts explicit names from the centralized catalog in <code>pysatl_expert.distributions.DISTRIBUTION_REGISTRY</code>: Normal, Exponential, Weibull, Uniform, Student, Gamma, Beta, LogNormal, Laplace, Pareto, LogLogistic, InverseGamma, ExponentiatedWeibull, and Hyperbolic. It fits each requested distribution to the supplied sample and returns fitted parameters with sample summaries, requested raw statistics, and per-operation failures. It does not rank or select a distribution.</p>
+<p>The available raw statistic IDs depend on the installed Criterion revision. Use <code>pysatl_expert.criteria.catalog.CRITERIA_SPECS</code> to inspect the active catalog. A statistic value is not a p-value, calibrated result, or decision. Fitted parameters describe the fit on this sample; they do not establish that a distribution is appropriate.</p>
 
-<h2 id="distributions">Distributions<a class="headerlink" href="#distributions" title="Permanent link">&para;</a></h2>
 
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="pysatl_expert.distributions" class="doc doc-heading">
+            <code>pysatl_expert.distributions</code>
+
+
+<a href="#pysatl_expert.distributions" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Central registry of supported candidate distributions.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<h3 id="pysatl_expert.distributions-classes">Classes<a href="#pysatl_expert.distributions-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="pysatl_expert.distributions-functions">Functions:<a href="#pysatl_expert.distributions-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pysatl_expert.distributions.create_all_distributions" class="doc doc-heading">
+            <code class=" language-python"><span class="n">create_all_distributions</span><span class="p">()</span></code>
+
+<a href="#pysatl_expert.distributions.create_all_distributions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Instantiate every registered distribution adapter.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/distributions/__init__.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_all_distributions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AbstractDistribution</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Instantiate every registered distribution adapter."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">factory</span><span class="p">()</span> <span class="k">for</span> <span class="n">factory</span> <span class="ow">in</span> <span class="n">DISTRIBUTION_REGISTRY</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 
@@ -1173,16 +1378,16 @@
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AbstractDistribution(name, support) (pysatl_expert.core.distribution.AbstractDistribution)" href="../core/#pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</a></code></p>
+              Bases: <code><span title="pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</span></code></p>
 
 
 
-        <p>One-parameter implementation of the Exponential probability distribution.</p>
-<p>Characterized by a rate parameter (λ). Fixed at [0, inf) support,
-enabling early-fail validation for samples containing non-positive values.</p>
-<p>Mapping to SciPy: uses 'scale = 1/lambda' with location fixed to zero.</p>
+        <p>Fixed-origin implementation of the Exponential probability distribution.</p>
+<p>Characterized by rate parameter (λ = 1/scale) with loc fixed at zero.
+Support is (0, inf), matching the experiment generator used for training data.</p>
+<p>Mapping to SciPy: 'scale = 1/lambda', with <code>floc=0</code>.</p>
 
-        <p>Initializes the distribution with a theoretical support of [0, inf).</p>
+        <p>Initialize the distribution with fixed-origin support (0, inf).</p>
 
 
 
@@ -1197,11 +1402,15 @@ enabling early-fail validation for samples containing non-positive values.</p>
 <span class="normal">18</span>
 <span class="normal">19</span>
 <span class="normal">20</span>
-<span class="normal">21</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the distribution with a theoretical support of [0, inf).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;Exponential&quot;</span><span class="p">,</span> <span class="n">support</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Initialize the distribution with fixed-origin support (0, inf).</span>
+<span class="sd">    """</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"Exponential"</span><span class="p">,</span> <span class="n">support</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">support_inclusive</span><span class="o">=</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -1216,7 +1425,7 @@ enabling early-fail validation for samples containing non-positive values.</p>
 
 
 
-<h5 id="pysatl_expert.distributions.exponential.ExponentialDistribution-functions">Functions<a href="#pysatl_expert.distributions.exponential.ExponentialDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.distributions.exponential.ExponentialDistribution-functions">Methods:<a href="#pysatl_expert.distributions.exponential.ExponentialDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
@@ -1234,15 +1443,19 @@ enabling early-fail validation for samples containing non-positive values.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/exponential.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Evaluates the cumulative distribution function (CDF) for GoF assessment.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">expon</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;lambda&quot;</span><span class="p">])</span>
+<span class="sd">    """</span>
+    <span class="n">loc</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">]</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">expon</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">loc</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1260,22 +1473,22 @@ enabling early-fail validation for samples containing non-positive values.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Estimates the rate parameter (λ) via MLE with fixed location (floc=0).</p>
+        <p>Estimate rate parameter (λ) via MLE with location fixed at zero.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/exponential.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">25</span>
 <span class="normal">26</span>
 <span class="normal">27</span>
-<span class="normal">28</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Estimates the rate parameter (λ) via MLE with fixed location (floc=0).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">expon</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">floc</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;lambda&quot;</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">scale</span><span class="p">}</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Estimate rate parameter (λ) via MLE with location fixed at zero.</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">expon</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">floc</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"loc"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"scale"</span><span class="p">:</span> <span class="n">scale</span><span class="p">,</span> <span class="s2">"lambda"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">scale</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1298,15 +1511,58 @@ enabling early-fail validation for samples containing non-positive values.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/exponential.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">32</span>
 <span class="normal">33</span>
-<span class="normal">34</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Evaluates the probability density function (PDF).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">expon</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;lambda&quot;</span><span class="p">])</span>
+<span class="sd">    """</span>
+    <span class="n">loc</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">]</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">expon</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">loc</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="pysatl_expert.distributions.exponential.ExponentialDistribution.prepare_criterion_input" class="doc doc-heading">
+            <code class=" language-python"><span class="n">prepare_criterion_input</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.distributions.exponential.ExponentialDistribution.prepare_criterion_input" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Standardize observations for canonical Exponential criteria.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/distributions/exponential.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prepare_criterion_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Standardize observations for canonical Exponential criteria."""</span>
+    <span class="n">observations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_standardize_criterion_input</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">],</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">],</span>
+        <span class="n">positive_support</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">observations</span><span class="p">,</span> <span class="p">{</span><span class="s2">"lam"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1373,16 +1629,15 @@ enabling early-fail validation for samples containing non-positive values.</p>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AbstractDistribution(name, support) (pysatl_expert.core.distribution.AbstractDistribution)" href="../core/#pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</a></code></p>
+              Bases: <code><span title="pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</span></code></p>
 
 
 
         <p>Two-parameter implementation of the Normal (Gaussian) probability distribution.</p>
-<p>Defined by mean (mu) and standard deviation (std). Features universal
-support (-inf, inf), making it mathematically compatible with any real-valued sample.</p>
+<p>Defined by mean (mu) and standard deviation (std) with universal support (-inf, inf).</p>
 <p>Mapping to SciPy: 'mu' maps to 'loc', 'std' maps to 'scale'.</p>
 
-        <p>Initializes the distribution with universal theoretical support (-inf, inf).</p>
+        <p>Initialize the Normal distribution with support (-inf, inf).</p>
 
 
 
@@ -1393,15 +1648,11 @@ support (-inf, inf), making it mathematically compatible with any real-valued sa
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>pysatl_expert/distributions/normal.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">17</span>
-<span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the distribution with universal theoretical support (-inf, inf).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;Normal&quot;</span><span class="p">,</span> <span class="n">support</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span>
+                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Initialize the Normal distribution with support (-inf, inf)."""</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Normal"</span><span class="p">,</span> <span class="n">support</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -1416,7 +1667,7 @@ support (-inf, inf), making it mathematically compatible with any real-valued sa
 
 
 
-<h5 id="pysatl_expert.distributions.normal.NormalDistribution-functions">Functions<a href="#pysatl_expert.distributions.normal.NormalDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.distributions.normal.NormalDistribution-functions">Methods:<a href="#pysatl_expert.distributions.normal.NormalDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
@@ -1429,20 +1680,102 @@ support (-inf, inf), making it mathematically compatible with any real-valued sa
 
     <div class="doc doc-contents ">
 
-        <p>Evaluates the cumulative distribution function (CDF) for GoF analysis.</p>
+        <p>Evaluate the Gaussian cumulative distribution function (CDF).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Array of values at which to evaluate the CDF.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>params</code>
+            </td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimated parameter dictionary with 'mu' and 'std'.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>np.ndarray: Computed CDF values.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/normal.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Evaluates the cumulative distribution function (CDF) for GoF analysis.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;mu&quot;</span><span class="p">],</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;std&quot;</span><span class="p">])</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Evaluate the Gaussian cumulative distribution function (CDF).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data (np.ndarray): Array of values at which to evaluate the CDF.</span>
+<span class="sd">        params (dict): Estimated parameter dictionary with 'mu' and 'std'.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        np.ndarray: Computed CDF values.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"mu"</span><span class="p">],</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"std"</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1460,22 +1793,86 @@ support (-inf, inf), making it mathematically compatible with any real-valued sa
 
     <div class="doc doc-contents ">
 
-        <p>Estimates 'mu' and 'std' parameters via Maximum Likelihood Estimation (MLE).</p>
+        <p>Estimate mean (mu) and standard deviation (std) via MLE.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>1D array of sample observations.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>dict[str, float]: Map containing 'mu' and 'std' parameters.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/normal.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">23</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
 <span class="normal">24</span>
 <span class="normal">25</span>
 <span class="normal">26</span>
 <span class="normal">27</span>
-<span class="normal">28</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Estimates &#39;mu&#39; and &#39;std&#39; parameters via Maximum Likelihood Estimation (MLE).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="normal">28</span>
+<span class="normal">29</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Estimate mean (mu) and standard deviation (std) via MLE.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data (np.ndarray): 1D array of sample observations.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        dict[str, float]: Map containing 'mu' and 'std' parameters.</span>
+<span class="sd">    """</span>
     <span class="n">mu</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;mu&quot;</span><span class="p">:</span> <span class="n">mu</span><span class="p">,</span> <span class="s2">&quot;std&quot;</span><span class="p">:</span> <span class="n">std</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"mu"</span><span class="p">:</span> <span class="n">mu</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">:</span> <span class="n">std</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1493,20 +1890,131 @@ support (-inf, inf), making it mathematically compatible with any real-valued sa
 
     <div class="doc doc-contents ">
 
-        <p>Evaluates the Gaussian probability density function (PDF).</p>
+        <p>Evaluate the Gaussian probability density function (PDF).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Array of values at which to evaluate the PDF.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>params</code>
+            </td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimated parameter dictionary with 'mu' and 'std'.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="numpy.ndarray">ndarray</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>np.ndarray: Computed PDF values.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/normal.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">30</span>
-<span class="normal">31</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">31</span>
 <span class="normal">32</span>
 <span class="normal">33</span>
-<span class="normal">34</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Evaluates the Gaussian probability density function (PDF).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;mu&quot;</span><span class="p">],</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;std&quot;</span><span class="p">])</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Evaluate the Gaussian probability density function (PDF).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data (np.ndarray): Array of values at which to evaluate the PDF.</span>
+<span class="sd">        params (dict): Estimated parameter dictionary with 'mu' and 'std'.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        np.ndarray: Computed PDF values.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"mu"</span><span class="p">],</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"std"</span><span class="p">])</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="pysatl_expert.distributions.normal.NormalDistribution.prepare_criterion_input" class="doc doc-heading">
+            <code class=" language-python"><span class="n">prepare_criterion_input</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.distributions.normal.NormalDistribution.prepare_criterion_input" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Standardize observations for canonical Normal criteria.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/distributions/normal.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prepare_criterion_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Standardize observations for canonical Normal criteria."""</span>
+    <span class="n">observations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_standardize_criterion_input</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">[</span><span class="s2">"mu"</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s2">"std"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">observations</span><span class="p">,</span> <span class="p">{</span><span class="s2">"mean"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"var"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1573,17 +2081,16 @@ support (-inf, inf), making it mathematically compatible with any real-valued sa
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AbstractDistribution(name, support) (pysatl_expert.core.distribution.AbstractDistribution)" href="../core/#pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</a></code></p>
+              Bases: <code><span title="pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</span></code></p>
 
 
 
-        <p>Two-parameter implementation of the Weibull probability distribution (minimum).</p>
-<p>Defined by shape &copy; and scale parameters. Features [0, inf) support,
-allowing early-fail validation for non-positive data samples.</p>
-<p>Mapping to SciPy: uses 'weibull_min' with 'shape' mapped to 'c'
-and location fixed to zero.</p>
+        <p>Fixed-origin implementation of the Weibull probability distribution (minimum).</p>
+<p>Defined by shape &copy; and scale, with loc fixed at zero.
+Support is (0, inf), matching the experiment generator used for training data.</p>
+<p>Mapping to SciPy: uses 'weibull_min' with 'shape' mapped to 'c'.</p>
 
-        <p>Initializes the distribution with a theoretical support of [0, inf).</p>
+        <p>Initialize the distribution with fixed-origin support (0, inf).</p>
 
 
 
@@ -1594,15 +2101,15 @@ and location fixed to zero.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>pysatl_expert/distributions/weibull.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">18</span>
+                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">17</span>
+<span class="normal">18</span>
 <span class="normal">19</span>
 <span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the distribution with a theoretical support of [0, inf).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;Weibull&quot;</span><span class="p">,</span> <span class="n">support</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span>
+<span class="normal">21</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Initialize the distribution with fixed-origin support (0, inf).</span>
+<span class="sd">    """</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Weibull"</span><span class="p">,</span> <span class="n">support</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">support_inclusive</span><span class="o">=</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -1617,7 +2124,7 @@ and location fixed to zero.</p>
 
 
 
-<h5 id="pysatl_expert.distributions.weibull.WeibullDistribution-functions">Functions<a href="#pysatl_expert.distributions.weibull.WeibullDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.distributions.weibull.WeibullDistribution-functions">Methods:<a href="#pysatl_expert.distributions.weibull.WeibullDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
@@ -1635,15 +2142,17 @@ and location fixed to zero.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/weibull.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Evaluates the cumulative distribution function (CDF) for GoF analysis.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">weibull_min</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;shape&quot;</span><span class="p">],</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;scale&quot;</span><span class="p">])</span>
+<span class="sd">    """</span>
+    <span class="n">loc</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">weibull_min</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="n">loc</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1661,22 +2170,48 @@ and location fixed to zero.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Estimates 'shape' and 'scale' parameters via MLE with fixed location (floc=0).</p>
+        <p>Estimate shape and scale via MLE with location fixed at zero.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/weibull.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">24</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">23</span>
+<span class="normal">24</span>
 <span class="normal">25</span>
 <span class="normal">26</span>
 <span class="normal">27</span>
 <span class="normal">28</span>
-<span class="normal">29</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Estimates &#39;shape&#39; and &#39;scale&#39; parameters via MLE with fixed location (floc=0).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">shape</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">weibull_min</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">floc</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;shape&quot;</span><span class="p">:</span> <span class="n">shape</span><span class="p">,</span> <span class="s2">&quot;scale&quot;</span><span class="p">:</span> <span class="n">scale</span><span class="p">}</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Estimate shape and scale via MLE with location fixed at zero.</span>
+<span class="sd">    """</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Weibull fitting requires a non-empty finite sample"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">values</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Weibull fitting requires strictly positive observations"</span><span class="p">)</span>
+    <span class="n">reference_scale</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">reference_scale</span><span class="p">)</span> <span class="ow">or</span> <span class="n">reference_scale</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Weibull fitting requires a non-constant finite sample"</span><span class="p">)</span>
+    <span class="n">standardized</span> <span class="o">=</span> <span class="n">values</span> <span class="o">/</span> <span class="n">reference_scale</span>
+    <span class="n">shape</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">weibull_min</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">standardized</span><span class="p">,</span> <span class="n">floc</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"shape"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">shape</span><span class="p">),</span>
+        <span class="s2">"loc"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="s2">"scale"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">scale</span> <span class="o">*</span> <span class="n">reference_scale</span><span class="p">),</span>
+    <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1699,15 +2234,56 @@ and location fixed to zero.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>pysatl_expert/distributions/weibull.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Evaluates the Weibull probability density function (PDF).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">weibull_min</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;shape&quot;</span><span class="p">],</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;scale&quot;</span><span class="p">])</span>
+<span class="sd">    """</span>
+    <span class="n">loc</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">st</span><span class="o">.</span><span class="n">weibull_min</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="n">loc</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">params</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">])</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="pysatl_expert.distributions.weibull.WeibullDistribution.prepare_criterion_input" class="doc doc-heading">
+            <code class=" language-python"><span class="n">prepare_criterion_input</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.distributions.weibull.WeibullDistribution.prepare_criterion_input" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Standardize observations for canonical Weibull criteria.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/distributions/weibull.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prepare_criterion_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Standardize observations for canonical Weibull criteria."""</span>
+    <span class="n">observations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_standardize_criterion_input</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">],</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">],</span>
+        <span class="n">positive_support</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">observations</span><span class="p">,</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">])}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1766,7 +2342,7 @@ and location fixed to zero.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../core/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Core">
+          <a href="../strategy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ML adapter">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1776,27 +2352,11 @@ and location fixed to zero.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Core
+                ML adapter
               </div>
             </div>
           </a>
         
-        
-          
-          <a href="../models/" class="md-footer__link md-footer__link--next" aria-label="Next: Models">
-            <div class="md-footer__title">
-              <span class="md-footer__direction">
-                Next
-              </span>
-              <div class="md-ellipsis">
-                Models
-              </div>
-            </div>
-            <div class="md-footer__button md-icon">
-              
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
-            </div>
-          </a>
         
       </nav>
     

@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://pysatl-expert.readthedocs.io/en/latest/stable/reference/strategy/">
       
       
-        <link rel="prev" href="../models/">
+        <link rel="prev" href="../criteria/">
       
       
-        <link rel="next" href="../criteria/">
+        <link rel="next" href="../distributions/">
       
       
       <link rel="icon" href="../../images/logo.jpeg">
@@ -24,7 +24,7 @@
     
     
       
-        <title>Strategy - PySATL</title>
+        <title>ML adapter - PySATL</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#strategy" class="md-skip">
+        <a href="#rf-method-adapter" class="md-skip">
           Skip to content
         </a>
       
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Strategy
+              ML adapter
             
           </span>
         </div>
@@ -250,7 +250,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../core/" class="md-tabs__link">
+        <a href="../main/" class="md-tabs__link">
           
   
   API Reference
@@ -379,32 +379,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../core/" class="md-nav__link">
+      <a href="../main/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Core
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../distributions/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Distributions
+    Entry points
   </span>
   
 
@@ -425,7 +404,49 @@
         
   
   <span class="md-ellipsis">
-    Models
+    Results and reporting
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../core/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Method contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../criteria/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Statistics and procedures
   </span>
   
 
@@ -448,12 +469,14 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
   
   <span class="md-ellipsis">
-    Strategy
+    ML adapter
   </span>
   
 
@@ -464,7 +487,7 @@
         
   
   <span class="md-ellipsis">
-    Strategy
+    ML adapter
   </span>
   
 
@@ -476,6 +499,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -484,26 +509,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#strategy" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy" class="md-nav__link">
     <span class="md-ellipsis">
-      Strategy
+      ml_strategy
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      heuristic_strategy
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="heuristic_strategy">
+    <nav class="md-nav" aria-label="ml_strategy">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy-classes" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -513,29 +529,62 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy" class="md-nav__link">
     <span class="md-ellipsis">
-      HeuristicStrategy
+      MLStrategy
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="HeuristicStrategy">
+    <nav class="md-nav" aria-label="MLStrategy">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy-functions" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy-attributes" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Attributes
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Attributes">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.predict_report" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.feature_names" class="md-nav__link">
     <span class="md-ellipsis">
-      predict_report
+      feature_names
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.required_features" class="md-nav__link">
+    <span class="md-ellipsis">
+      required_features
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.predict" class="md-nav__link">
+    <span class="md-ellipsis">
+      predict
     </span>
   </a>
   
@@ -553,6 +602,15 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
   
 </li>
         
@@ -577,32 +635,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../criteria/" class="md-nav__link">
+      <a href="../distributions/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Criteria
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../main/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Main
+    Distributions
   </span>
   
 
@@ -638,6 +675,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -646,26 +685,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#strategy" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy" class="md-nav__link">
     <span class="md-ellipsis">
-      Strategy
+      ml_strategy
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      heuristic_strategy
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="heuristic_strategy">
+    <nav class="md-nav" aria-label="ml_strategy">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy-classes" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -675,29 +705,62 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy" class="md-nav__link">
     <span class="md-ellipsis">
-      HeuristicStrategy
+      MLStrategy
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="HeuristicStrategy">
+    <nav class="md-nav" aria-label="MLStrategy">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy-functions" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy-attributes" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Attributes
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Attributes">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.predict_report" class="md-nav__link">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.feature_names" class="md-nav__link">
     <span class="md-ellipsis">
-      predict_report
+      feature_names
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.required_features" class="md-nav__link">
+    <span class="md-ellipsis">
+      required_features
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.predict" class="md-nav__link">
+    <span class="md-ellipsis">
+      predict
     </span>
   </a>
   
@@ -715,6 +778,15 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.strategy.ml_strategy-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
   
 </li>
         
@@ -741,20 +813,21 @@
   
 
 
-  <h1>Strategy</h1>
-
-<h2 id="strategy">Strategy<a class="headerlink" href="#strategy" title="Permanent link">&para;</a></h2>
+<h1 id="rf-method-adapter">RF method adapter<a class="headerlink" href="#rf-method-adapter" title="Permanent link">&para;</a></h1>
+<p><code>MLStrategy</code> is the adapter for the hierarchical Random Forest artifact. It maps an <code>AnalysisResult</code> to the feature names and order in a verified model schema. This is a special ready-method integration; it does not define the general Expert API or train a model.</p>
+<p>The command line and <code>recommend_ml</code> require a trusted model file with an adjacent manifest. The manifest is checked before deserialization and analysis. The package does not include a trained bundle; any supplied bundle must match the installed <code>pysatl-criterion</code> revision (<code>v1.0.0</code>, commit <code>3685d7e746fd7c175e18dc9b113f1db0d4fe3455</code>) and exact feature schema.</p>
+<p>Scores are uncalibrated model outputs, not probabilities that a statistical hypothesis is true. A matching feature name alone does not prove that a statistic has the semantics expected by an artifact. See <a href="../models/#trusted-model-artifacts">trusted model artifacts</a> and <a href="../criteria/">statistics and procedure results</a>.</p>
 
 
 <div class="doc doc-object doc-module">
 
 
 
-<h2 id="pysatl_expert.strategy.heuristic_strategy" class="doc doc-heading">
-            <code>pysatl_expert.strategy.heuristic_strategy</code>
+<h2 id="pysatl_expert.strategy.ml_strategy" class="doc doc-heading">
+            <code>pysatl_expert.strategy.ml_strategy</code>
 
 
-<a href="#pysatl_expert.strategy.heuristic_strategy" class="headerlink" title="Permanent link">&para;</a></h2>
+<a href="#pysatl_expert.strategy.ml_strategy" class="headerlink" title="Permanent link">&para;</a></h2>
 
     <div class="doc doc-contents first">
 
@@ -775,89 +848,25 @@
 
 
 
-<h3 id="pysatl_expert.strategy.heuristic_strategy-classes">Classes<a href="#pysatl_expert.strategy.heuristic_strategy-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="pysatl_expert.strategy.ml_strategy-classes">Classes<a href="#pysatl_expert.strategy.ml_strategy-classes" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-class">
 
 
 
-<h4 id="pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy" class="doc doc-heading">
-            <code>HeuristicStrategy</code>
+<h4 id="pysatl_expert.strategy.ml_strategy.MLStrategy" class="doc doc-heading">
+              <code class=" language-python"><span class="n">MLStrategy</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span></code>
 
-
-<a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#pysatl_expert.strategy.ml_strategy.MLStrategy" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AbstractStrategy (pysatl_expert.core.strategy.AbstractStrategy)" href="../core/#pysatl_expert.core.strategy.AbstractStrategy">AbstractStrategy</a></code></p>
 
 
 
-        <p>Implements a rule-based heuristic strategy for distribution selection.</p>
-<p>This strategy aggregates diverse Goodness-of-Fit (GoF) statistics into a single
-scalar 'penalty' metric to determine the best candidate. Since different
-statistical tests operate on different scales (e.g., p-values vs. statistic values),
-this class applies normalization factors to make them comparable.</p>
-<p>The decision logic incorporates:
-1.  <strong>Normalization</strong>: Scaling deviations (e.g., Gini index) to match the
-    magnitude of standard statistics (e.g., Anderson-Darling).
-2.  <strong>Occam's Razor</strong>: Applying a complexity penalty to multi-parameter
-    distributions (e.g., Weibull) to prefer simpler models (e.g., Exponential)
-    when fits are comparable.
-3.  <strong>Inversion</strong>: converting maximization metrics (like Shapiro-Wilk p-value)
-    into minimization penalties.</p>
+        <p>Classify raw GoF feature vectors using a pre-trained Random Forest.</p>
 
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.GINI_NORMALIZATION_SCALE">GINI_NORMALIZATION_SCALE</span></code></td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Scaling factor for Gini index deviation.
-The index theoretical variance is small (&lt; 0.05), so it is scaled up
-to match the magnitude of AD statistics (~1.0).</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.MODEL_COMPLEXITY_PENALTY">MODEL_COMPLEXITY_PENALTY</span></code></td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Additive penalty for the Weibull
-distribution (2 parameters) to prevent overfitting against the
-Exponential distribution (1 parameter).</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.SHAPIRO_INVERSE_SCALE">SHAPIRO_INVERSE_SCALE</span></code></td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Factor to convert (1 - W) into a penalty score.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
+        <p>Load a trusted model and validate its feature schema.</p>
 
 
 
@@ -866,6 +875,63 @@ Exponential distribution (1 parameter).</p>
 
 
 
+                  <details class="mkdocstrings-source">
+                    <summary>Source code in <code>pysatl_expert/strategy/ml_strategy.py</code></summary>
+                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Load a trusted model and validate its feature schema."""</span>
+    <span class="n">p_model</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">p_model</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model file not found: </span><span class="si">{</span><span class="n">p_model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">manifest</span> <span class="o">=</span> <span class="n">verify_model_manifest</span><span class="p">(</span><span class="n">p_model</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_artifact_identity</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"sha256"</span><span class="p">],</span>
+        <span class="s2">"identifier"</span><span class="p">:</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"filename"</span><span class="p">],</span>
+        <span class="s2">"feature_schema"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"feature_schema"</span><span class="p">][</span><span class="s2">"sha256"</span><span class="p">],</span>
+            <span class="s2">"names"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">manifest</span><span class="p">[</span><span class="s2">"feature_schema"</span><span class="p">][</span><span class="s2">"names"</span><span class="p">]),</span>
+        <span class="p">},</span>
+    <span class="p">}</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_feature_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">manifest</span><span class="p">[</span><span class="s2">"feature_schema"</span><span class="p">][</span><span class="s2">"names"</span><span class="p">])</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="n">p_model</span><span class="p">)</span>
+        <span class="n">validate_loaded_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">manifest</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loaded Random Forest model from </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">model_path</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Failed to load model: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">_class_names</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">classes_</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Model classes: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_class_names</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+                  </details>
 
 
 
@@ -875,94 +941,104 @@ Exponential distribution (1 parameter).</p>
 
 
 
+<h5 id="pysatl_expert.strategy.ml_strategy.MLStrategy-attributes">Attributes<a href="#pysatl_expert.strategy.ml_strategy.MLStrategy-attributes" class="headerlink" title="Permanent link">&para;</a></h5>
+
+<div class="doc doc-object doc-attribute">
 
 
 
-<h5 id="pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy-functions">Functions<a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h6 id="pysatl_expert.strategy.ml_strategy.MLStrategy.feature_names" class="doc doc-heading">
+            <code class=" language-python"><span class="n">feature_names</span></code>
 
-<div class="doc doc-object doc-function">
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
 
-
-<h6 id="pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.predict_report" class="doc doc-heading">
-            <code class=" language-python"><span class="n">predict_report</span><span class="p">(</span><span class="n">base_fv</span><span class="p">,</span> <span class="n">bootstrap_fvs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
-
-<a href="#pysatl_expert.strategy.heuristic_strategy.HeuristicStrategy.predict_report" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.feature_names" class="headerlink" title="Permanent link">&para;</a></h6>
 
 
     <div class="doc doc-contents ">
 
-        <p>Generates the final identification report using original data and bootstrap voting.</p>
+        <p>Return the exact ordered schema stored with the loaded model.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h6 id="pysatl_expert.strategy.ml_strategy.MLStrategy.required_features" class="doc doc-heading">
+            <code class=" language-python"><span class="n">required_features</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.required_features" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the full-schema columns actually consumed by the loaded model.</p>
+
+    </div>
+
+</div>
+
+
+<h5 id="pysatl_expert.strategy.ml_strategy.MLStrategy-functions">Methods:<a href="#pysatl_expert.strategy.ml_strategy.MLStrategy-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="pysatl_expert.strategy.ml_strategy.MLStrategy.predict" class="doc doc-heading">
+            <code class=" language-python"><span class="n">predict</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">analysis</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.strategy.ml_strategy.MLStrategy.predict" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the canonical label and class scores for a catalog analysis.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/strategy/heuristic_strategy.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">predict_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_fv</span><span class="p">:</span> <span class="n">FeatureVector</span><span class="p">,</span> <span class="n">bootstrap_fvs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Report</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Generates the final identification report using original data and bootstrap voting.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">base_scores</span> <span class="o">=</span> <span class="n">base_fv</span><span class="o">.</span><span class="n">candidates_scores</span>
-
-    <span class="n">ranks</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="n">active_dists</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">base_scores</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="k">if</span> <span class="n">base_scores</span><span class="p">[</span><span class="n">d</span><span class="p">]]</span>
-    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">active_dists</span><span class="p">:</span>
-        <span class="n">ranks</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calculate_penalty</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">base_scores</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">bootstrap_fvs</span><span class="p">:</span>
-        <span class="n">winner</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_choose_winner_from_fv</span><span class="p">(</span><span class="n">base_fv</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">Report</span><span class="p">(</span><span class="n">winner</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">base_scores</span><span class="p">,</span> <span class="n">final_ranks</span><span class="o">=</span><span class="n">ranks</span><span class="p">)</span>
-
-    <span class="n">votes</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">fv</span> <span class="ow">in</span> <span class="n">bootstrap_fvs</span><span class="p">:</span>
-        <span class="n">w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_choose_winner_from_fv</span><span class="p">(</span><span class="n">fv</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">w</span> <span class="o">!=</span> <span class="s2">&quot;None&quot;</span><span class="p">:</span>
-            <span class="n">votes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">votes</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">Report</span><span class="p">(</span><span class="s2">&quot;None&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">base_scores</span><span class="p">)</span>
-
-    <span class="n">vote_counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">votes</span><span class="p">)</span>
-    <span class="n">winner</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">vote_counts</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">confidence</span> <span class="o">=</span> <span class="n">count</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">votes</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">Report</span><span class="p">(</span>
-        <span class="n">distribution_name</span><span class="o">=</span><span class="n">winner</span><span class="p">,</span>
-        <span class="n">confidence</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="n">confidence</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
-        <span class="n">all_scores</span><span class="o">=</span><span class="n">base_scores</span><span class="p">,</span>
-        <span class="n">final_ranks</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">vote_counts</span><span class="p">),</span>
+              <summary>Source code in <code>pysatl_expert/strategy/ml_strategy.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">analysis</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the canonical label and class scores for a catalog analysis."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">analysis</span><span class="o">.</span><span class="n">statistics</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Catalog analysis has no statistic results for RF input"</span><span class="p">)</span>
+    <span class="n">vector</span> <span class="o">=</span> <span class="n">FeatureVector</span><span class="p">(</span><span class="n">analysis</span><span class="o">.</span><span class="n">sample_stats</span><span class="p">,</span> <span class="n">analysis</span><span class="o">.</span><span class="n">statistics</span><span class="p">)</span>
+    <span class="n">raw_vector</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+        <span class="n">vector</span><span class="o">.</span><span class="n">as_flat_list</span><span class="p">(</span><span class="n">feature_names</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
     <span class="p">)</span>
+    <span class="n">probabilities</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">evidence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_infer</span><span class="p">(</span><span class="n">raw_vector</span><span class="p">)</span>
+    <span class="n">winner</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_class_names</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">probabilities</span><span class="p">))]</span>
+    <span class="n">artifact</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_artifact_identity"</span><span class="p">,</span> <span class="p">{}))</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"label"</span><span class="p">:</span> <span class="n">winner</span><span class="p">,</span>
+        <span class="s2">"scores"</span><span class="p">:</span> <span class="n">scores</span><span class="p">,</span>
+        <span class="s2">"evidence"</span><span class="p">:</span> <span class="n">evidence</span><span class="p">,</span>
+        <span class="s2">"artifact"</span><span class="p">:</span> <span class="n">artifact</span><span class="p">,</span>
+    <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -976,7 +1052,7 @@ Exponential distribution (1 parameter).</p>
     </div>
 
 </div>
-
+<h3 id="pysatl_expert.strategy.ml_strategy-functions">Functions:<a href="#pysatl_expert.strategy.ml_strategy-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
 
@@ -1021,7 +1097,7 @@ Exponential distribution (1 parameter).</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../models/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Models">
+          <a href="../criteria/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Statistics and procedures">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1031,20 +1107,20 @@ Exponential distribution (1 parameter).</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Models
+                Statistics and procedures
               </div>
             </div>
           </a>
         
         
           
-          <a href="../criteria/" class="md-footer__link md-footer__link--next" aria-label="Next: Criteria">
+          <a href="../distributions/" class="md-footer__link md-footer__link--next" aria-label="Next: Distributions">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Criteria
+                Distributions
               </div>
             </div>
             <div class="md-footer__button md-icon">

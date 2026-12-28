@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://pysatl-expert.readthedocs.io/en/latest/stable/reference/criteria/">
       
       
-        <link rel="prev" href="../strategy/">
+        <link rel="prev" href="../core/">
       
       
-        <link rel="next" href="../main/">
+        <link rel="next" href="../strategy/">
       
       
       <link rel="icon" href="../../images/logo.jpeg">
@@ -24,7 +24,7 @@
     
     
       
-        <title>Criteria - PySATL</title>
+        <title>Statistics and procedures - PySATL</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#criteria" class="md-skip">
+        <a href="#statistics-and-procedure-results" class="md-skip">
           Skip to content
         </a>
       
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Criteria
+              Statistics and procedures
             
           </span>
         </div>
@@ -250,7 +250,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../core/" class="md-tabs__link">
+        <a href="../main/" class="md-tabs__link">
           
   
   API Reference
@@ -379,32 +379,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../core/" class="md-nav__link">
+      <a href="../main/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Core
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../distributions/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Distributions
+    Entry points
   </span>
   
 
@@ -425,7 +404,7 @@
         
   
   <span class="md-ellipsis">
-    Models
+    Results and reporting
   </span>
   
 
@@ -442,11 +421,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../strategy/" class="md-nav__link">
+      <a href="../core/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Strategy
+    Method contracts
   </span>
   
 
@@ -469,12 +448,14 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
   
   <span class="md-ellipsis">
-    Criteria
+    Statistics and procedures
   </span>
   
 
@@ -485,7 +466,7 @@
         
   
   <span class="md-ellipsis">
-    Criteria
+    Statistics and procedures
   </span>
   
 
@@ -497,6 +478,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -505,41 +488,35 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#criteria" class="md-nav__link">
+  <a href="#why-catalog-entries-are-skipped" class="md-nav__link">
     <span class="md-ellipsis">
-      Criteria
+      Why catalog entries are skipped
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Criteria">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#calculate" class="md-nav__link">
-    <span class="md-ellipsis">
-      Calculate
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic" class="md-nav__link">
+  <a href="#catalog-and-selectors" class="md-nav__link">
     <span class="md-ellipsis">
-      generic
+      Catalog and selectors
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="generic">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.catalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      catalog
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="catalog">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic-classes" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -549,36 +526,31 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.CriterionSpec" class="md-nav__link">
     <span class="md-ellipsis">
-      GenericCriterion
+      CriterionSpec
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="GenericCriterion">
+    <nav class="md-nav" aria-label="CriterionSpec">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion-functions" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.CriterionSpec-attributes" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Attributes
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Attributes">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion.calculate" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.CriterionSpec.feature_name" class="md-nav__link">
     <span class="md-ellipsis">
-      calculate
+      feature_name
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -593,11 +565,16 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#selectors" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.SkippedCriterion" class="md-nav__link">
     <span class="md-ellipsis">
-      Selectors
+      SkippedCriterion
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -607,17 +584,17 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector" class="md-nav__link">
     <span class="md-ellipsis">
-      simple_selector
+      selector
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="simple_selector">
+    <nav class="md-nav" aria-label="selector">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector-classes" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -627,27 +604,27 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector" class="md-nav__link">
     <span class="md-ellipsis">
-      SimpleCriterionSelector
+      CriterionSelector
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="SimpleCriterionSelector">
+    <nav class="md-nav" aria-label="CriterionSelector">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector-functions" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector.get_applicable_criteria" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector.get_applicable_criteria" class="md-nav__link">
     <span class="md-ellipsis">
       get_applicable_criteria
     </span>
@@ -662,6 +639,168 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.selectors.selector-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configured-criterion-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      Configured Criterion adapter
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      criterion_adapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="criterion_adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Classes
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      CriterionAdapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CriterionAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.execute_prepared" class="md-nav__link">
+    <span class="md-ellipsis">
+      execute_prepared
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.matches_identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      matches_identity
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionStatistic" class="md-nav__link">
+    <span class="md-ellipsis">
+      CriterionStatistic
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scipy-procedure-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      SciPy procedure adapter
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.scipy_adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      scipy_adapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="scipy_adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.scipy_adapter-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Classes
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.scipy_adapter.ScipyShapiroAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      ScipyShapiroAdapter
+    </span>
+  </a>
   
 </li>
         
@@ -691,11 +830,32 @@
   
   
     <li class="md-nav__item">
-      <a href="../main/" class="md-nav__link">
+      <a href="../strategy/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Main
+    ML adapter
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributions/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Distributions
   </span>
   
 
@@ -731,6 +891,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -739,41 +901,35 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#criteria" class="md-nav__link">
+  <a href="#why-catalog-entries-are-skipped" class="md-nav__link">
     <span class="md-ellipsis">
-      Criteria
+      Why catalog entries are skipped
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Criteria">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#calculate" class="md-nav__link">
-    <span class="md-ellipsis">
-      Calculate
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic" class="md-nav__link">
+  <a href="#catalog-and-selectors" class="md-nav__link">
     <span class="md-ellipsis">
-      generic
+      Catalog and selectors
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="generic">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.catalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      catalog
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="catalog">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic-classes" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -783,36 +939,31 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.CriterionSpec" class="md-nav__link">
     <span class="md-ellipsis">
-      GenericCriterion
+      CriterionSpec
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="GenericCriterion">
+    <nav class="md-nav" aria-label="CriterionSpec">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion-functions" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.CriterionSpec-attributes" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Attributes
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Attributes">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion.calculate" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.CriterionSpec.feature_name" class="md-nav__link">
     <span class="md-ellipsis">
-      calculate
+      feature_name
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -827,11 +978,16 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#selectors" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.catalog.SkippedCriterion" class="md-nav__link">
     <span class="md-ellipsis">
-      Selectors
+      SkippedCriterion
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -841,17 +997,17 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector" class="md-nav__link">
     <span class="md-ellipsis">
-      simple_selector
+      selector
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="simple_selector">
+    <nav class="md-nav" aria-label="selector">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector-classes" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -861,27 +1017,27 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector" class="md-nav__link">
     <span class="md-ellipsis">
-      SimpleCriterionSelector
+      CriterionSelector
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="SimpleCriterionSelector">
+    <nav class="md-nav" aria-label="CriterionSelector">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector-functions" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector.get_applicable_criteria" class="md-nav__link">
+  <a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector.get_applicable_criteria" class="md-nav__link">
     <span class="md-ellipsis">
       get_applicable_criteria
     </span>
@@ -896,6 +1052,168 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.selectors.selector-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configured-criterion-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      Configured Criterion adapter
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      criterion_adapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="criterion_adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Classes
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      CriterionAdapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CriterionAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.execute_prepared" class="md-nav__link">
+    <span class="md-ellipsis">
+      execute_prepared
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.matches_identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      matches_identity
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionStatistic" class="md-nav__link">
+    <span class="md-ellipsis">
+      CriterionStatistic
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.criterion_adapter-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Functions:
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scipy-procedure-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      SciPy procedure adapter
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.scipy_adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      scipy_adapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="scipy_adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.scipy_adapter-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Classes
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.criteria.adapters.scipy_adapter.ScipyShapiroAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      ScipyShapiroAdapter
+    </span>
+  </a>
   
 </li>
         
@@ -927,21 +1245,247 @@
   
 
 
-  <h1>Criteria</h1>
+<h1 id="statistics-and-procedure-results">Statistics and procedure results<a class="headerlink" href="#statistics-and-procedure-results" title="Permanent link">&para;</a></h1>
+<p>Catalog statistics are raw statistic values. A raw value is not a p-value or
+decision. In model-free analysis, the caller selects distribution names and
+statistic IDs explicitly. The RF path selects statistics from its validated
+model schema plus any explicitly requested <code>additional_statistics</code>; this
+special path does not calculate the entire registered catalog.</p>
+<p>Additional procedures declare their IDs and required fields. A procedure can
+return a raw statistic and, only when explicitly requested and permitted,
+calibrated evidence such as a p-value or critical values. Fitted-parameter
+raw statistics cannot use Criterion's simple-hypothesis calibrator. The
+provider is responsible for the method's applicability; the pipeline validates
+that the result matches the request but does not establish scientific validity.
+Catalog procedures preserve their full <code>ProcedureResult</code> in
+<code>AnalysisResult.procedure_results</code>, keyed by IDs such as <code>normal__ad</code>.</p>
+<p>The current dependency is <code>pysatl-criterion</code> <code>main</code> (<code>v1.0.0</code>, commit
+<code>3685d7e746fd7c175e18dc9b113f1db0d4fe3455</code>). API names and available statistics
+are discovered dynamically from this installed revision.</p>
+<p><code>CriterionAdapter</code> reads parameter values, supported hypotheses, alternatives,
+and versioned statistic configuration. Its <code>parameter_mode</code> distinguishes a
+family hypothesis, explicitly known parameters, and parameters fitted from the
+analyzed sample. For a family hypothesis, catalog evaluation uses the original
+sample; where the statistic only accepts fixed parameters, the catalog supplies
+fitted canonical coordinates for the raw statistic. Catalog results retain that
+identity, including source, parameterization, configuration, alternative, and
+parameter mode. Fitted catalog results also record <code>preprocessing</code>: the
+preparation method and fitted parameter snapshot. An empty mapping means
+original observations, as used by a direct <code>CriterionAdapter</code>. A failed fit does
+not block statistics with a supported empty family hypothesis; fitted statistics
+and legacy scalar criteria without an explicit <code>requires_fit = False</code> remain
+unavailable. Distribution support checks still apply before calculation.
+<code>GenericCriterion.calculate</code> remains a scalar wrapper over <code>evaluate</code>.</p>
+<h2 id="why-catalog-entries-are-skipped">Why catalog entries are skipped<a class="headerlink" href="#why-catalog-entries-are-skipped" title="Permanent link">&para;</a></h2>
+<p>These exclusions are already applied when the shared runtime catalog is built.
+They therefore apply to model-free analysis as well as RF analysis; naming an
+excluded ID explicitly does not enable it. <code>CriterionSelector</code> validates
+requested IDs against <code>CRITERIA_SPECS</code>, so an excluded ID remains unavailable.
+The public <code>analyze_sample</code> API has no override to re-enable excluded IDs;
+explicit selection is limited to the active catalog.</p>
+<p>The recorded reasons fall into distinct groups:</p>
+<table>
+<thead>
+<tr>
+<th>Recorded reason</th>
+<th>Statistic IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exact duplicates in the completed raw dataset</td>
+<td><code>beta__lillie</code> = <code>beta__ks</code>; <code>lognormal__rj</code> = <code>lognormal__lg</code>; <code>normal__rj</code> = <code>normal__lg</code>; <code>student__lillie</code> = <code>student__ks</code>; <code>uniform__censored_stein_u</code> = <code>uniform__stein_u</code> for uncensored generated samples; <code>uniform__lillie</code> = <code>uniform__ks</code>; <code>weibull__lillie</code> = <code>weibull__ks</code></td>
+</tr>
+<tr>
+<td>Recorded numerical or domain risks</td>
+<td><code>beta__chi2_pearson</code> (non-finite when expected bin frequencies are zero); <code>beta__mode</code> (formula invalid if either fitted shape is at most one); <code>exponential__ww</code> (unstable ratio after fitted-location canonicalization); <code>gamma__mt</code> (non-finite or above float32 range in the balanced pilot); <code>lognormal__glb</code>, <code>lognormal__zwa</code>, <code>lognormal__zwc</code> (non-finite in distribution tails); <code>lognormal__sh</code> (overflow for larger samples); <code>normal__glb</code>, <code>normal__zwa</code>, <code>normal__zwc</code> (non-finite in distribution tails); <code>normal__sh</code> (overflow for larger samples); <code>weibull__lt2</code>, <code>weibull__lt3</code> (numerically explosive exponential transform); <code>weibull__ls</code> (above float32 range in the balanced pilot); <code>weibull__mt</code> (non-finite or above float32 range in the balanced pilot); <code>weibull__chi2_pearson</code> (explodes when equal-width tail bins have near-zero expected probability)</td>
+</tr>
+</tbody>
+</table>
+<p>The code-level legacy blacklist is <code>bhs</code>, <code>kl_sup</code>, <code>cq*</code>, <code>rs</code>, <code>ahs</code>, <code>hp</code>,
+<code>independencenumber</code>, <code>cliquenumber</code>, <code>avgdegree</code>, <code>edgesnumber</code>, <code>maxdegree</code>,
+and <code>connectedcomponents</code>. The catalog records these as <code>blacklisted</code>, and <code>cq*</code>
+is separately marked <code>pending_validation</code>. To inspect the complete runtime list
+for the installed Criterion revision, read <code>SKIPPED_CRITERIA</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_expert.criteria.catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">SKIPPED_CRITERIA</span>
 
-<h2 id="criteria">Criteria<a class="headerlink" href="#criteria" title="Permanent link">&para;</a></h2>
-<h3 id="calculate">Calculate<a class="headerlink" href="#calculate" title="Permanent link">&para;</a></h3>
+<span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">SKIPPED_CRITERIA</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">full_code</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">distribution</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">short_code</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="catalog-and-selectors">Catalog and selectors<a class="headerlink" href="#catalog-and-selectors" title="Permanent link">&para;</a></h2>
 
 
 <div class="doc doc-object doc-module">
 
 
 
-<h2 id="pysatl_expert.criteria.calculate.generic" class="doc doc-heading">
-            <code>pysatl_expert.criteria.calculate.generic</code>
+<h2 id="pysatl_expert.criteria.catalog" class="doc doc-heading">
+            <code>pysatl_expert.criteria.catalog</code>
 
 
-<a href="#pysatl_expert.criteria.calculate.generic" class="headerlink" title="Permanent link">&para;</a></h2>
+<a href="#pysatl_expert.criteria.catalog" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Discover and classify goodness-of-fit statistics available to pysatl-expert.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<h3 id="pysatl_expert.criteria.catalog-classes">Classes<a href="#pysatl_expert.criteria.catalog-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.criteria.catalog.CriterionSpec" class="doc doc-heading">
+              <code class=" language-python"><span class="n">CriterionSpec</span><span class="p">(</span><span class="n">distribution</span><span class="p">,</span> <span class="n">short_code</span><span class="p">,</span> <span class="n">statistic_class</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#pysatl_expert.criteria.catalog.CriterionSpec" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Connect a feature name to its statistic implementation.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+<h5 id="pysatl_expert.criteria.catalog.CriterionSpec-attributes">Attributes<a href="#pysatl_expert.criteria.catalog.CriterionSpec-attributes" class="headerlink" title="Permanent link">&para;</a></h5>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h6 id="pysatl_expert.criteria.catalog.CriterionSpec.feature_name" class="doc doc-heading">
+            <code class=" language-python"><span class="n">feature_name</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#pysatl_expert.criteria.catalog.CriterionSpec.feature_name" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the feature name used by datasets and models.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.criteria.catalog.SkippedCriterion" class="doc doc-heading">
+              <code class=" language-python"><span class="n">SkippedCriterion</span><span class="p">(</span><span class="n">distribution</span><span class="p">,</span> <span class="n">short_code</span><span class="p">,</span> <span class="n">full_code</span><span class="p">,</span> <span class="n">reason</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#pysatl_expert.criteria.catalog.SkippedCriterion" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Describe a discovered criterion excluded from the current prototype.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="pysatl_expert.criteria.selectors.selector" class="doc doc-heading">
+            <code>pysatl_expert.criteria.selectors.selector</code>
+
+
+<a href="#pysatl_expert.criteria.selectors.selector" class="headerlink" title="Permanent link">&para;</a></h2>
 
     <div class="doc doc-contents first">
 
@@ -962,109 +1506,25 @@
 
 
 
-<h3 id="pysatl_expert.criteria.calculate.generic-classes">Classes<a href="#pysatl_expert.criteria.calculate.generic-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="pysatl_expert.criteria.selectors.selector-classes">Classes<a href="#pysatl_expert.criteria.selectors.selector-classes" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-class">
 
 
 
-<h4 id="pysatl_expert.criteria.calculate.generic.GenericCriterion" class="doc doc-heading">
-              <code class=" language-python"><span class="n">GenericCriterion</span><span class="p">(</span><span class="n">statistic_instance</span><span class="p">,</span> <span class="n">display_name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<h4 id="pysatl_expert.criteria.selectors.selector.CriterionSelector" class="doc doc-heading">
+              <code class=" language-python"><span class="n">CriterionSelector</span><span class="p">(</span><span class="n">registry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">feature_names</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
-<a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AbstractCriterion(name) (pysatl_expert.core.criterion.AbstractCriterion)" href="../core/#pysatl_expert.core.criterion.AbstractCriterion">AbstractCriterion</a></code></p>
+              Bases: <code><span title="pysatl_expert.core.criterion_selector.AbstractCriterionSelector">AbstractCriterionSelector</span></code></p>
 
 
 
-        <p>Adapter class for external statistical engines (e.g., 'pysatl-criterion').</p>
-<p>Integrates third-party mathematical implementations into the system's
-'AbstractCriterion' interface, ensuring scalability without code duplication.</p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.criteria.calculate.generic.GenericCriterion.engine">engine</span></code></td>
-            <td>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Underlying statistic instance (KS, AD, etc.) from the external library.</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.criteria.calculate.generic.GenericCriterion.name">name</span></code></td>
-            <td>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Criterion identifier resolved from the engine or custom display name.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-        <p>Wraps a concrete statistical engine.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>statistic_instance</code>
-            </td>
-            <td>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Low-level engine implementing 'execute_statistic()'.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>display_name</code>
-            </td>
-            <td>
-                  <code><span title="str">str</span> | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Optional override for the criterion's name.</p>
-              </div>
-            </td>
-            <td>
-                  <code>None</code>
-            </td>
-          </tr>
-      </tbody>
-    </table>
+        <p>Create adapters for all or a model-selected subset of available criteria.</p>
 
 
 
@@ -1074,28 +1534,26 @@
 
 
                   <details class="mkdocstrings-source">
-                    <summary>Source code in <code>pysatl_expert/criteria/calculate/generic.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">16</span>
+                    <summary>Source code in <code>pysatl_expert/criteria/selectors/selector.py</code></summary>
+                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
 <span class="normal">17</span>
 <span class="normal">18</span>
 <span class="normal">19</span>
 <span class="normal">20</span>
 <span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">statistic_instance</span><span class="p">,</span> <span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Wraps a concrete statistical engine.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        statistic_instance: Low-level engine implementing &#39;execute_statistic()&#39;.</span>
-<span class="sd">        display_name: Optional override for the criterion&#39;s name.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">name</span> <span class="o">=</span> <span class="n">display_name</span> <span class="ow">or</span> <span class="n">statistic_instance</span><span class="o">.</span><span class="n">code</span><span class="p">()</span>
-    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">engine</span> <span class="o">=</span> <span class="n">statistic_instance</span>
+<span class="normal">22</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">registry</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">CriterionSpec</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">feature_names</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">registry</span> <span class="o">=</span> <span class="n">CRITERIA_REGISTRY</span> <span class="k">if</span> <span class="n">registry</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">registry</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">feature_names</span><span class="p">)</span> <span class="k">if</span> <span class="n">feature_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_validate_requested_features</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GenericCriterion</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -1110,132 +1568,25 @@
 
 
 
-<h5 id="pysatl_expert.criteria.calculate.generic.GenericCriterion-functions">Functions<a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.criteria.selectors.selector.CriterionSelector-functions">Methods:<a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
 
-<h6 id="pysatl_expert.criteria.calculate.generic.GenericCriterion.calculate" class="doc doc-heading">
-            <code class=" language-python"><span class="n">calculate</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+<h6 id="pysatl_expert.criteria.selectors.selector.CriterionSelector.get_applicable_criteria" class="doc doc-heading">
+            <code class=" language-python"><span class="n">get_applicable_criteria</span><span class="p">(</span><span class="n">_data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">)</span></code>
 
-<a href="#pysatl_expert.criteria.calculate.generic.GenericCriterion.calculate" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.criteria.selectors.selector.CriterionSelector.get_applicable_criteria" class="headerlink" title="Permanent link">&para;</a></h6>
 
 
     <div class="doc doc-contents ">
 
-        <p>Computes the fit score by delegating math to the wrapped engine.
-Uses the candidate distribution's CDF as the theoretical basis.</p>
+        <p>Return criterion adapters selected for a candidate distribution.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/criteria/calculate/generic.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Computes the fit score by delegating math to the wrapped engine.</span>
-<span class="sd">    Uses the candidate distribution&#39;s CDF as the theoretical basis.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">cdf_vals</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="o">.</span><span class="n">execute_statistic</span><span class="p">(</span><span class="n">rvs</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">cdf_vals</span><span class="o">=</span><span class="n">cdf_vals</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-
-
-
-  </div>
-
-    </div>
-
-</div><h3 id="selectors">Selectors<a class="headerlink" href="#selectors" title="Permanent link">&para;</a></h3>
-
-
-<div class="doc doc-object doc-module">
-
-
-
-<h2 id="pysatl_expert.criteria.selectors.simple_selector" class="doc doc-heading">
-            <code>pysatl_expert.criteria.selectors.simple_selector</code>
-
-
-<a href="#pysatl_expert.criteria.selectors.simple_selector" class="headerlink" title="Permanent link">&para;</a></h2>
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-<h3 id="pysatl_expert.criteria.selectors.simple_selector-classes">Classes<a href="#pysatl_expert.criteria.selectors.simple_selector-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-
-<div class="doc doc-object doc-class">
-
-
-
-<h4 id="pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector" class="doc doc-heading">
-              <code class=" language-python"><span class="n">SimpleCriterionSelector</span><span class="p">()</span></code>
-
-<a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AbstractCriterionSelector (pysatl_expert.core.criterion_selector.AbstractCriterionSelector)" href="../core/#pysatl_expert.core.criterion_selector.AbstractCriterionSelector">AbstractCriterionSelector</a></code></p>
-
-
-
-        <p>Standard implementation of the criterion selector.</p>
-<p>Maps supported distributions to their specific Goodness-of-Fit tests
-implemented in the external 'pysatl_criterion' library.</p>
-
-        <p>Initializes the selector with a predefined map of statistical tests.</p>
-
-
-
-
-
-
-
-
-                  <details class="mkdocstrings-source">
-                    <summary>Source code in <code>pysatl_expert/criteria/selectors/simple_selector.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
+              <summary>Source code in <code>pysatl_expert/criteria/selectors/selector.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">33</span>
 <span class="normal">34</span>
 <span class="normal">35</span>
 <span class="normal">36</span>
@@ -1247,26 +1598,134 @@ implemented in the external 'pysatl_criterion' library.</p>
 <span class="normal">42</span>
 <span class="normal">43</span>
 <span class="normal">44</span>
-<span class="normal">45</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the selector with a predefined map of statistical tests.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_criteria_map</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;Normal&quot;</span><span class="p">:</span> <span class="p">[</span>
-            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">AndersonDarlingNormalityGofStatistic</span><span class="p">(),</span> <span class="s2">&quot;anderson_darling&quot;</span><span class="p">),</span>
-            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">ShapiroWilkNormalityGofStatistic</span><span class="p">(),</span> <span class="s2">&quot;shapiro_wilk&quot;</span><span class="p">),</span>
-        <span class="p">],</span>
-        <span class="s2">&quot;Exponential&quot;</span><span class="p">:</span> <span class="p">[</span>
-            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">GiniExponentialityGofStatistic</span><span class="p">(),</span> <span class="s2">&quot;gini_index&quot;</span><span class="p">),</span>
-            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">MoranExponentialityGofStatistic</span><span class="p">(),</span> <span class="s2">&quot;moran_test&quot;</span><span class="p">),</span>
-        <span class="p">],</span>
-        <span class="s2">&quot;Weibull&quot;</span><span class="p">:</span> <span class="p">[</span>
-            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">AndersonDarlingWeibullGofStatistic</span><span class="p">(),</span> <span class="s2">&quot;anderson_darling&quot;</span><span class="p">),</span>
-            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">TikuSinghWeibullGofStatistic</span><span class="p">(),</span> <span class="s2">&quot;tiku_singh&quot;</span><span class="p">),</span>
-        <span class="p">],</span>
-    <span class="p">}</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_default_criteria</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="normal">45</span>
+<span class="normal">46</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_applicable_criteria</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AbstractCriterion</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return criterion adapters selected for a candidate distribution."""</span>
+    <span class="n">distribution_name</span> <span class="o">=</span> <span class="n">normalize_distribution_name</span><span class="p">(</span><span class="n">distribution</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">distribution_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">:</span>
+        <span class="n">specs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">distribution_name</span><span class="p">,</span> <span class="p">())</span>
+        <span class="n">selected</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">spec</span>
+            <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">specs</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">spec</span><span class="o">.</span><span class="n">feature_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">distribution_name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">GenericCriterion</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">statistic_class</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">short_code</span><span class="p">)</span> <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">selected</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">distribution_name</span><span class="p">])</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+<h3 id="pysatl_expert.criteria.selectors.selector-functions">Functions:<a href="#pysatl_expert.criteria.selectors.selector-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="configured-criterion-adapter">Configured Criterion adapter<a class="headerlink" href="#configured-criterion-adapter" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="pysatl_expert.criteria.adapters.criterion_adapter" class="doc doc-heading">
+            <code>pysatl_expert.criteria.adapters.criterion_adapter</code>
+
+
+<a href="#pysatl_expert.criteria.adapters.criterion_adapter" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Adapt a configured pysatl-criterion statistic to the Expert procedure contract.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<h3 id="pysatl_expert.criteria.adapters.criterion_adapter-classes">Classes<a href="#pysatl_expert.criteria.adapters.criterion_adapter-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter" class="doc doc-heading">
+              <code class=" language-python"><span class="n">CriterionAdapter</span><span class="p">(</span><span class="n">statistic</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">calibrate</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">calibration_method</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fitted</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Execute one Criterion instance and calibrate only its declared hypothesis.</p>
+
+
+
+
+
+
+
+
+                  <details class="mkdocstrings-source">
+                    <summary>Source code in <code>pysatl_expert/criteria/adapters/criterion_adapter.py</code></summary>
+                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">statistic</span><span class="p">:</span> <span class="n">CriterionStatistic</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">calibrate</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">calibration_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">fitted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="k">if</span> <span class="n">calibrate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">calibration_method</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"An explicit calibration method name is required"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"fitted must be a bool"</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">statistic</span> <span class="o">=</span> <span class="n">statistic</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">calibrate</span> <span class="o">=</span> <span class="n">calibrate</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">calibration_method</span> <span class="o">=</span> <span class="n">calibration_method</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">fitted</span> <span class="o">=</span> <span class="n">fitted</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -1281,38 +1740,214 @@ implemented in the external 'pysatl_criterion' library.</p>
 
 
 
-<h5 id="pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector-functions">Functions<a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter-functions">Methods:<a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
 
-<h6 id="pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector.get_applicable_criteria" class="doc doc-heading">
-            <code class=" language-python"><span class="n">get_applicable_criteria</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">)</span></code>
+<h6 id="pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.execute_prepared" class="doc doc-heading">
+            <code class=" language-python"><span class="n">execute_prepared</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span></code>
 
-<a href="#pysatl_expert.criteria.selectors.simple_selector.SimpleCriterionSelector.get_applicable_criteria" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.execute_prepared" class="headerlink" title="Permanent link">&para;</a></h6>
 
 
     <div class="doc doc-contents ">
 
-        <p>Retrieves the list of criteria mapped to the given distribution name.</p>
+        <p>Execute Criterion on prepared observations without mutating its engine.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/criteria/selectors/simple_selector.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_applicable_criteria</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Retrieves the list of criteria mapped to the given distribution name.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_criteria_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">distribution</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_criteria</span><span class="p">)</span>
+              <summary>Source code in <code>pysatl_expert/criteria/adapters/criterion_adapter.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span>
+<span class="normal">96</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">execute_prepared</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observations</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ProcedureResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Execute Criterion on prepared observations without mutating its engine."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">statistic</span><span class="o">.</span><span class="n">execute_statistic</span><span class="p">(</span><span class="n">rvs</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">ProcedureResult</span><span class="p">(</span><span class="n">statistic</span><span class="o">=</span><span class="n">finite_statistic</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_metadata</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
 
 </div>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.matches_identity" class="doc doc-heading">
+            <code class=" language-python"><span class="n">matches_identity</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionAdapter.matches_identity" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Check seeded evidence against the full procedure identity.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/criteria/adapters/criterion_adapter.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">matches_identity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">ProcedureResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Check seeded evidence against the full procedure identity."""</span>
+    <span class="n">metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_metadata</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">==</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">metadata</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">has_calibration</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">p_value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">critical_values</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitted</span> <span class="ow">and</span> <span class="n">has_calibration</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="n">has_calibration</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">calibration_method</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">calibration_method</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.criteria.adapters.criterion_adapter.CriterionStatistic" class="doc doc-heading">
+            <code>CriterionStatistic</code>
+
+
+<a href="#pysatl_expert.criteria.adapters.criterion_adapter.CriterionStatistic" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+
+
+
+        <p>The immutable statistic API exposed by pysatl-criterion.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+<h3 id="pysatl_expert.criteria.adapters.criterion_adapter-functions">Functions:<a href="#pysatl_expert.criteria.adapters.criterion_adapter-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="scipy-procedure-adapter">SciPy procedure adapter<a class="headerlink" href="#scipy-procedure-adapter" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="pysatl_expert.criteria.adapters.scipy_adapter" class="doc doc-heading">
+            <code>pysatl_expert.criteria.adapters.scipy_adapter</code>
+
+
+<a href="#pysatl_expert.criteria.adapters.scipy_adapter" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>SciPy Shapiro-Wilk test exposed through Expert's procedure contract.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<h3 id="pysatl_expert.criteria.adapters.scipy_adapter-classes">Classes<a href="#pysatl_expert.criteria.adapters.scipy_adapter-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.criteria.adapters.scipy_adapter.ScipyShapiroAdapter" class="doc doc-heading">
+            <code>ScipyShapiroAdapter</code>
+
+
+<a href="#pysatl_expert.criteria.adapters.scipy_adapter.ScipyShapiroAdapter" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Normality statistic and SciPy p-value; critical values are unavailable.</p>
+<p>SciPy computes W and p together, even when only W is requested. Its p-value
+may be inaccurate for samples above 5000, so this adapter withholds it.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1366,7 +2001,7 @@ implemented in the external 'pysatl_criterion' library.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../strategy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Strategy">
+          <a href="../core/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Method contracts">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1376,20 +2011,20 @@ implemented in the external 'pysatl_criterion' library.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Strategy
+                Method contracts
               </div>
             </div>
           </a>
         
         
           
-          <a href="../main/" class="md-footer__link md-footer__link--next" aria-label="Next: Main">
+          <a href="../strategy/" class="md-footer__link md-footer__link--next" aria-label="Next: ML adapter">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Main
+                ML adapter
               </div>
             </div>
             <div class="md-footer__button md-icon">

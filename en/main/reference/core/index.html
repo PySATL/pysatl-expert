@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://pysatl-expert.readthedocs.io/en/latest/stable/reference/core/">
       
       
-        <link rel="prev" href="../..">
+        <link rel="prev" href="../models/">
       
       
-        <link rel="next" href="../distributions/">
+        <link rel="next" href="../criteria/">
       
       
       <link rel="icon" href="../../images/logo.jpeg">
@@ -24,7 +24,7 @@
     
     
       
-        <title>Core - PySATL</title>
+        <title>Method contracts - PySATL</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#core-modules" class="md-skip">
+        <a href="#method-contracts" class="md-skip">
           Skip to content
         </a>
       
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Core
+              Method contracts
             
           </span>
         </div>
@@ -250,7 +250,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="./" class="md-tabs__link">
+        <a href="../main/" class="md-tabs__link">
           
   
   API Reference
@@ -376,6 +376,48 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../main/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Entry points
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Results and reporting
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -385,12 +427,14 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
   
   <span class="md-ellipsis">
-    Core
+    Method contracts
   </span>
   
 
@@ -401,7 +445,7 @@
         
   
   <span class="md-ellipsis">
-    Core
+    Method contracts
   </span>
   
 
@@ -413,6 +457,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -421,26 +467,35 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#core-modules" class="md-nav__link">
+  <a href="#runnable-technical-example" class="md-nav__link">
     <span class="md-ellipsis">
-      Core Modules
+      Runnable technical example
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion" class="md-nav__link">
+  <a href="#ready-methods-and-procedures" class="md-nav__link">
     <span class="md-ellipsis">
-      criterion
+      Ready methods and procedures
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="criterion">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation" class="md-nav__link">
+    <span class="md-ellipsis">
+      recommendation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="recommendation">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion-classes" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -450,27 +505,153 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion.AbstractCriterion" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation.AnalysisProvider" class="md-nav__link">
     <span class="md-ellipsis">
-      AbstractCriterion
+      AnalysisProvider
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="AbstractCriterion">
+    <nav class="md-nav" aria-label="AnalysisProvider">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion.AbstractCriterion-functions" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation.AnalysisProvider-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion.AbstractCriterion.calculate" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation.AnalysisProvider.__call__" class="md-nav__link">
+    <span class="md-ellipsis">
+      __call__
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      ProcedureAdapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ProcedureAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureAdapter-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureAdapter.evaluate" class="md-nav__link">
+    <span class="md-ellipsis">
+      evaluate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureRequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      ProcedureRequest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.RecommendationMethod" class="md-nav__link">
+    <span class="md-ellipsis">
+      RecommendationMethod
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RecommendationMethod">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.RecommendationMethod-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.RecommendationMethod.predict" class="md-nav__link">
+    <span class="md-ellipsis">
+      predict
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.StatisticProcedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      StatisticProcedure
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="StatisticProcedure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.StatisticProcedure-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.StatisticProcedure.calculate" class="md-nav__link">
     <span class="md-ellipsis">
       calculate
     </span>
@@ -499,191 +680,11 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector" class="md-nav__link">
+  <a href="#pipeline-components" class="md-nav__link">
     <span class="md-ellipsis">
-      criterion_selector
+      Pipeline components
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="criterion_selector">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector-classes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Classes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Classes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector" class="md-nav__link">
-    <span class="md-ellipsis">
-      AbstractCriterionSelector
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AbstractCriterionSelector">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      Functions
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Functions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector.get_applicable_criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      get_applicable_criteria
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      distribution
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="distribution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution-classes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Classes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Classes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      AbstractDistribution
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AbstractDistribution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution-attributes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Attributes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Attributes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.name" class="md-nav__link">
-    <span class="md-ellipsis">
-      name
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.support" class="md-nav__link">
-    <span class="md-ellipsis">
-      support
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      Functions
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Functions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.cdf" class="md-nav__link">
-    <span class="md-ellipsis">
-      cdf
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.fit" class="md-nav__link">
-    <span class="md-ellipsis">
-      fit
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.pdf" class="md-nav__link">
-    <span class="md-ellipsis">
-      pdf
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -720,78 +721,9 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.core.pipeline_components.PipelineComponents-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      strategy
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="strategy">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy-classes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Classes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Classes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy.AbstractStrategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      AbstractStrategy
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AbstractStrategy">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy.AbstractStrategy-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      Functions
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Functions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy.AbstractStrategy.predict_report" class="md-nav__link">
-    <span class="md-ellipsis">
-      predict_report
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -826,32 +758,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../distributions/" class="md-nav__link">
+      <a href="../criteria/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Distributions
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Models
+    Statistics and procedures
   </span>
   
 
@@ -872,7 +783,7 @@
         
   
   <span class="md-ellipsis">
-    Strategy
+    ML adapter
   </span>
   
 
@@ -889,32 +800,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../criteria/" class="md-nav__link">
+      <a href="../distributions/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Criteria
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../main/" class="md-nav__link">
-        
-  
-  <span class="md-ellipsis">
-    Main
+    Distributions
   </span>
   
 
@@ -950,6 +840,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -958,26 +850,35 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#core-modules" class="md-nav__link">
+  <a href="#runnable-technical-example" class="md-nav__link">
     <span class="md-ellipsis">
-      Core Modules
+      Runnable technical example
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion" class="md-nav__link">
+  <a href="#ready-methods-and-procedures" class="md-nav__link">
     <span class="md-ellipsis">
-      criterion
+      Ready methods and procedures
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="criterion">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation" class="md-nav__link">
+    <span class="md-ellipsis">
+      recommendation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="recommendation">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion-classes" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation-classes" class="md-nav__link">
     <span class="md-ellipsis">
       Classes
     </span>
@@ -987,27 +888,153 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion.AbstractCriterion" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation.AnalysisProvider" class="md-nav__link">
     <span class="md-ellipsis">
-      AbstractCriterion
+      AnalysisProvider
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="AbstractCriterion">
+    <nav class="md-nav" aria-label="AnalysisProvider">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion.AbstractCriterion-functions" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation.AnalysisProvider-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions">
+    <nav class="md-nav" aria-label="Methods:">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion.AbstractCriterion.calculate" class="md-nav__link">
+  <a href="#pysatl_expert.core.recommendation.AnalysisProvider.__call__" class="md-nav__link">
+    <span class="md-ellipsis">
+      __call__
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureAdapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      ProcedureAdapter
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ProcedureAdapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureAdapter-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureAdapter.evaluate" class="md-nav__link">
+    <span class="md-ellipsis">
+      evaluate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.ProcedureRequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      ProcedureRequest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.RecommendationMethod" class="md-nav__link">
+    <span class="md-ellipsis">
+      RecommendationMethod
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RecommendationMethod">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.RecommendationMethod-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.RecommendationMethod.predict" class="md-nav__link">
+    <span class="md-ellipsis">
+      predict
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.StatisticProcedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      StatisticProcedure
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="StatisticProcedure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.StatisticProcedure-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Methods:
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pysatl_expert.core.recommendation.StatisticProcedure.calculate" class="md-nav__link">
     <span class="md-ellipsis">
       calculate
     </span>
@@ -1036,191 +1063,11 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector" class="md-nav__link">
+  <a href="#pipeline-components" class="md-nav__link">
     <span class="md-ellipsis">
-      criterion_selector
+      Pipeline components
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="criterion_selector">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector-classes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Classes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Classes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector" class="md-nav__link">
-    <span class="md-ellipsis">
-      AbstractCriterionSelector
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AbstractCriterionSelector">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      Functions
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Functions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector.get_applicable_criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      get_applicable_criteria
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      distribution
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="distribution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution-classes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Classes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Classes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      AbstractDistribution
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AbstractDistribution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution-attributes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Attributes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Attributes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.name" class="md-nav__link">
-    <span class="md-ellipsis">
-      name
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.support" class="md-nav__link">
-    <span class="md-ellipsis">
-      support
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      Functions
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Functions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.cdf" class="md-nav__link">
-    <span class="md-ellipsis">
-      cdf
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.fit" class="md-nav__link">
-    <span class="md-ellipsis">
-      fit
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.distribution.AbstractDistribution.pdf" class="md-nav__link">
-    <span class="md-ellipsis">
-      pdf
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1257,78 +1104,9 @@
           <li class="md-nav__item">
   <a href="#pysatl_expert.core.pipeline_components.PipelineComponents-functions" class="md-nav__link">
     <span class="md-ellipsis">
-      Functions
+      Methods:
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      strategy
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="strategy">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy-classes" class="md-nav__link">
-    <span class="md-ellipsis">
-      Classes
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Classes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy.AbstractStrategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      AbstractStrategy
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="AbstractStrategy">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy.AbstractStrategy-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      Functions
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Functions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pysatl_expert.core.strategy.AbstractStrategy.predict_report" class="md-nav__link">
-    <span class="md-ellipsis">
-      predict_report
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1365,22 +1143,53 @@
   
 
 
-  <h1>Core</h1>
+<h1 id="method-contracts">Method contracts<a class="headerlink" href="#method-contracts" title="Permanent link">&para;</a></h1>
+<p><code>recommend</code> runs a caller-supplied (or pipeline-configured) ready method against
+recorded sample analysis. Methods declare <code>required_statistics</code> (and optional
+<code>procedure_requests</code>) and expose <code>predict(sample, analysis)</code>. Expert does not
+train the method or assess its scientific quality.</p>
+<h2 id="runnable-technical-example">Runnable technical example<a class="headerlink" href="#runnable-technical-example" title="Permanent link">&para;</a></h2>
+<p>This model-free example demonstrates orchestration with a technical stub:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 
-<h2 id="core-modules">Core Modules<a class="headerlink" href="#core-modules" title="Permanent link">&para;</a></h2>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_expert.core.pipeline_components</span><span class="w"> </span><span class="kn">import</span> <span class="n">PipelineComponents</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_expert.models.feature_extractor</span><span class="w"> </span><span class="kn">import</span> <span class="n">FeatureExtractor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pysatl_expert.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">DistributionPipeline</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ReadyMean</span><span class="p">:</span>
+    <span class="n">required_statistics</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"sample_mean"</span><span class="p">,)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">,</span> <span class="n">analysis</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"technical_mean"</span><span class="p">:</span> <span class="n">analysis</span><span class="o">.</span><span class="n">special_statistics</span><span class="p">[</span><span class="s2">"sample_mean"</span><span class="p">]}</span>
+
+
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">DistributionPipeline</span><span class="p">(</span>
+    <span class="n">PipelineComponents</span><span class="p">([],</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ReadyMean</span><span class="p">(),</span> <span class="n">FeatureExtractor</span><span class="p">())</span>
+<span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">recommend</span><span class="p">(</span>
+    <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span>
+    <span class="n">procedures</span><span class="o">=</span><span class="p">{</span><span class="s2">"sample_mean"</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">(</span><span class="n">calculate</span><span class="o">=</span><span class="k">lambda</span> <span class="n">sample</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">))},</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">error</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">prediction</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"technical_mean"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">}</span>
+</code></pre></div>
+<h2 id="ready-methods-and-procedures">Ready methods and procedures<a class="headerlink" href="#ready-methods-and-procedures" title="Permanent link">&para;</a></h2>
 
 
 <div class="doc doc-object doc-module">
 
 
 
-<h2 id="pysatl_expert.core.criterion" class="doc doc-heading">
-            <code>pysatl_expert.core.criterion</code>
+<h2 id="pysatl_expert.core.recommendation" class="doc doc-heading">
+            <code>pysatl_expert.core.recommendation</code>
 
 
-<a href="#pysatl_expert.core.criterion" class="headerlink" title="Permanent link">&para;</a></h2>
+<a href="#pysatl_expert.core.recommendation" class="headerlink" title="Permanent link">&para;</a></h2>
 
     <div class="doc doc-contents first">
+
+        <p>Contracts for additional statistics and ready recommendation methods.</p>
 
 
 
@@ -1399,54 +1208,26 @@
 
 
 
-<h3 id="pysatl_expert.core.criterion-classes">Classes<a href="#pysatl_expert.core.criterion-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="pysatl_expert.core.recommendation-classes">Classes<a href="#pysatl_expert.core.recommendation-classes" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-class">
 
 
 
-<h4 id="pysatl_expert.core.criterion.AbstractCriterion" class="doc doc-heading">
-              <code class=" language-python"><span class="n">AbstractCriterion</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></code>
+<h4 id="pysatl_expert.core.recommendation.AnalysisProvider" class="doc doc-heading">
+            <code>AnalysisProvider</code>
 
-<a href="#pysatl_expert.core.criterion.AbstractCriterion" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<a href="#pysatl_expert.core.recommendation.AnalysisProvider" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="abc.ABC">ABC</span></code></p>
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
 
 
 
-        <p>Base interface for Goodness-of-Fit (GoF) statistical criteria.</p>
-<p>Standardizes how the system calculates the discrepancy between an empirical
-sample and a theoretical distribution.</p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.core.criterion.AbstractCriterion.name">name</span></code></td>
-            <td>
-                  <code><span title="str">str</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Unique identifier of the criterion (e.g., 'KS', 'AD').</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-        <p>Initializes the criterion with its identifying name.</p>
+        <p>Produce reusable analysis evidence for an existing recommendation flow.</p>
 
 
 
@@ -1455,19 +1236,6 @@ sample and a theoretical distribution.</p>
 
 
 
-                  <details class="mkdocstrings-source">
-                    <summary>Source code in <code>pysatl_expert/core/criterion.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the criterion with its identifying name.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
-</code></pre></div></td></tr></table></div>
-                  </details>
 
 
 
@@ -1480,141 +1248,104 @@ sample and a theoretical distribution.</p>
 
 
 
-<h5 id="pysatl_expert.core.criterion.AbstractCriterion-functions">Functions<a href="#pysatl_expert.core.criterion.AbstractCriterion-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.core.recommendation.AnalysisProvider-functions">Methods:<a href="#pysatl_expert.core.recommendation.AnalysisProvider-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
 
-<h6 id="pysatl_expert.core.criterion.AbstractCriterion.calculate" class="doc doc-heading">
-            <code class=" language-python"><span class="n">calculate</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+<h6 id="pysatl_expert.core.recommendation.AnalysisProvider.__call__" class="doc doc-heading">
+            <code class=" language-python"><span class="fm">__call__</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span></code>
 
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.criterion.AbstractCriterion.calculate" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.core.recommendation.AnalysisProvider.__call__" class="headerlink" title="Permanent link">&para;</a></h6>
 
 
     <div class="doc doc-contents ">
 
-        <p>Computes the fit score for a candidate distribution.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>data</code>
-            </td>
-            <td>
-                  <code><span title="numpy.ndarray">ndarray</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Sorted numerical sample to evaluate.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>dist</code>
-            </td>
-            <td>
-                  <code><span title="typing.Any">Any</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Candidate distribution object (implements CDF/PDF).</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>params</code>
-            </td>
-            <td>
-                  <code><span title="dict">dict</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Parameters obtained from the distribution's fit() stage.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-<th>Name</th>          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-<td><code>float</code></td>            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Calculated statistical score (e.g., distance or likelihood).</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
+        <p>Analyze one validated sample and return its full analysis record.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/core/criterion.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
+              <summary>Source code in <code>pysatl_expert/core/recommendation.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">62</span>
+<span class="normal">63</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnalysisResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Analyze one validated sample and return its full analysis record."""</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.core.recommendation.ProcedureAdapter" class="doc doc-heading">
+            <code>ProcedureAdapter</code>
+
+
+<a href="#pysatl_expert.core.recommendation.ProcedureAdapter" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+
+
+
+        <p>Library-independent procedure returning facts in Expert's format.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h5 id="pysatl_expert.core.recommendation.ProcedureAdapter-functions">Methods:<a href="#pysatl_expert.core.recommendation.ProcedureAdapter-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+
+<div class="doc doc-object doc-function">
+
+
+<h6 id="pysatl_expert.core.recommendation.ProcedureAdapter.evaluate" class="doc doc-heading">
+            <code class=" language-python"><span class="n">evaluate</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">allow_calibration</span><span class="p">)</span></code>
+
+<a href="#pysatl_expert.core.recommendation.ProcedureAdapter.evaluate" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculate requested facts or report unavailable calibration.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatl_expert/core/recommendation.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">33</span>
 <span class="normal">34</span>
 <span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dist</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Computes the fit score for a candidate distribution.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        data: Sorted numerical sample to evaluate.</span>
-<span class="sd">        dist: Candidate distribution object (implements CDF/PDF).</span>
-<span class="sd">        params: Parameters obtained from the distribution&#39;s fit() stage.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        float: Calculated statistical score (e.g., distance or likelihood).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">pass</span>
+<span class="normal">36</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">ProcedureRequest</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">allow_calibration</span><span class="p">:</span> <span class="nb">bool</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ProcedureResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Calculate requested facts or report unavailable calibration."""</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1628,246 +1359,27 @@ sample and a theoretical distribution.</p>
     </div>
 
 </div>
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-module">
-
-
-
-<h2 id="pysatl_expert.core.criterion_selector" class="doc doc-heading">
-            <code>pysatl_expert.core.criterion_selector</code>
-
-
-<a href="#pysatl_expert.core.criterion_selector" class="headerlink" title="Permanent link">&para;</a></h2>
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-<h3 id="pysatl_expert.core.criterion_selector-classes">Classes<a href="#pysatl_expert.core.criterion_selector-classes" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-class">
 
 
 
-<h4 id="pysatl_expert.core.criterion_selector.AbstractCriterionSelector" class="doc doc-heading">
-            <code>AbstractCriterionSelector</code>
-
-
-<a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><span title="abc.ABC">ABC</span></code></p>
-
-
-
-        <p>Defines the interface for components responsible for the dynamic selection
-of statistical Goodness-of-Fit (GoF) tests.</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-<h5 id="pysatl_expert.core.criterion_selector.AbstractCriterionSelector-functions">Functions<a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector-functions" class="headerlink" title="Permanent link">&para;</a></h5>
-
-<div class="doc doc-object doc-function">
-
-
-<h6 id="pysatl_expert.core.criterion_selector.AbstractCriterionSelector.get_applicable_criteria" class="doc doc-heading">
-            <code class=" language-python"><span class="n">get_applicable_criteria</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">)</span></code>
+<h4 id="pysatl_expert.core.recommendation.ProcedureRequest" class="doc doc-heading">
+              <code class=" language-python"><span class="n">ProcedureRequest</span><span class="p">(</span><span class="n">p_value</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">critical_values</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
   </span>
 
-<a href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector.get_applicable_criteria" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.core.recommendation.ProcedureRequest" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Determines and returns a list of GoF criteria suitable for the provided context.</p>
 
 
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>data</code>
-            </td>
-            <td>
-                  <code><span title="np.ndarray">ndarray</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>The numerical sample used to assess sample size
-and data range constraints.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>distribution</code>
-            </td>
-            <td>
-                  <code><span title="AbstractDistribution">AbstractDistribution</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>The specific distribution model
-currently being evaluated.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-      </tbody>
-    </table>
+        <p>Optional calibration outputs required by a method in addition to raw T.</p>
 
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="AbstractCriterion(name) (pysatl_expert.core.criterion.AbstractCriterion)" href="#pysatl_expert.core.criterion.AbstractCriterion">AbstractCriterion</a>]</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>list[AbstractCriterion]: A collection of criterion objects ready
-to perform the 'calculate' operation.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/core/criterion_selector.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">12</span>
-<span class="normal">13</span>
-<span class="normal">14</span>
-<span class="normal">15</span>
-<span class="normal">16</span>
-<span class="normal">17</span>
-<span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_applicable_criteria</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AbstractCriterion</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Determines and returns a list of GoF criteria suitable for the provided context.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        data (np.ndarray): The numerical sample used to assess sample size</span>
-<span class="sd">            and data range constraints.</span>
-<span class="sd">        distribution (AbstractDistribution): The specific distribution model</span>
-<span class="sd">            currently being evaluated.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        list[AbstractCriterion]: A collection of criterion objects ready</span>
-<span class="sd">            to perform the &#39;calculate&#39; operation.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">pass</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-module">
-
-
-
-<h2 id="pysatl_expert.core.distribution" class="doc doc-heading">
-            <code>pysatl_expert.core.distribution</code>
-
-
-<a href="#pysatl_expert.core.distribution" class="headerlink" title="Permanent link">&para;</a></h2>
-
-    <div class="doc doc-contents first">
 
 
 
@@ -1886,65 +1398,37 @@ to perform the 'calculate' operation.</p>
 
 
 
-<h3 id="pysatl_expert.core.distribution-classes">Classes<a href="#pysatl_expert.core.distribution-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-class">
 
 
 
-<h4 id="pysatl_expert.core.distribution.AbstractDistribution" class="doc doc-heading">
-              <code class=" language-python"><span class="n">AbstractDistribution</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">support</span><span class="p">)</span></code>
+<h4 id="pysatl_expert.core.recommendation.RecommendationMethod" class="doc doc-heading">
+            <code>RecommendationMethod</code>
 
-<a href="#pysatl_expert.core.distribution.AbstractDistribution" class="headerlink" title="Permanent link">&para;</a></h4>
+
+<a href="#pysatl_expert.core.recommendation.RecommendationMethod" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="abc.ABC">ABC</span></code></p>
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
 
 
 
-        <p>Base interface for statistical distributions within the expert system.</p>
-<p>Standardizes parameter estimation and probability calculations. The 'support'
-attribute allows the pipeline to perform domain-based pre-validation.</p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.core.distribution.AbstractDistribution._name">_name</span></code></td>
-            <td>
-                  <code><span title="str">str</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Unique identifier of the distribution.</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.core.distribution.AbstractDistribution._support">_support</span></code></td>
-            <td>
-                  <code><span title="tuple">tuple</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Theoretical domain (min, max) of the probability function.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-        <p>Initializes the distribution with its identity and domain constraints.</p>
+        <p>A ready method whose declared raw statistics must all be available.</p>
+<p>It may additionally expose <code>procedure_requests</code>, a mapping of
+statistic IDs to ProcedureRequest objects.</p>
 
 
 
@@ -1953,21 +1437,6 @@ attribute allows the pipeline to perform domain-based pre-validation.</p>
 
 
 
-                  <details class="mkdocstrings-source">
-                    <summary>Source code in <code>pysatl_expert/core/distribution.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">support</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the distribution with its identity and domain constraints.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_name</span> <span class="o">=</span> <span class="n">name</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_support</span> <span class="o">=</span> <span class="n">support</span>
-</code></pre></div></td></tr></table></div>
-                  </details>
 
 
 
@@ -1977,192 +1446,103 @@ attribute allows the pipeline to perform domain-based pre-validation.</p>
 
 
 
-<h5 id="pysatl_expert.core.distribution.AbstractDistribution-attributes">Attributes<a href="#pysatl_expert.core.distribution.AbstractDistribution-attributes" class="headerlink" title="Permanent link">&para;</a></h5>
-
-<div class="doc doc-object doc-attribute">
 
 
 
-<h6 id="pysatl_expert.core.distribution.AbstractDistribution.name" class="doc doc-heading">
-            <code class=" language-python"><span class="n">name</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-property"><code>property</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.distribution.AbstractDistribution.name" class="headerlink" title="Permanent link">&para;</a></h6>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Name identifier of the distribution.</p>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h6 id="pysatl_expert.core.distribution.AbstractDistribution.support" class="doc doc-heading">
-            <code class=" language-python"><span class="n">support</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-property"><code>property</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.distribution.AbstractDistribution.support" class="headerlink" title="Permanent link">&para;</a></h6>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Theoretical domain (support) used for early-fail validation.</p>
-
-    </div>
-
-</div>
-
-
-<h5 id="pysatl_expert.core.distribution.AbstractDistribution-functions">Functions<a href="#pysatl_expert.core.distribution.AbstractDistribution-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+<h5 id="pysatl_expert.core.recommendation.RecommendationMethod-functions">Methods:<a href="#pysatl_expert.core.recommendation.RecommendationMethod-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 <div class="doc doc-object doc-function">
 
 
-<h6 id="pysatl_expert.core.distribution.AbstractDistribution.cdf" class="doc doc-heading">
-            <code class=" language-python"><span class="n">cdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+<h6 id="pysatl_expert.core.recommendation.RecommendationMethod.predict" class="doc doc-heading">
+            <code class=" language-python"><span class="n">predict</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">analysis</span><span class="p">)</span></code>
 
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.distribution.AbstractDistribution.cdf" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.core.recommendation.RecommendationMethod.predict" class="headerlink" title="Permanent link">&para;</a></h6>
 
 
     <div class="doc doc-contents ">
 
-        <p>Evaluates the Cumulative Distribution Function (CDF).
-The result serves as the basis for Goodness-of-Fit (GoF) calculations.</p>
+        <p>Use the sample and analysis to make a prediction.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/core/distribution.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Evaluates the Cumulative Distribution Function (CDF).</span>
-<span class="sd">    The result serves as the basis for Goodness-of-Fit (GoF) calculations.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">pass</span>
+              <summary>Source code in <code>pysatl_expert/core/recommendation.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">55</span>
+<span class="normal">56</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">analysis</span><span class="p">:</span> <span class="n">AnalysisResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Use the sample and analysis to make a prediction."""</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
 
 </div>
 
-<div class="doc doc-object doc-function">
 
 
-<h6 id="pysatl_expert.core.distribution.AbstractDistribution.fit" class="doc doc-heading">
-            <code class=" language-python"><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></code>
+  </div>
 
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.distribution.AbstractDistribution.fit" class="headerlink" title="Permanent link">&para;</a></h6>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Estimates distribution parameters (MLE) from the provided sample.</p>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-<th>Name</th>          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-<td><code>dict</code></td>            <td>
-                  <code><span title="dict">dict</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Map of estimated parameters (e.g., {'mu': 0, 'std': 1}).</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/core/distribution.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Estimates distribution parameters (MLE) from the provided sample.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        dict: Map of estimated parameters (e.g., {&#39;mu&#39;: 0, &#39;std&#39;: 1}).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">pass</span>
-</code></pre></div></td></tr></table></div>
-            </details>
     </div>
 
 </div>
 
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="pysatl_expert.core.recommendation.StatisticProcedure" class="doc doc-heading">
+            <code>StatisticProcedure</code>
+
+
+<a href="#pysatl_expert.core.recommendation.StatisticProcedure" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+
+
+
+        <p>Calculate one raw statistic; any required fitting belongs to the procedure.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h5 id="pysatl_expert.core.recommendation.StatisticProcedure-functions">Methods:<a href="#pysatl_expert.core.recommendation.StatisticProcedure-functions" class="headerlink" title="Permanent link">&para;</a></h5>
+
 <div class="doc doc-object doc-function">
 
 
-<h6 id="pysatl_expert.core.distribution.AbstractDistribution.pdf" class="doc doc-heading">
-            <code class=" language-python"><span class="n">pdf</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span></code>
+<h6 id="pysatl_expert.core.recommendation.StatisticProcedure.calculate" class="doc doc-heading">
+            <code class=" language-python"><span class="n">calculate</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span></code>
 
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.distribution.AbstractDistribution.pdf" class="headerlink" title="Permanent link">&para;</a></h6>
+<a href="#pysatl_expert.core.recommendation.StatisticProcedure.calculate" class="headerlink" title="Permanent link">&para;</a></h6>
 
 
     <div class="doc doc-contents ">
 
-        <p>Evaluates the Probability Density Function (PDF) at given points.</p>
+        <p>Return a finite statistic for one sample.</p>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/core/distribution.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Evaluates the Probability Density Function (PDF) at given points.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">pass</span>
+              <summary>Source code in <code>pysatl_expert/core/recommendation.py</code></summary>
+              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
+<span class="normal">43</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a finite statistic for one sample."""</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2184,7 +1564,8 @@ The result serves as the basis for Goodness-of-Fit (GoF) calculations.</p>
 
     </div>
 
-</div>
+</div><h2 id="pipeline-components">Pipeline components<a class="headerlink" href="#pipeline-components" title="Permanent link">&para;</a></h2>
+
 
 <div class="doc doc-object doc-module">
 
@@ -2197,6 +1578,8 @@ The result serves as the basis for Goodness-of-Fit (GoF) calculations.</p>
 <a href="#pysatl_expert.core.pipeline_components" class="headerlink" title="Permanent link">&para;</a></h2>
 
     <div class="doc doc-contents first">
+
+        <p>Pipeline components registry module.</p>
 
 
 
@@ -2222,7 +1605,7 @@ The result serves as the basis for Goodness-of-Fit (GoF) calculations.</p>
 
 
 <h4 id="pysatl_expert.core.pipeline_components.PipelineComponents" class="doc doc-heading">
-              <code class=" language-python"><span class="n">PipelineComponents</span><span class="p">(</span><span class="n">distributions</span><span class="p">,</span> <span class="n">criterion_selector</span><span class="p">,</span> <span class="n">strategy</span><span class="p">,</span> <span class="n">feature_extractor</span><span class="p">)</span></code>
+              <code class=" language-python"><span class="n">PipelineComponents</span><span class="p">(</span><span class="n">distributions</span><span class="p">,</span> <span class="n">criterion_selector</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">feature_extractor</span><span class="p">)</span></code>
 
 <a href="#pysatl_expert.core.pipeline_components.PipelineComponents" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -2231,10 +1614,8 @@ The result serves as the basis for Goodness-of-Fit (GoF) calculations.</p>
 
 
 
-        <p>A registry container aggregating modular components for the expert system.</p>
-<p>Centralizes candidate distributions, selection logic, decision strategies,
-and profiling tools. This decoupling allows the pipeline logic to remain
-independent of specific mathematical or algorithmic implementations.</p>
+        <p>Registry container aggregating modular components for the expert pipeline.</p>
+<p>Centralizes candidate distributions, criterion selection logic, and feature extraction.</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -2250,7 +1631,7 @@ independent of specific mathematical or algorithmic implementations.</p>
           <tr class="doc-section-item">
             <td><code><span title="pysatl_expert.core.pipeline_components.PipelineComponents.distributions">distributions</span></code></td>
             <td>
-                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="AbstractDistribution(name, support) (pysatl_expert.core.distribution.AbstractDistribution)" href="#pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</a>]</code>
+                  <code><span title="list">list</span>[<span title="pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2261,203 +1642,40 @@ independent of specific mathematical or algorithmic implementations.</p>
           <tr class="doc-section-item">
             <td><code><span title="pysatl_expert.core.pipeline_components.PipelineComponents.criterion_selector">criterion_selector</span></code></td>
             <td>
-                  <code><a class="autorefs autorefs-internal" title="AbstractCriterionSelector (pysatl_expert.core.criterion_selector.AbstractCriterionSelector)" href="#pysatl_expert.core.criterion_selector.AbstractCriterionSelector">AbstractCriterionSelector</a></code>
+                  <code><span title="pysatl_expert.core.criterion_selector.AbstractCriterionSelector">AbstractCriterionSelector</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Logic for picking
-appropriate Goodness-of-Fit tests.</p>
+                <p>Logic for picking applicable GoF tests.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
-            <td><code><span title="pysatl_expert.core.pipeline_components.PipelineComponents.strategy">strategy</span></code></td>
+            <td><code><span title="pysatl_expert.core.pipeline_components.PipelineComponents.method">method</span></code></td>
             <td>
-                  <code><a class="autorefs autorefs-internal" title="AbstractStrategy (pysatl_expert.core.strategy.AbstractStrategy)" href="#pysatl_expert.core.strategy.AbstractStrategy">AbstractStrategy</a></code>
+                  <code><a class="autorefs autorefs-internal" title="RecommendationMethod (pysatl_expert.core.recommendation.RecommendationMethod)" href="#pysatl_expert.core.recommendation.RecommendationMethod">RecommendationMethod</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Module for final distribution selection
-(ML-based or heuristic).</p>
+                <p>Optional primary recommendation method.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
             <td><code><span title="pysatl_expert.core.pipeline_components.PipelineComponents.feature_extractor">feature_extractor</span></code></td>
             <td>
-                  <code><a class="autorefs autorefs-internal" title="FeatureExtractor() (pysatl_expert.models.feature_extractor.FeatureExtractor)" href="../models/#pysatl_expert.models.feature_extractor.FeatureExtractor">FeatureExtractor</a></code>
+                  <code><span title="pysatl_expert.models.feature_extractor.FeatureExtractor">FeatureExtractor</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Service for intrinsic data profiling.</p>
+                <p>Service for extracting continuous sample statistics.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
-        <p>Initializes the component registry with pluggable modules.</p>
-
-
-
-
-
-
-
-
-                  <details class="mkdocstrings-source">
-                    <summary>Source code in <code>pysatl_expert/core/pipeline_components.py</code></summary>
-                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-    <span class="bp">self</span><span class="p">,</span>
-    <span class="n">distributions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">AbstractDistribution</span><span class="p">],</span>
-    <span class="n">criterion_selector</span><span class="p">:</span> <span class="n">AbstractCriterionSelector</span><span class="p">,</span>
-    <span class="n">strategy</span><span class="p">:</span> <span class="n">AbstractStrategy</span><span class="p">,</span>
-    <span class="n">feature_extractor</span><span class="p">:</span> <span class="n">FeatureExtractor</span><span class="p">,</span>
-<span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Initializes the component registry with pluggable modules.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">distributions</span> <span class="o">=</span> <span class="n">distributions</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">criterion_selector</span> <span class="o">=</span> <span class="n">criterion_selector</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">strategy</span> <span class="o">=</span> <span class="n">strategy</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">feature_extractor</span> <span class="o">=</span> <span class="n">feature_extractor</span>
-</code></pre></div></td></tr></table></div>
-                  </details>
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-<h5 id="pysatl_expert.core.pipeline_components.PipelineComponents-functions">Functions<a href="#pysatl_expert.core.pipeline_components.PipelineComponents-functions" class="headerlink" title="Permanent link">&para;</a></h5>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-module">
-
-
-
-<h2 id="pysatl_expert.core.strategy" class="doc doc-heading">
-            <code>pysatl_expert.core.strategy</code>
-
-
-<a href="#pysatl_expert.core.strategy" class="headerlink" title="Permanent link">&para;</a></h2>
-
-    <div class="doc doc-contents first">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-<h3 id="pysatl_expert.core.strategy-classes">Classes<a href="#pysatl_expert.core.strategy-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-
-<div class="doc doc-object doc-class">
-
-
-
-<h4 id="pysatl_expert.core.strategy.AbstractStrategy" class="doc doc-heading">
-            <code>AbstractStrategy</code>
-
-
-<a href="#pysatl_expert.core.strategy.AbstractStrategy" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><span title="abc.ABC">ABC</span></code></p>
-
-
-
-        <p>Interface for the decision-making module of the expert system.</p>
-<p>The Strategy interprets statistical evidence (scores and sample stats)
-aggregated in a FeatureVector to select the most appropriate distribution.
-Allows for pluggable logic: from simple heuristics to ML-classifiers.</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-<h5 id="pysatl_expert.core.strategy.AbstractStrategy-functions">Functions<a href="#pysatl_expert.core.strategy.AbstractStrategy-functions" class="headerlink" title="Permanent link">&para;</a></h5>
-
-<div class="doc doc-object doc-function">
-
-
-<h6 id="pysatl_expert.core.strategy.AbstractStrategy.predict_report" class="doc doc-heading">
-            <code class=" language-python"><span class="n">predict_report</span><span class="p">(</span><span class="n">base_fv</span><span class="p">,</span> <span class="n">bootstrap_fvs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#pysatl_expert.core.strategy.AbstractStrategy.predict_report" class="headerlink" title="Permanent link">&para;</a></h6>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Analyzes the provided FeatureVectors to determine the most likely
-distribution law using original data and optional bootstrap results.</p>
+        <p>Initialize the pipeline component registry.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2473,14 +1691,14 @@ distribution law using original data and optional bootstrap results.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                <code>base_fv</code>
+                <code>distributions</code>
             </td>
             <td>
-                  <code><a class="autorefs autorefs-internal" title="FeatureVector(sample_stats, candidates_scores) (pysatl_expert.models.feature_vector.FeatureVector)" href="../models/#pysatl_expert.models.feature_vector.FeatureVector">FeatureVector</a></code>
+                  <code><span title="list">list</span>[<span title="pysatl_expert.core.distribution.AbstractDistribution">AbstractDistribution</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>FeatureVector calculated on the original sample.</p>
+                <p>Candidate statistical model instances.</p>
               </div>
             </td>
             <td>
@@ -2489,85 +1707,116 @@ distribution law using original data and optional bootstrap results.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                <code>bootstrap_fvs</code>
+                <code>criterion_selector</code>
             </td>
             <td>
-                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="FeatureVector(sample_stats, candidates_scores) (pysatl_expert.models.feature_vector.FeatureVector)" href="../models/#pysatl_expert.models.feature_vector.FeatureVector">FeatureVector</a>] | None</code>
+                  <code><span title="pysatl_expert.core.criterion_selector.AbstractCriterionSelector">AbstractCriterionSelector</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of FeatureVectors calculated on resampled data.</p>
+                <p>GoF test selector instance.</p>
               </div>
             </td>
             <td>
-                  <code>None</code>
+                <em>required</em>
             </td>
           </tr>
-      </tbody>
-    </table>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-<th>Name</th>          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
           <tr class="doc-section-item">
-<td><code>Report</code></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="Report(distribution_name, confidence, all_scores, parameters=None, final_ranks=None) (pysatl_expert.models.report.Report)" href="../models/#pysatl_expert.models.report.Report">Report</a></code>
+            <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="RecommendationMethod (pysatl_expert.core.recommendation.RecommendationMethod)" href="#pysatl_expert.core.recommendation.RecommendationMethod">RecommendationMethod</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The final verdict of the expert system.</p>
+                <p>Optional primary recommendation method.</p>
               </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>feature_extractor</code>
+            </td>
+            <td>
+                  <code><span title="pysatl_expert.models.feature_extractor.FeatureExtractor">FeatureExtractor</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Feature extraction service instance.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
             </td>
           </tr>
       </tbody>
     </table>
 
 
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>pysatl_expert/core/strategy.py</code></summary>
-              <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">16</span>
-<span class="normal">17</span>
-<span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
+
+
+
+
+
+
+                  <details class="mkdocstrings-source">
+                    <summary>Source code in <code>pysatl_expert/core/pipeline_components.py</code></summary>
+                    <div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">27</span>
 <span class="normal">28</span>
 <span class="normal">29</span>
 <span class="normal">30</span>
-<span class="normal">31</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">predict_report</span><span class="p">(</span>
-    <span class="bp">self</span><span class="p">,</span> <span class="n">base_fv</span><span class="p">:</span> <span class="n">FeatureVector</span><span class="p">,</span> <span class="n">bootstrap_fvs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">FeatureVector</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Report</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Analyzes the provided FeatureVectors to determine the most likely</span>
-<span class="sd">    distribution law using original data and optional bootstrap results.</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">distributions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">AbstractDistribution</span><span class="p">],</span>
+    <span class="n">criterion_selector</span><span class="p">:</span> <span class="n">AbstractCriterionSelector</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">RecommendationMethod</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">feature_extractor</span><span class="p">:</span> <span class="n">FeatureExtractor</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Initialize the pipeline component registry.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        base_fv: FeatureVector calculated on the original sample.</span>
-<span class="sd">        bootstrap_fvs: List of FeatureVectors calculated on resampled data.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        Report: The final verdict of the expert system.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">pass</span>
+<span class="sd">        distributions (list[AbstractDistribution]): Candidate statistical model instances.</span>
+<span class="sd">        criterion_selector (AbstractCriterionSelector): GoF test selector instance.</span>
+<span class="sd">        method (RecommendationMethod): Optional primary recommendation method.</span>
+<span class="sd">        feature_extractor (FeatureExtractor): Feature extraction service instance.</span>
+<span class="sd">    """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">distributions</span> <span class="o">=</span> <span class="n">distributions</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">criterion_selector</span> <span class="o">=</span> <span class="n">criterion_selector</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">method</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">feature_extractor</span> <span class="o">=</span> <span class="n">feature_extractor</span>
 </code></pre></div></td></tr></table></div>
-            </details>
-    </div>
+                  </details>
 
-</div>
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h5 id="pysatl_expert.core.pipeline_components.PipelineComponents-functions">Methods:<a href="#pysatl_expert.core.pipeline_components.PipelineComponents-functions" class="headerlink" title="Permanent link">&para;</a></h5>
 
 
 
@@ -2621,7 +1870,7 @@ distribution law using original data and optional bootstrap results.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../.." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+          <a href="../models/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Results and reporting">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2631,20 +1880,20 @@ distribution law using original data and optional bootstrap results.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Home
+                Results and reporting
               </div>
             </div>
           </a>
         
         
           
-          <a href="../distributions/" class="md-footer__link md-footer__link--next" aria-label="Next: Distributions">
+          <a href="../criteria/" class="md-footer__link md-footer__link--next" aria-label="Next: Statistics and procedures">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Distributions
+                Statistics and procedures
               </div>
             </div>
             <div class="md-footer__button md-icon">
