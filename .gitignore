@@ -188,3 +188,6 @@ work.md
 STRUCTURE.md
 /presentation/
 /tasks/
+
+# Per-developer PySATL checkouts
+/.pysatl.local.toml

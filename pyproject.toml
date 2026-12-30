@@ -1,15 +1,11 @@
 [tool.poetry]
 name = "pysatl-expert"
-version = "0.0.1-alpha"
+version = "0.0.0"
 description = "PySATL expert system"
 authors = ["PySATL Team <pysatl@yahoo.com>"]
 license = "MIT"
 readme = "README.md"
 packages = [{include = "pysatl_expert"}]
-exclude = [
-    "pysatl_expert/config",
-    "pysatl_expert/models/feature_selection_contract.py",
-]
 
 [tool.poetry.urls]
 Homepage = "https://github.com/PySATL/pysatl-expert"
@@ -17,35 +13,58 @@ Repository = "https://github.com/PySATL/pysatl-expert"
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
-numpy = ">=1.25.1"
+numpy = ">=1.25.1,<2.5"
 scipy = ">=1.11.2"
 pandas = ">=2.2.1"
-pysatl-criterion = { git = "https://github.com/PySATL/pysatl-criterion.git", rev = "7207caaa2912c5c0832befd04038fd7ee806454a" }
+pysatl-criterion = ">=2.0.0,<3.0.0"
+pysatl-experiment = { version = ">=0.1.0.dev358,<1.0", optional = true, source = "testpypi", allow-prereleases = true }
+pyarrow = { version = ">=15.0.0", optional = true }
 scikit-learn = ">=1.4.0,<1.7.0"
 joblib = ">=1.3.0"
 matplotlib = ">=3.8.0"
 
+# Until Experiment is released on PyPI, only this package uses TestPyPI.
+[[tool.poetry.source]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+priority = "explicit"
+
+[tool.poetry.extras]
+parquet = ["pyarrow"]
+training = ["pyarrow", "pysatl-experiment"]
+
 [tool.poetry.scripts]
 pysatl-expert = "pysatl_expert.cli:entrypoint"
 
-[tool.poetry.group.dev.dependencies]
-markdown = "3.7"
-mkdocs = "1.6.1"
-mkdocs-material = "9.5.44"
-mdx-truly-sane-lists = "1.3"
-pymdown-extensions = "10.12"
-jinja2 = "3.1.4"
-mike = "2.1.3"
-pytest = "8.3.3"
-pytest-cov = "6.0.0"
-pytest-random-order = "1.1.1"
-ruff = "0.7.4"
-pytest-mock = "3.14.0"
-tomli = { version = ">=2.0.1", python = "<3.11" }
-pre-commit = "4.0.1"
-mypy = "1.15.0"
-mkdocstrings = "1.0.6"
-mkdocstrings-python = "2.0.8"
+[dependency-groups]
+dev = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "docs" },
+]
+lint = [
+    "ruff==0.7.4",
+    "tomli>=2.0.1; python_version < '3.11'",
+    "pre-commit==4.0.1",
+    "mypy==1.15.0",
+]
+test = [
+    "pytest==8.3.3",
+    "pytest-cov==6.0.0",
+    "pytest-random-order==1.1.1",
+    "pytest-mock==3.14.0",
+]
+docs = [
+    "markdown==3.7",
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.5.44",
+    "mdx-truly-sane-lists==1.3",
+    "pymdown-extensions==10.12",
+    "jinja2>=3.1.5,<4",
+    "mike==2.1.3",
+    "mkdocstrings==1.0.6",
+    "mkdocstrings-python==2.0.8",
+]
 
 [tool.poetry.group.experiments]
 optional = true
@@ -54,9 +73,24 @@ optional = true
 catboost = ">=1.2.8"
 pyarrow = ">=15.0.0"
 
+[tool.poetry.requires-plugins]
+poetry-dynamic-versioning = { version = ">=1.10.2,<2", extras = ["plugin"] }
+
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["poetry-core>=2.2,<3", "poetry-dynamic-versioning>=1.10.2,<2"]
+build-backend = "poetry_dynamic_versioning.backend"
+
+[tool.poetry-dynamic-versioning]
+enable = true
+vcs = "git"
+style = "pep440"
+format-jinja = """
+{%- if distance == 0 -%}
+    {{ serialize_pep440(base, stage, revision) }}
+{%- else -%}
+    {{ bump_version(base, -2) }}.dev{{ distance }}
+{%- endif -%}
+"""
 
 [tool.ruff]
 line-length = 100

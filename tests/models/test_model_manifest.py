@@ -176,7 +176,7 @@ def _mock_criterion_distribution(monkeypatch: pytest.MonkeyPatch, target: object
 @pytest.mark.parametrize(
     "direct_url",
     [
-        None,
+        "",
         "{",
         "{}",
         '{"vcs_info": {}}',
@@ -194,6 +194,27 @@ def test_criterion_revision_requires_valid_installed_provenance(
     _mock_criterion_distribution(monkeypatch, distribution)
     with pytest.raises(ModelCompatibilityError, match="Criterion source revision is not validated"):
         build_model_manifest(model_path, CompatibleModel(), _selection_document())
+
+
+def test_index_release_identity_is_checked_before_loading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model_path = tmp_path / "expert.joblib"
+    model_path.write_bytes(b"trusted model bytes")
+    distribution = SimpleNamespace(version="2.0.0", read_text=lambda _filename: None)
+    _mock_criterion_distribution(monkeypatch, distribution)
+    write_model_manifest(model_path, CompatibleModel(), _selection_document())
+    assert verify_model_manifest(model_path)["criterion_revision"] == "release:2.0.0"
+
+    distribution.version = "2.0.1"
+    with pytest.raises(ModelCompatibilityError, match="Criterion source revision"):
+        verify_model_manifest(model_path)
+    distribution.version = "2.0.0"
+    distribution.read_text = lambda _: json.dumps(
+        {"vcs_info": {"vcs": "git", "commit_id": CRITERION_SHA_A}}
+    )
+    with pytest.raises(ModelCompatibilityError, match="Criterion source revision"):
+        verify_model_manifest(model_path)
 
 
 def test_criterion_revision_reads_installed_distribution_direct_url(

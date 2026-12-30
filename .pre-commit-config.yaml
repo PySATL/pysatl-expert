@@ -1,18 +1,25 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
-
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: "v1.15.0"
+  # Use the locked project environment so hooks and CI run identical tools.
+  - repo: local
     hooks:
       - id: mypy
-
-  - repo: https://github.com/charliermarsh/ruff-pre-commit
-    # Ruff version.
-    rev: 'v0.7.4'
-    hooks:
+        name: mypy
+        entry: poetry run mypy pysatl_expert tests scripts
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
       - id: ruff
+        name: Ruff lint
+        entry: poetry run ruff check
+        language: system
+        types_or: [python, pyi]
       - id: ruff-format
+        name: Ruff format
+        entry: poetry run ruff format
+        language: system
+        types_or: [python, pyi]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

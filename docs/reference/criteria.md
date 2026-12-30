@@ -15,8 +15,7 @@ that the result matches the request but does not establish scientific validity.
 Catalog procedures preserve their full `ProcedureResult` in
 `AnalysisResult.procedure_results`, keyed by IDs such as `normal__ad`.
 
-The current dependency is `pysatl-criterion` `main` (`v1.0.0`, commit
-`3685d7e746fd7c175e18dc9b113f1db0d4fe3455`). API names and available statistics
+The current dependency is `pysatl-criterion` 2.0.0. API names and available statistics
 are discovered dynamically from this installed revision.
 
 `CriterionAdapter` reads parameter values, supported hypotheses, alternatives,

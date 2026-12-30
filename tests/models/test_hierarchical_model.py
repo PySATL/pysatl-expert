@@ -223,6 +223,13 @@ def test_feature_selection_supports_per_family_budgets_and_complete_stage2():
     assert "aux" not in stage2["low"]
 
 
+def test_batched_selection_returns_zero_importance_for_constant_features():
+    result = HierarchicalExpertModel._batched_feature_importances(
+        np.ones((10, 3)), np.arange(10) % 2, n_estimators=3, n_jobs=1, batch_size=2
+    )
+    np.testing.assert_array_equal(result, np.zeros(3))
+
+
 @pytest.mark.research
 def test_batched_selection_importances_match_one_complete_forest():
     rng = np.random.RandomState(7)

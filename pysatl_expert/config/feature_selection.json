@@ -1,9 +1,7 @@
 {
   "dataset": {
-    "kind": "frozen_csv",
-    "path": "artifacts/hrf/dataset/hrf_training_raw.csv",
-    "outer_test_size": 0.2,
-    "outer_seed": 42
+    "kind": "frozen_parquet",
+    "path": "artifacts/dataset/dataset.parquet"
   },
   "stage1_feature_count": 30,
   "stage2_feature_counts": {

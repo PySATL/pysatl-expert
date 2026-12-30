@@ -1,10 +1,10 @@
 name: PySATL CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
   release:
     types: [published]
 
@@ -13,141 +13,149 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   MPLBACKEND: Agg
 
 jobs:
-  quality:
-    name: Quality checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install Poetry
-        run: pip install poetry==2.1.1
-
-      - name: Install dependencies
-        run: poetry install --with dev --no-interaction
-
-      - name: Validate project metadata and lock file
-        run: poetry check --lock
-
-      - name: Run Ruff lint
-        run: poetry run ruff check . --output-format=github
-
-      - name: Check formatting with Ruff
-        run: poetry run ruff format --check .
-
-      - name: Run mypy
-        run: poetry run mypy pysatl_expert tests scripts
-
-      - name: Check patch formatting
-        run: git diff --check
-
-  docs:
-    name: Documentation requirements build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install documentation dependencies
-        run: python -m pip install -r docs/requirements-docs.txt
-
-      - name: Build public documentation
-        run: python -m mkdocs build --strict --config-file mkdocs.yml
-
-  test:
+  build-linux:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-
       - name: Install Poetry
-        run: pip install poetry==2.1.1
-
-      - name: Install dependencies
-        run: poetry install --with dev --no-interaction
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Install locked dependencies
+        run: poetry sync --only main,lint,test
+      - name: Quality checks
+        run: |
+          poetry run ruff check . --output-format=github
+          poetry run ruff format --check .
+          poetry run mypy pysatl_expert tests scripts
+          git diff --check
 
       - name: Run tests
-        run: poetry run pytest --random-order --ignore=tests/benchmarks
+        run: poetry run pytest --random-order --ignore=tests/benchmarks --junitxml="${{ runner.temp }}/pytest-results.xml"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-python-${{ matrix.python-version }}
+          path: |
+            ${{ runner.temp }}/pytest-results.xml
 
   pre-commit:
-    name: Pre-commit hooks
     runs-on: ubuntu-22.04
     timeout-minutes: 20
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
+      - name: Install Poetry
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Install hooks
+        run: poetry sync --only main,lint,test
       - name: Run pre-commit
-        uses: pre-commit/action@v3.0.1
+        run: poetry run pre-commit run --all-files --show-diff-on-failure
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Build documentation
+        run: |
+          poetry sync --only docs --no-root
+          poetry run mkdocs build --strict
 
   build:
-    name: Build package
-    needs: [quality, test, pre-commit, docs]
+    name: Build and check distributions
+    needs: [build-linux, pre-commit, docs]
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
-
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.package.outputs.version }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
       - name: Install Poetry
-        run: pip install poetry==2.1.1
-
-      - name: Build distribution
+        run: python -m pip install poetry==2.4.1
+      - name: Validate locked dependencies
+        run: poetry check --lock
+      - name: Build wheel and source archive
         run: poetry build
+      - name: Check package metadata and release tag
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'release' && !github.event.release.prerelease && github.event.release.tag_name || '' }}
+        shell: python
+        run: |
+          import os
+          import re
+          import tarfile
+          import zipfile
+          from email.parser import BytesParser
+          from pathlib import Path
+
+          package = "pysatl_expert"
+          wheel, = Path("dist").glob("*.whl")
+          archive, = Path("dist").glob("*.tar.gz")
+          with zipfile.ZipFile(wheel) as z:
+              metadata, = (n for n in z.namelist() if n.endswith(".dist-info/METADATA"))
+              binary = BytesParser().parsebytes(z.read(metadata))
+          version = binary["Version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b|rc)[0-9]+|\.dev[0-9]+)?", version):
+              raise SystemExit(f"Unexpected package version {version!r}")
+          with tarfile.open(archive) as tar:
+              source = BytesParser().parse(tar.extractfile(f"{package}-{version}/PKG-INFO"))
+          for info in (source, binary):
+              if info["Version"] != version or info["Name"] != package.replace("_", "-"):
+                  raise SystemExit("Inconsistent package name or version")
+          if wheel.name != f"{package}-{version}-py3-none-any.whl" or archive.name != f"{package}-{version}.tar.gz":
+              raise SystemExit("Unexpected distribution filenames")
+          tag = os.environ["RELEASE_TAG"]
+          if tag and (not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{version}"):
+              raise SystemExit(f"Expected stable release tag v{version}, got {tag}")
+          print(f"Verified {package} {version}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"version={version}", file=output)
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v7
@@ -157,23 +165,90 @@ jobs:
           if-no-files-found: error
           retention-days: 10
 
+  integration:
+    name: Expert wheel with Experiment and Criterion
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: expert
+
+      - uses: actions/checkout@v7
+        with:
+          repository: PySATL/pysatl-experiment
+          ref: ${{ vars.PYSATL_EXPERIMENT_REF || 'main' }}
+          persist-credentials: false
+          fetch-depth: 0
+          path: experiment
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: pysatl-expert-build
+          path: dist
+
+      - name: Install the built wheel and Experiment in a clean environment
+        env:
+          EXPERT_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev pkg-config
+          git -C experiment rev-parse HEAD
+          python -m venv .integration
+          wheel="dist/pysatl_expert-$EXPERT_VERSION-py3-none-any.whl"
+          .integration/bin/python -m pip install "${wheel}[training]" ./experiment pytest
+          .integration/bin/python -m pip check
+
+      - name: Verify mandatory imports and run the real training pipeline outside the checkout
+        env:
+          PYSATL_EXPERIMENT_LOCK_DIRECTORY: ${{ runner.temp }}/locks
+          NUMBA_CACHE_DIR: ${{ runner.temp }}/numba
+        run: |
+          source .integration/bin/activate
+          python -c "import pyarrow.parquet; from pysatl_experiment.generation import iter_labelled_samples, run_generation"
+          python -m pytest -q expert/tests/test_experiment_generation.py expert/tests/integration/wheel_training.py
+          cd expert
+          python -m pytest -q tests/scripts/test_generation_and_dataset.py tests/scripts/test_training_cli.py
+
   deploy-pypi:
-    name: Publish package to PyPI
-    if: github.event_name == 'release'
-    needs: [build]
+    name: Publish to PyPI
+    needs: [build, integration]
+    if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-22.04
     environment:
       name: pypi
       url: https://pypi.org/project/pysatl-expert/
     permissions:
       id-token: write
-
     steps:
-      - name: Download package artifacts
-        uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8
         with:
           name: pysatl-expert-build
-          path: dist/
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
 
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@v1.14.2
+  deploy-testpypi:
+    name: Publish to TestPyPI
+    needs: [build, integration]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(needs.build.outputs.version, '.dev')
+    runs-on: ubuntu-22.04
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/pysatl-expert/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pysatl-expert-build
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true

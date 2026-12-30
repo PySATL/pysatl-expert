@@ -1,5 +1,7 @@
 """Versioned contract between feature selection and final model training."""
 
+import re
+from pathlib import Path
 from typing import Any, TypeGuard
 
 from pysatl_expert.models.feature_vector import FeatureVector
@@ -28,8 +30,9 @@ def build_selection_document(
     feature_schema: list[str],
     stage1_features: list[str],
     stage2_features: dict[str, list[str]],
-    test_size: float,
-    random_state: int,
+    test_size: float | None = None,
+    random_state: int | None = None,
+    split_counts: dict[str, int] | None = None,
     stage1_count: int,
     stage2_count: dict[str, int],
     estimators: int,
@@ -43,7 +46,11 @@ def build_selection_document(
         "family_map": family_map,
         "feature_schema": feature_schema,
         "dataset": dataset_config,
-        "split": {"test_size": test_size, "random_state": random_state},
+        "split": (
+            {"source": "Split", "counts": split_counts}
+            if dataset_config["kind"] == "frozen_parquet"
+            else {"test_size": test_size, "random_state": random_state}
+        ),
         "selector": {
             "stage1_feature_count": stage1_count,
             "stage2_feature_counts": stage2_count,
@@ -81,23 +88,25 @@ def _validate_feature_list(
     return value
 
 
-def _validate_dataset_config(document: dict[str, Any]) -> None:
-    dataset = document.get("dataset")
+def validate_dataset_config(dataset: object, *, selected: bool = False) -> None:
+    """Validate the configured file format and the provenance required after selection."""
     if not isinstance(dataset, dict):
         raise ValueError("Feature selection dataset configuration is missing")
-    required = {"kind", "path", "outer_test_size", "outer_seed"}
-    missing = required.difference(dataset)
-    if missing:
-        raise ValueError(
-            "Feature selection dataset configuration is missing: " + ", ".join(sorted(missing))
-        )
-    if dataset["kind"] != "frozen_csv":
-        raise ValueError("Unsupported feature selection dataset kind")
-    path = dataset["path"]
+    path = dataset.get("path")
     if not isinstance(path, str) or not path.strip():
         raise ValueError("path must be a non-empty dataset path")
-    _validate_fraction(dataset["outer_test_size"], "outer_test_size")
-    if not _is_integer(dataset["outer_seed"]):
+    kind = dataset.get("kind")
+    if kind not in ("frozen_csv", "frozen_parquet"):
+        raise ValueError("Unsupported feature selection dataset kind")
+    if Path(path).suffix.lower() != "." + kind.removeprefix("frozen_"):
+        raise ValueError("dataset.path extension must match dataset.kind")
+    if kind == "frozen_parquet":
+        digest = dataset.get("dataset_sha256")
+        if selected and (not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest)):
+            raise ValueError("Parquet feature selection requires dataset_sha256")
+        return
+    _validate_fraction(dataset.get("outer_test_size"), "outer_test_size")
+    if not _is_integer(dataset.get("outer_seed")):
         raise ValueError("outer_seed must be an integer")
 
 
@@ -127,6 +136,19 @@ def _validate_split_config(document: dict[str, Any]) -> None:
     split = document.get("split")
     if not isinstance(split, dict):
         raise ValueError("Feature selection split configuration is missing")
+    if document["dataset"]["kind"] == "frozen_parquet":
+        counts = split.get("counts")
+        if split.get("source") != "Split" or not isinstance(counts, dict):
+            raise ValueError("Missing Parquet split counts")
+        if (
+            not {"train", "outer_test"}
+            <= counts.keys()
+            <= {"train", "val", "outer_test", "shift_test"}
+        ):
+            raise ValueError("Invalid Parquet split counts")
+        for name, count in counts.items():
+            _validate_positive_integer(count, name)
+        return
     test_size = split.get("test_size")
     random_state = split.get("random_state")
     _validate_fraction(test_size, "Feature selection test_size")
@@ -184,13 +206,15 @@ def validate_selection_document(
     if document.get("feature_schema") != expected_feature_schema:
         raise ValueError("Feature selection schema does not match the active feature schema")
 
-    _validate_dataset_config(document)
+    validate_dataset_config(document.get("dataset"), selected=True)
     _validate_selector_config(document, expected_family_map)
     _validate_split_config(document)
     _validate_selections(document, expected_family_map, expected_feature_schema)
 
     dataset = document["dataset"]
     split = document["split"]
+    if dataset["kind"] == "frozen_parquet":
+        return
     if split["test_size"] != dataset["outer_test_size"]:
         raise ValueError("split.test_size must match dataset.outer_test_size")
     if split["random_state"] != dataset["outer_seed"]:

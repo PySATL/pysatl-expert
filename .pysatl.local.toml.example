@@ -1,0 +1,10 @@
+# Copy to .pysatl.local.toml. Relative paths start in this directory.
+[dependencies.pysatl-criterion]
+source = "release"
+# For a compatible local checkout replace the source line with both lines below.
+# source = "local"
+# path = "../pysatl-criterion"
+
+[dependencies.pysatl-experiment]
+source = "local"
+path = "../pysatl-experiment"

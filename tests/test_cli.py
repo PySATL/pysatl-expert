@@ -126,3 +126,41 @@ def test_main_passes_canonical_result_and_settings_to_pdf_writer(runner, tmp_pat
     assert written_path == output_path
     assert options.detail == "full"
     assert output_path.parent.is_dir()
+
+
+def test_unified_help_does_not_import_training_backends(runner, monkeypatch, capsys):
+    def unexpected_import(name):
+        raise AssertionError(name)
+
+    monkeypatch.setattr(runner, "import_module", unexpected_import)
+    with pytest.raises(SystemExit) as stopped:
+        runner.main(["--help"])
+    assert stopped.value.code == 0
+    help_text = capsys.readouterr().out
+    for command in (
+        "generate",
+        "build-dataset",
+        "select-features",
+        "train",
+        "train-pipeline",
+        "predict",
+        "analyze",
+    ):
+        assert command in help_text
+
+
+def test_missing_optional_training_package_returns_install_hint(runner, monkeypatch, capsys):
+    def missing(name):
+        raise ModuleNotFoundError("No module named 'pyarrow'")
+
+    monkeypatch.setattr(runner, "import_module", missing)
+    monkeypatch.setattr("sys.argv", ["pysatl-expert", "train-pipeline"])
+    assert runner.entrypoint() == 2
+    assert "poetry install -E training" in capsys.readouterr().err
+
+
+def test_generate_defaults_and_legacy_prediction_options(runner):
+    parser = runner.build_parser()
+    assert parser.parse_args(["generate"]).run
+    assert not parser.parse_args(["generate", "--configs-only"]).run
+    assert parser.parse_args(["predict", "--model", "rf.joblib"]).model == Path("rf.joblib")

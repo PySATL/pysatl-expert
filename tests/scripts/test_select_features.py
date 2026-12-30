@@ -43,7 +43,7 @@ def _document() -> dict[str, object]:
 def test_feature_selection_defaults_are_non_destructive():
     args = build_parser().parse_args([])
 
-    assert args.config == Path("pysatl_expert/config/feature_selection.json")
+    assert args.config == Path(__file__).parents[2] / "pysatl_expert/config/feature_selection.json"
     assert args.output == Path("artifacts/hrf/model/selected_features.json")
     assert args.overwrite is False
 
@@ -148,10 +148,10 @@ def test_tracked_selection_config_satisfies_generic_schema():
     assert validated["stage1_feature_count"] > 0
     assert set(validated["stage2_feature_counts"]) == set(family_map)
     assert all(count > 0 for count in validated["stage2_feature_counts"].values())
-    assert validated["dataset"]["kind"] == "frozen_csv"
-    assert validated["dataset"]["path"]
-    assert 0 < validated["dataset"]["outer_test_size"] < 1
-    assert validated["dataset"]["outer_seed"] is not None
+    assert validated["dataset"] == {
+        "kind": "frozen_parquet",
+        "path": "artifacts/dataset/dataset.parquet",
+    }
 
 
 def test_missingness_audit_selects_tuple_schema_columns_without_fitting():

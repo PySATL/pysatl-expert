@@ -43,6 +43,7 @@ METADATA_COLUMNS: frozenset[str] = frozenset(
         "true_params_json",
         "sample_seed",
         "generation_run_id",
+        "sample_index",
     }
 )
 TEMPERATURE_BOUNDS: tuple[float, float] = (0.05, 20.0)

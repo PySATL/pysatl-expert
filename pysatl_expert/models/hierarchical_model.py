@@ -112,10 +112,18 @@ class HierarchicalExpertModel:
                 n_jobs=n_jobs,
             )
             selector.fit(features, target)
-            tree_importances.extend(tree.feature_importances_ for tree in selector.estimators_)
+            # Match sklearn's forest aggregation across batch boundaries.
+            tree_importances.extend(
+                tree.feature_importances_
+                for tree in selector.estimators_
+                if tree.tree_.node_count > 1
+            )
             del selector
             gc.collect()
-        return np.mean(tree_importances, axis=0)
+        if not tree_importances:
+            return np.zeros(features.shape[1], dtype=np.float64)
+        importances = np.mean(tree_importances, axis=0, dtype=np.float64)
+        return importances / importances.sum()
 
     @staticmethod
     def _select_top_features(

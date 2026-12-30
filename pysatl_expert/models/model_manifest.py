@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from pysatl_expert._provenance import editable_commit
 from pysatl_expert.models.tabular_model import VALID_FEATURE_REPRESENTATIONS
 
 
@@ -97,6 +98,18 @@ def _criterion_revision_from_direct_url(direct_url_text: str | None) -> str:
         if not direct_url_text:
             raise ValueError("direct_url.json is missing")
         direct_url = json.loads(direct_url_text)
+        if isinstance(direct_url, dict) and "dir_info" in direct_url:
+            revision = editable_commit("pysatl-criterion")
+            if revision and _GIT_REVISION_PATTERN.fullmatch(revision):
+                return revision.lower()
+            raise ValueError("Missing editable Criterion commit")
+        if isinstance(direct_url, dict) and str(direct_url.get("url", "")).startswith(
+            "https://test-files.pythonhosted.org/"
+        ):
+            digest = direct_url["archive_info"]["hashes"]["sha256"]
+            if re.fullmatch(r"[a-f0-9]{64}", digest):
+                return f"testpypi:{digest}"
+            raise ValueError("Missing TestPyPI wheel hash")
         vcs_info = direct_url["vcs_info"]
         if vcs_info["vcs"] != "git":
             raise ValueError("installed Criterion source is not Git")
@@ -109,10 +122,16 @@ def _criterion_revision_from_direct_url(direct_url_text: str | None) -> str:
 
 
 def _installed_criterion_revision() -> str:
-    """Return Criterion's installed VCS commit, never a project-file guess."""
+    """Identify a registry release by version and a Git installation by commit."""
     try:
         distribution = importlib.metadata.distribution("pysatl-criterion")
         direct_url_text = distribution.read_text("direct_url.json")
+        if direct_url_text is None:
+            # Index installs have no PEP 610 metadata. Never fall back for malformed URLs.
+            version = distribution.version
+            if not version or version == "unknown":
+                raise ModelCompatibilityError(_CRITERION_REVISION_ERROR)
+            return f"release:{version}"
     except (importlib.metadata.PackageNotFoundError, OSError, ValueError) as exc:
         raise ModelCompatibilityError(_CRITERION_REVISION_ERROR) from exc
     return _criterion_revision_from_direct_url(direct_url_text)
@@ -327,7 +346,8 @@ def _validate_selected_features(manifest: dict[str, Any], feature_names: list[st
         or not all(isinstance(feature, str) for feature in stage1)
     ):
         raise ModelCompatibilityError("Model manifest Stage 1 features are invalid")
-    if not isinstance(stage2, dict) or not stage2:
+    expected_stage2 = {name for name, members in manifest["families"].items() if len(members) > 1}
+    if not isinstance(stage2, dict) or set(stage2) != expected_stage2:
         raise ModelCompatibilityError("Model manifest Stage 2 features are invalid")
     if any(
         not isinstance(features, list)
@@ -475,11 +495,11 @@ def verify_model_manifest(model_path: str | Path) -> dict[str, Any]:
     manifest = _read_manifest(manifest_path)
     recorded_criterion_revision = manifest.get("criterion_revision")
     current_criterion_revision = _installed_criterion_revision()
-    if (
-        not isinstance(recorded_criterion_revision, str)
-        or not _GIT_REVISION_PATTERN.fullmatch(recorded_criterion_revision)
-        or recorded_criterion_revision.lower() != current_criterion_revision
+    if isinstance(recorded_criterion_revision, str) and _GIT_REVISION_PATTERN.fullmatch(
+        recorded_criterion_revision
     ):
+        recorded_criterion_revision = recorded_criterion_revision.lower()
+    if recorded_criterion_revision != current_criterion_revision:
         raise ModelCompatibilityError(_CRITERION_REVISION_ERROR)
     if manifest.get("format_version") != MANIFEST_FORMAT_VERSION:
         raise ModelCompatibilityError("Unsupported model manifest format version")

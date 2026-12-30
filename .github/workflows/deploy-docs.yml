@@ -16,20 +16,25 @@ jobs:
   build-docs:
     permissions:
       contents: write  #  for mike to push
+    if: github.event_name != 'release' || !github.event.release.prerelease
     name: Deploy Docs through mike
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
+      - name: Install Poetry
+        run: python -m pip install poetry==2.4.1
+      - name: Install locked documentation dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r docs/requirements-docs.txt
+          poetry check --lock
+          poetry sync --only docs --no-root
 
       - name: Fetch gh-pages branch
         run: |
@@ -43,13 +48,13 @@ jobs:
       - name: Build and push Mike
         if: ${{ github.event_name == 'push' }}
         run: |
-          mike deploy ${{ github.ref_name }} latest --push --update-aliases
+          poetry run mike deploy "$GITHUB_REF_NAME" latest --push --update-aliases
 
       - name: Build and push Mike - Release
-        if: ${{ github.event_name == 'release' }}
+        if: github.event_name == 'release' && !github.event.release.prerelease
         run: |
-          mike deploy ${{ github.ref_name }} stable --push --update-aliases
+          poetry run mike deploy "$GITHUB_REF_NAME" stable --push --update-aliases
 
       - name: Show mike versions
         run: |
-          mike list
+          poetry run mike list
